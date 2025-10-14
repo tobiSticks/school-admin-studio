@@ -2,9 +2,10 @@
   "files": [],
   "references": [{ "path": "./tsconfig.app.json" }, { "path": "./tsconfig.node.json" }],
   "compilerOptions": {
-    "baseUrl": ".",
+    "baseUrl": "./",
     "paths": {
-      "@/*": ["./src/*"]
+      "@/*": ["./src/*"],
+      "@modules/*": ["modules/*"]
     },
     "noImplicitAny": false,
     "noUnusedParameters": false,
@@ -14,3 +15,4 @@
     "strictNullChecks": false
   }
 }
+

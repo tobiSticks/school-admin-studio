@@ -6,7 +6,7 @@ import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { DashboardLayout } from "./components/DashboardLayout";
 import Index from "./pages/Index";
 import NotFound from "./pages/NotFound";
-import { AdmissionEnrollmentPage } from "./modules/administratives/administrative-modules";
+import { AdmissionEnrollmentPage, StudentAttendancePage } from "./modules/administratives";
 import { StudentsTimeTable } from "./modules/academic-modules/timetable-module";
 
 
@@ -17,8 +17,9 @@ const AdminRoutes = () => (
   <Routes>
     <Route path="/" element={<AdmissionEnrollmentPage />} />
     <Route path="admission" element={<AdmissionEnrollmentPage />} />
-    <Route path="staff" element={<div>Staff Management Page</div>} />
-    <Route path="settings" element={<div>Administrative Settings Page</div>} />
+    <Route path="attendance" element={<StudentAttendancePage />} />
+    {/* <Route path="staff" element={<div>Staff Management Page</div>} />
+    <Route path="settings" element={<div>Administrative Settings Page</div>} /> */}
     <Route path="*" element={<NotFound />} />
   </Routes>
 );
@@ -28,11 +29,13 @@ const AcademicRoutes = () => (
   <Routes>
     <Route path="/" element={<StudentsTimeTable />} />
     <Route path="timetable" element={<StudentsTimeTable />} />
-    <Route path="results" element={<div>Results Management Page</div>} />
-    <Route path="subjects" element={<div>Subjects Management Page</div>} />
+    {/* <Route path="results" element={<div>Results Management Page</div>} />
+    <Route path="subjects" element={<div>Subjects Management Page</div>} /> */}
     <Route path="*" element={<NotFound />} />
   </Routes>
 );
+
+
 
 
 // --- MAIN APP ---

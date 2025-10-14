@@ -7,6 +7,8 @@ import { DashboardLayout } from "./components/DashboardLayout";
 import Index from "./pages/Index";
 import NotFound from "./pages/NotFound";
 import { AdmissionEnrollmentPage } from "./modules/administratives/administrative-modules";
+import { StudentsTimeTable } from "./modules/academic-modules/timetable-module";
+
 
 const queryClient = new QueryClient();
 
@@ -21,6 +23,18 @@ const AdminRoutes = () => (
   </Routes>
 );
 
+// --- ACADEMIC ROUTES ---
+const AcademicRoutes = () => (
+  <Routes>
+    <Route path="/" element={<StudentsTimeTable />} />
+    <Route path="timetable" element={<StudentsTimeTable />} />
+    <Route path="results" element={<div>Results Management Page</div>} />
+    <Route path="subjects" element={<div>Subjects Management Page</div>} />
+    <Route path="*" element={<NotFound />} />
+  </Routes>
+);
+
+
 // --- MAIN APP ---
 const App = () => (
   <QueryClientProvider client={queryClient}>
@@ -33,11 +47,11 @@ const App = () => (
 
           {/* Modules */}
           <Route path="/admin/*" element={<DashboardLayout><AdminRoutes /></DashboardLayout>} />
-          <Route path="/academic/*" element={<DashboardLayout><div>Academic Module</div></DashboardLayout>} />
+          <Route path="/academic/*" element={<DashboardLayout><AcademicRoutes /></DashboardLayout>} />
           <Route path="/finance/*" element={<DashboardLayout><div>Finance Module</div></DashboardLayout>} />
 
-          {/* etc... */}
-
+          
+          {/* 404 */}
           <Route path="*" element={<NotFound />} />
         </Routes>
       </BrowserRouter>

@@ -8,6 +8,7 @@ import Index from "./pages/Index";
 import NotFound from "./pages/NotFound";
 import { AdmissionEnrollmentPage, StudentAttendancePage } from "./modules/administratives";
 import { StudentsTimeTable } from "./modules/academic-modules/timetable-module";
+import { StudentDashboard, StudentClasses, StudentLogs, StudentList, StudentNotFound} from "./modules/administratives";
 
 
 const queryClient = new QueryClient();
@@ -18,9 +19,18 @@ const AdminRoutes = () => (
     <Route path="/" element={<AdmissionEnrollmentPage />} />
     <Route path="admission" element={<AdmissionEnrollmentPage />} />
     <Route path="attendance" element={<StudentAttendancePage />} />
-    {/* <Route path="staff" element={<div>Staff Management Page</div>} />
-    <Route path="settings" element={<div>Administrative Settings Page</div>} /> */}
+    
+
+    {/* --- Student Information Subroutes --- */}
+    <Route path="student-info" element={<StudentDashboard />} />
+    <Route path="student-info/classes" element={<StudentClasses />} />
+    <Route path="student-info/logs" element={<StudentLogs />} />
+    <Route path="student-info/list" element={<StudentList />} />
+    <Route path="student-info/*" element={<StudentNotFound />} />
+    
     <Route path="*" element={<NotFound />} />
+
+    
   </Routes>
 );
 

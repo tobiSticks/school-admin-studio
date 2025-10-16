@@ -6,9 +6,8 @@ import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { DashboardLayout } from "./components/DashboardLayout";
 import Index from "./pages/Index";
 import NotFound from "./pages/NotFound";
-import { AdmissionEnrollmentPage, StudentAttendancePage } from "./modules/administratives";
+import { AdmissionEnrollmentPage, StudentAttendancePage, StudentDashboard, StudentClasses, StudentLogs, StudentList, StudentNotFound, StaffManagementPage } from "./modules/administratives";
 import { StudentsTimeTable } from "./modules/academic-modules/timetable-module";
-import { StudentDashboard, StudentClasses, StudentLogs, StudentList, StudentNotFound} from "./modules/administratives";
 
 
 const queryClient = new QueryClient();
@@ -27,6 +26,11 @@ const AdminRoutes = () => (
     <Route path="student-info/logs" element={<StudentLogs />} />
     <Route path="student-info/list" element={<StudentList />} />
     <Route path="student-info/*" element={<StudentNotFound />} />
+
+
+    {/* --- Staff Management Subroutes ---  */}
+    <Route path="staff" element={<StaffManagementPage />} />
+
     
     <Route path="*" element={<NotFound />} />
 

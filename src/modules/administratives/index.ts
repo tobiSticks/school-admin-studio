@@ -11,7 +11,7 @@ export { default as StudentLogs } from "./students-information/pages/Logs";
 export { default as StudentList } from "./students-information/pages/Students";
 export { default as StudentNotFound } from "./students-information/pages/NotFound";
 
-
 // --- Staff Management Activites ---
 export { default as StaffManagementPage } from "./staff-management/pages/Index";
+
 

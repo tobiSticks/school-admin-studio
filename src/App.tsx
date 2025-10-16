@@ -6,51 +6,72 @@ import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { DashboardLayout } from "./components/DashboardLayout";
 import Index from "./pages/Index";
 import NotFound from "./pages/NotFound";
-import { AdmissionEnrollmentPage, StudentAttendancePage, StudentDashboard, StudentClasses, StudentLogs, StudentList, StudentNotFound, StaffManagementPage } from "./modules/administratives";
-import { StudentsTimeTable } from "./modules/academic-modules/timetable-module";
 
+// --- ADMINISTRATIVE MODULES ---
+import {
+  AdmissionEnrollmentPage,
+  StudentAttendancePage,
+  StudentDashboard,
+  StudentClasses,
+  StudentLogs,
+  StudentList,
+  StudentNotFound,
+  StaffManagementPage,
+} from "./modules/administratives";
 
+// --- ACADEMIC MODULES ---
+import {
+  StudentsTimeTable,
+  CurriculumPage,
+  LessonPlanningDashboard,
+  LessonPlansPage,
+  LessonPlanningNotFound,
+  WeeklyPlannerPage,
+  StudentIndex,
+} from "./modules/academic-modules";
+
+// --- REACT QUERY SETUP ---
 const queryClient = new QueryClient();
 
-// --- ADMIN ROUTES SUBCOMPONENT ---
+// --- ADMIN ROUTES ---
 const AdminRoutes = () => (
   <Routes>
-    <Route path="/" element={<AdmissionEnrollmentPage />} />
+    {/* Enrollment & Attendance */}
+    <Route index element={<AdmissionEnrollmentPage />} />
     <Route path="admission" element={<AdmissionEnrollmentPage />} />
     <Route path="attendance" element={<StudentAttendancePage />} />
-    
 
-    {/* --- Student Information Subroutes --- */}
+    {/* Student Info Subroutes */}
     <Route path="student-info" element={<StudentDashboard />} />
     <Route path="student-info/classes" element={<StudentClasses />} />
     <Route path="student-info/logs" element={<StudentLogs />} />
     <Route path="student-info/list" element={<StudentList />} />
     <Route path="student-info/*" element={<StudentNotFound />} />
 
-
-    {/* --- Staff Management Subroutes ---  */}
+    {/* Staff Management */}
     <Route path="staff" element={<StaffManagementPage />} />
 
-    
     <Route path="*" element={<NotFound />} />
-
-    
   </Routes>
 );
 
 // --- ACADEMIC ROUTES ---
 const AcademicRoutes = () => (
   <Routes>
-    <Route path="/" element={<StudentsTimeTable />} />
+    <Route index element={<StudentsTimeTable />} />
     <Route path="timetable" element={<StudentsTimeTable />} />
-    {/* <Route path="results" element={<div>Results Management Page</div>} />
-    <Route path="subjects" element={<div>Subjects Management Page</div>} /> */}
+
+    {/* Lesson Planning & Curriculum */}
+    <Route path="lesson-planning" element={<LessonPlanningDashboard />} />
+    <Route path="lesson-planning/lesson-plans" element={<LessonPlansPage />} />
+    <Route path="lesson-planning/curriculum" element={<CurriculumPage />} />
+    <Route path="lesson-planning/weekly" element={<WeeklyPlannerPage />} />
+    <Route path="lesson-planning/index" element={<StudentIndex />} />
+    <Route path="lesson-planning/*" element={<LessonPlanningNotFound />} />
+
     <Route path="*" element={<NotFound />} />
   </Routes>
 );
-
-
-
 
 // --- MAIN APP ---
 const App = () => (
@@ -60,15 +81,53 @@ const App = () => (
       <Sonner />
       <BrowserRouter>
         <Routes>
+          {/* --- HOME --- */}
           <Route path="/" element={<DashboardLayout><Index /></DashboardLayout>} />
 
-          {/* Modules */}
+          {/* --- DIRECT ROUTES (accessible from outside the /academic module) --- */}
+          {[
+            { path: "/lesson-plans", element: <LessonPlansPage /> },
+            { path: "/planner", element: <WeeklyPlannerPage /> },
+            { path: "/curriculum", element: <CurriculumPage /> },
+          ].map(({ path, element }) => (
+            <Route
+              key={path}
+              path={path}
+              element={<DashboardLayout>{element}</DashboardLayout>}
+            />
+          ))}
+
+
+
+
+          
+
+          {/* --- DIRECT ROUTES (accessible from outside the /academic module) --- */}
+          {[
+            { path: "/students", element: <StudentList /> },
+            { path: "/classes", element: <StudentClasses /> },
+            { path: "/logs", element: <StudentLogs /> },
+          ].map(({ path, element }) => (
+            <Route
+              key={path}
+              path={path}
+              element={<DashboardLayout>{element}</DashboardLayout>}
+            />
+          ))}
+
+
+
+
+
+
+
+
+          {/* --- MODULES --- */}
           <Route path="/admin/*" element={<DashboardLayout><AdminRoutes /></DashboardLayout>} />
           <Route path="/academic/*" element={<DashboardLayout><AcademicRoutes /></DashboardLayout>} />
           <Route path="/finance/*" element={<DashboardLayout><div>Finance Module</div></DashboardLayout>} />
 
-          
-          {/* 404 */}
+          {/* --- 404 --- */}
           <Route path="*" element={<NotFound />} />
         </Routes>
       </BrowserRouter>

@@ -1,0 +1,12 @@
+// --- Time Table ---
+export { default as StudentsTimeTable } from "./timetable-module/pages/index";
+
+// --- Lesson Planning Curriculum ---
+
+
+export { default as StudentIndex } from "./lesson-planning&curriculum/pages/Index";
+export { default as LessonPlanningDashboard } from "./lesson-planning&curriculum/pages/Dashboard";
+export { default as LessonPlansPage } from "./lesson-planning&curriculum/pages/LessonPlans";
+export { default as CurriculumPage } from "./lesson-planning&curriculum/pages/Curriculum";
+export { default as WeeklyPlannerPage } from "./lesson-planning&curriculum/pages/WeeklyPlanner";
+export { default as LessonPlanningNotFound } from "./lesson-planning&curriculum/pages/NotFound";

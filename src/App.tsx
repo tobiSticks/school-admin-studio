@@ -6,6 +6,8 @@ import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { DashboardLayout } from "./components/DashboardLayout";
 import Index from "./pages/Index";
 import NotFound from "./pages/NotFound";
+import AssignmentDashboard from "@/modules/academic-modules/assignment-module/pages/Dashboard";
+
 
 // --- ADMINISTRATIVE MODULES ---
 import {
@@ -68,6 +70,7 @@ const AcademicRoutes = () => (
     <Route path="lesson-planning/weekly" element={<WeeklyPlannerPage />} />
     <Route path="lesson-planning/index" element={<StudentIndex />} />
     <Route path="lesson-planning/*" element={<LessonPlanningNotFound />} />
+    <Route path="assignments" element={<AssignmentDashboard />} />
 
     <Route path="*" element={<NotFound />} />
   </Routes>

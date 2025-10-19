@@ -10,3 +10,9 @@ export { default as LessonPlansPage } from "./lesson-planning&curriculum/pages/L
 export { default as CurriculumPage } from "./lesson-planning&curriculum/pages/Curriculum";
 export { default as WeeklyPlannerPage } from "./lesson-planning&curriculum/pages/WeeklyPlanner";
 export { default as LessonPlanningNotFound } from "./lesson-planning&curriculum/pages/NotFound";
+
+
+// --- Exam-Grading Module ---
+
+export { default as ExamDashboard } from "./exam-module/pages/Index";
+

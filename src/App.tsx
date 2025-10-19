@@ -7,6 +7,8 @@ import { DashboardLayout } from "./components/DashboardLayout";
 import Index from "./pages/Index";
 import NotFound from "./pages/NotFound";
 import AssignmentDashboard from "@/modules/academic-modules/assignment-module/pages/Dashboard";
+import { ExamDashboard } from "@/modules/academic-modules";
+
 
 
 // --- ADMINISTRATIVE MODULES ---
@@ -53,6 +55,9 @@ const AdminRoutes = () => (
     {/* Staff Management */}
     <Route path="staff" element={<StaffManagementPage />} />
 
+
+
+
     <Route path="*" element={<NotFound />} />
   </Routes>
 );
@@ -71,6 +76,9 @@ const AcademicRoutes = () => (
     <Route path="lesson-planning/index" element={<StudentIndex />} />
     <Route path="lesson-planning/*" element={<LessonPlanningNotFound />} />
     <Route path="assignments" element={<AssignmentDashboard />} />
+
+    {/* --- Exam Module --- */}
+    <Route path="exams" element={<ExamDashboard />} />
 
     <Route path="*" element={<NotFound />} />
   </Routes>

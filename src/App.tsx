@@ -8,6 +8,7 @@ import Index from "./pages/Index";
 import NotFound from "./pages/NotFound";
 import AssignmentDashboard from "@/modules/academic-modules/assignment-module/pages/Dashboard";
 import { ExamDashboard } from "@/modules/academic-modules";
+import { ResultsDashboard } from "@/modules/academic-modules";
 
 
 
@@ -79,6 +80,11 @@ const AcademicRoutes = () => (
 
     {/* --- Exam Module --- */}
     <Route path="exams" element={<ExamDashboard />} />
+
+    {/* --- Result Management Module --- */}
+    <Route path="results" element={<ResultsDashboard />} />
+   
+
 
     <Route path="*" element={<NotFound />} />
   </Routes>

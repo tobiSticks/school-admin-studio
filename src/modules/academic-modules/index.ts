@@ -16,3 +16,8 @@ export { default as LessonPlanningNotFound } from "./lesson-planning&curriculum/
 
 export { default as ExamDashboard } from "./exam-module/pages/Index";
 
+// --- Results Module --- 
+export { default as ResultsDashboard } from "./report-result-generation/pages/Index";
+
+
+

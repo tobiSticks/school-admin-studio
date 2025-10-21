@@ -22,6 +22,7 @@ import {
   Settings,
   Database,
   Wrench,
+  UserCheck,
 } from "lucide-react";
 
 import {
@@ -98,6 +99,7 @@ const menuItems = [
     ],
   },
   { name: "Promotion", icon: TrendingUp, link: "/promotion" },
+  { name: "Alumni", icon: UserCheck, link: "/alumni" },
   { name: "CBT", icon: Monitor, link: "/cbt" },
   { name: "School Logo Manager", icon: Image, link: "/logo-manager" },
   { name: "Google Classroom", icon: Youtube, link: "/google-classroom" },

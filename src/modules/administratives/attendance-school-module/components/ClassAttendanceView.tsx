@@ -66,13 +66,13 @@ export function ClassAttendanceView({ className, students, date, onSubmit, onCan
             </p>
           </div>
           <div className="flex gap-4">
-            <Badge variant="success" className="h-8 px-4">
+            <Badge variant="default" className="h-8 px-4">
               Present: {presentCount}
             </Badge>
             <Badge variant="destructive" className="h-8 px-4">
               Absent: {absentCount}
             </Badge>
-            <Badge variant="warning" className="h-8 px-4">
+            <Badge variant="secondary" className="h-8 px-4">
               Late: {lateCount}
             </Badge>
           </div>
@@ -95,7 +95,7 @@ export function ClassAttendanceView({ className, students, date, onSubmit, onCan
 
                     <div className="flex gap-2">
                       <Button
-                        variant={status === "Present" ? "success" : "outline"}
+                        variant={status === "Present" ? "default" : "outline"}
                         size="sm"
                         onClick={() => handleStatusChange(student.id, "Present")}
                       >
@@ -111,7 +111,7 @@ export function ClassAttendanceView({ className, students, date, onSubmit, onCan
                         Absent
                       </Button>
                       <Button
-                        variant={status === "Late" ? "warning" : "outline"}
+                        variant={status === "Late" ? "secondary" : "outline"}
                         size="sm"
                         onClick={() => handleStatusChange(student.id, "Late")}
                       >

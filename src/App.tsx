@@ -12,6 +12,7 @@ import { ExamDashboard } from "@/modules/academic-modules";
 import { ResultsDashboard } from "@/modules/academic-modules";
 import { DashboardHeader } from "./modules/academic-modules/section-module/components/DashboardHeader"; 
 import TermSemester from "./modules/academic-modules/term-semester/pages/Index";
+import SubjectModule from "./modules/academic-modules/subject-module/pages/Index";
 
 // --- ADMINISTRATIVE MODULES ---
 import {
@@ -101,6 +102,7 @@ const AcademicRoutes = () => (
     </Routes>} />
 
     <Route path="terms" element={<TermSemester/>}/>
+    <Route path="subjects" element={<SubjectModule/>}/>
 
 
 

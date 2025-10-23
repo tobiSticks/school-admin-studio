@@ -18,4 +18,6 @@ export { default as ResultsDashboard } from "./report-result-generation/pages/In
 // export { default as SectionDashboard } from "./section-module/pages/Index"; 
 export { default as SectionManagement } from "./section-module/pages/Sections";
 
-export {default as TermSemester } from "./term-semester/pages/Index";
+export { default as TermSemester } from "./term-semester/pages/Index";
+
+export { default as SubjectModule} from "./subject-module/pages/Index";

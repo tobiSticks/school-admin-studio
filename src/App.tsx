@@ -2,14 +2,14 @@ import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { BrowserRouter, Routes, Route, Outlet } from "react-router-dom";
 import { DashboardLayout } from "./components/DashboardLayout";
 import Index from "./pages/Index";
 import NotFound from "./pages/NotFound";
 import AssignmentDashboard from "@/modules/academic-modules/assignment-module/pages/Dashboard";
 import { ExamDashboard } from "@/modules/academic-modules";
 import { ResultsDashboard } from "@/modules/academic-modules";
-
+import { DashboardHeader } from "./modules/academic-modules/section-module/components/DashboardHeader"; 
 
 
 // --- ADMINISTRATIVE MODULES ---
@@ -33,10 +33,14 @@ import {
   LessonPlanningNotFound,
   WeeklyPlannerPage,
   StudentIndex,
+  // SectionDashboard,
+  SectionManagement
 } from "./modules/academic-modules";
 
 // --- REACT QUERY SETUP ---
 const queryClient = new QueryClient();
+
+
 
 // --- ADMIN ROUTES ---
 const AdminRoutes = () => (
@@ -56,7 +60,7 @@ const AdminRoutes = () => (
     {/* Staff Management */}
     <Route path="staff" element={<StaffManagementPage />} />
 
-
+    
 
 
     <Route path="*" element={<NotFound />} />
@@ -83,7 +87,18 @@ const AcademicRoutes = () => (
 
     {/* --- Result Management Module --- */}
     <Route path="results" element={<ResultsDashboard />} />
-   
+
+    
+    <Route path="sections/*" element={<Routes>
+        
+        {/* The Section Dashboard (e.g., /academic/section) */}
+        {/* <Route path="/" element={<SectionDashboard />} />  */}
+        
+        {/* The Section List/Management Page (e.g., /academic/section/manage) */}
+        <Route path="/" element={<SectionManagement />} /> 
+    
+    </Routes>} />
+
 
 
     <Route path="*" element={<NotFound />} />

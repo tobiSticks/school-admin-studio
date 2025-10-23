@@ -6,6 +6,7 @@ import { BrowserRouter, Routes, Route, Outlet } from "react-router-dom";
 import { DashboardLayout } from "./components/DashboardLayout";
 import Index from "./pages/Index";
 import NotFound from "./pages/NotFound";
+import Alumni from "./pages/Alumni";
 import AssignmentDashboard from "@/modules/academic-modules/assignment-module/pages/Dashboard";
 import { ExamDashboard } from "@/modules/academic-modules";
 import { ResultsDashboard } from "@/modules/academic-modules";
@@ -158,6 +159,7 @@ const App = () => (
           <Route path="/admin/*" element={<DashboardLayout><AdminRoutes /></DashboardLayout>} />
           <Route path="/academic/*" element={<DashboardLayout><AcademicRoutes /></DashboardLayout>} />
           <Route path="/finance/*" element={<DashboardLayout><div>Finance Module</div></DashboardLayout>} />
+          <Route path="/alumni" element={<DashboardLayout><Alumni /></DashboardLayout>} />
 
           {/* --- 404 --- */}
           <Route path="*" element={<NotFound />} />

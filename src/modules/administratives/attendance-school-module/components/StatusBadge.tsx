@@ -6,10 +6,10 @@ interface StatusBadgeProps {
 }
 
 export function StatusBadge({ status }: StatusBadgeProps) {
-  const variants: Record<AttendanceStatus, "success" | "destructive" | "warning" | "secondary"> = {
-    Present: "success",
+  const variants: Record<AttendanceStatus, "default" | "destructive" | "secondary"> = {
+    Present: "default",
     Absent: "destructive",
-    Late: "warning",
+    Late: "secondary",
     "Excused Absence": "secondary",
   };
 

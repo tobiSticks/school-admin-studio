@@ -62,6 +62,7 @@ const menuItems = [
     icon: GraduationCap,
     dropdown: [
       { name: "Timetable", link: "/academic/timetable" },
+      { name: "BrainGenie AI", link: "/academic/braingenie" },
       { name: "Lesson Planning & Curriculum", link: "/academic/lesson-planning" },
       { name: "Assignments", link: "/academic/assignments" },
       { name: "Exams & Grading", link: "/academic/exams" },

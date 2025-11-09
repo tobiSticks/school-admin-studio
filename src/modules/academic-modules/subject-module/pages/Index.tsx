@@ -6,7 +6,7 @@ import { SubjectDialog } from "../components/SubjectDialog";
 import { SubjectTable } from "../components/SubjectTable";
 import { FilterBar } from "../components/FilterBar";
 import { StaffActivityLog } from "../components/StaffActivityLog";
-import { Subject, SubjectFormData, EducationalLevel, SubjectCategory, StaffActivity } from "../types/subject";
+import { Subject, SubjectFormData, EducationalLevel, SubjectCategory, StaffActivity } from "@/types/subject";
 import { toast } from "sonner";
 
 // Main Index Component - Subject Management Dashboard

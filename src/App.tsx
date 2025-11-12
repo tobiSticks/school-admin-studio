@@ -38,6 +38,7 @@ import {
   // SectionDashboard,
   SectionManagement
 } from "./modules/academic-modules";
+import BrainGenieAI from "./pages/BrainGenieAI";
 
 // --- REACT QUERY SETUP ---
 const queryClient = new QueryClient();
@@ -74,6 +75,7 @@ const AcademicRoutes = () => (
   <Routes>
     <Route index element={<StudentsTimeTable />} />
     <Route path="timetable" element={<StudentsTimeTable />} />
+    <Route path="braingenie" element={<BrainGenieAI />} />
 
     {/* Lesson Planning & Curriculum */}
     <Route path="lesson-planning" element={<LessonPlanningDashboard />} />

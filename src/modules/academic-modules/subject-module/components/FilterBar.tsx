@@ -11,10 +11,10 @@ import { EducationalLevel, SubjectCategory } from "@/types/subject";
 interface FilterBarProps {
   searchQuery: string;
   onSearchChange: (query: string) => void;
-  levelFilter: EducationalLevel | "All";
-  onLevelFilterChange: (level: EducationalLevel | "All") => void;
-  categoryFilter: SubjectCategory | "All";
-  onCategoryFilterChange: (category: SubjectCategory | "All") => void;
+  levelFilter: string;
+  onLevelFilterChange: (level: string) => void;
+  categoryFilter: string;
+  onCategoryFilterChange: (category: string) => void;
   onClearFilters: () => void;
 }
 

@@ -13,6 +13,26 @@ import { ResultsDashboard } from "@/modules/academic-modules";
 import { DashboardHeader } from "./modules/academic-modules/section-module/components/DashboardHeader"; 
 import TermSemester from "./modules/academic-modules/term-semester/pages/Index";
 import SubjectModule from "./modules/academic-modules/subject-module/pages/Index";
+import { StaffProvider } from "./modules/video conference/contexts/StaffContext";
+import { ConferenceProvider } from "./modules/video conference/contexts/ConferenceContext";
+import Home from "./modules/video conference/pages/Home";
+// import VideoConference from "./modules/video conference/pages/VideoConference";
+import { AdminPanelPage, HomePage, VideoConferencePage } from "./modules/video conference";
+import { CyberSentinelDashboard } from "./modules/cyber-sentinel";
+import { CCTVPage } from "./modules/cctv-module";
+import { AnnouncementPage } from "@/modules/announcements";
+
+import MultiRoleIndex from "@/modules/multi-role-management/pages/Index";
+
+import PromotionIndex from "./modules/promotion/pages/Index";
+import GradesView from "./modules/promotion/pages/GradesView";  
+
+
+
+
+// --- REACT QUERY SETUP ---
+const queryClient = new QueryClient();
+
 
 // --- ADMINISTRATIVE MODULES ---
 import {
@@ -40,9 +60,6 @@ import {
 } from "./modules/academic-modules";
 import BrainGenieAI from "./pages/BrainGenieAI";
 
-// --- REACT QUERY SETUP ---
-const queryClient = new QueryClient();
-
 
 
 // --- ADMIN ROUTES ---
@@ -62,9 +79,6 @@ const AdminRoutes = () => (
 
     {/* Staff Management */}
     <Route path="staff" element={<StaffManagementPage />} />
-
-    
-
 
     <Route path="*" element={<NotFound />} />
   </Routes>
@@ -112,6 +126,71 @@ const AcademicRoutes = () => (
   </Routes>
 );
 
+// --- Video Conference --- 
+
+const Conference = () => (
+  <StaffProvider>
+    <ConferenceProvider>
+      <Routes>
+        <Route index element={<Home />} />
+        <Route path="conference" element={<VideoConferencePage />} />
+        <Route path="admin" element={<AdminPanelPage />} />
+        <Route path="" element={<VideoConferencePage />} />
+        {/* <Route path="adminPanel" element={<AdminPanel />} /> */}
+        {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
+        <Route path="*" element={<NotFound />} />
+      </Routes>
+    </ConferenceProvider>
+  </StaffProvider>
+);
+
+const CyberSentinel = () => {
+  <Routes>
+    <Route
+      path="cybersentinel"
+      element={<DashboardLayout><CyberSentinelDashboard /></DashboardLayout>}
+    />
+  </Routes>
+}
+
+const CCTVPages = () => {
+  <Routes>
+    <Route
+      path="cybersentinel"
+      element={<DashboardLayout><CCTVPage /></DashboardLayout>}
+    />
+  </Routes>
+}
+
+const Announcements = () => {
+  <Routes>
+    <Route
+      path="/announcement*"
+      element={<DashboardLayout><AnnouncementPage /></DashboardLayout>}
+    />
+  </Routes>
+}
+
+const MultiRole = () => {
+  <Routes>
+    <Route
+      path="/multi-roles*"
+      element={<DashboardLayout><MultiRoleIndex /></DashboardLayout>}
+    />
+  </Routes>
+}
+
+
+
+
+// const Promotion = () => (
+//   <Routes>
+//     <Route path="/promotion" element={<DashboardLayout><PromotionIndex /></DashboardLayout>} />
+
+
+//   </Routes>
+// );
+
 // --- MAIN APP ---
 const App = () => (
   <QueryClientProvider client={queryClient}>
@@ -155,20 +234,28 @@ const App = () => (
           ))}
 
 
-
-
-
-
-
-
           {/* --- MODULES --- */}
           <Route path="/admin/*" element={<DashboardLayout><AdminRoutes /></DashboardLayout>} />
           <Route path="/academic/*" element={<DashboardLayout><AcademicRoutes /></DashboardLayout>} />
           <Route path="/finance/*" element={<DashboardLayout><div>Finance Module</div></DashboardLayout>} />
           <Route path="/alumni" element={<DashboardLayout><Alumni /></DashboardLayout>} />
+          
+          <Route path="video-conference/*" element={<DashboardLayout><Conference /></DashboardLayout>} />
 
-          {/* --- 404 --- */}
-          <Route path="*" element={<NotFound />} />
+          <Route path="/cybersentinel" element={<DashboardLayout><CyberSentinelDashboard /></DashboardLayout>} />
+          <Route path="/cctv-monitoring/*" element={<DashboardLayout><CCTVPage /></DashboardLayout>} />
+          <Route path="/announcement" element={<DashboardLayout><AnnouncementPage /></DashboardLayout>} />
+          <Route path="/multi-roles" element={<DashboardLayout><MultiRoleIndex /></DashboardLayout>} />
+          <Route path="/promotion" element={<DashboardLayout><PromotionIndex /></DashboardLayout>} />
+          <Route path="/grades" element={<DashboardLayout><GradesView /></DashboardLayout>} />
+
+
+          
+
+
+          
+
+         
         </Routes>
       </BrowserRouter>
     </TooltipProvider>

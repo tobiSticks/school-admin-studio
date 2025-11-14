@@ -1,4 +1,4 @@
-import {Header} from "@/components/Header";
+// import {Header} from "@/components/Header";
 import { Button } from "../components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
@@ -55,7 +55,7 @@ const CourseDetail = () => {
 
   return (
     <div className="min-h-screen bg-background">
-      <Header />
+      {/* <Header /> */}
       
       <main>
         <div className="relative h-96 bg-gradient-primary">

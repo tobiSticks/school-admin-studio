@@ -279,7 +279,7 @@ const App = () => (
           }/>
 
          <Route path="courses" element={<DashboardLayout><Courses /></DashboardLayout>} />
-         <Route path="courses/id" element={<DashboardLayout><CourseDetail /></DashboardLayout>} />
+         <Route path="course/:id" element={<DashboardLayout><CourseDetail /></DashboardLayout>} />
 
         </Routes>
       </BrowserRouter>

@@ -1,4 +1,4 @@
-import {Header} from "@/components/Header";
+// import {Header} from "@/components/Header";
 import CourseCard from "../components/CourseCard";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -76,7 +76,7 @@ const Courses = () => {
 
   return (
     <div className="min-h-screen bg-background">
-      <Header />
+      {/* <Header /> */}
       
       <main className="container py-8">
         <div className="mb-8">

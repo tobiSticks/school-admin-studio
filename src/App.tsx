@@ -28,6 +28,30 @@ import PromotionIndex from "./modules/promotion/pages/Index";
 import GradesView from "./modules/promotion/pages/GradesView";  
 
 
+// --- E-LEARNING ROUTES ---
+import ELearningIndex from "@/modules/academic-modules/e-learning/pages/Index";
+import AddCourseLessons from "@/modules/academic-modules/e-learning/pages/AddCourseLessons";
+import Courses from "@/modules/academic-modules/e-learning/pages/Courses";
+import LiveClasses from "@/modules/academic-modules/e-learning/pages/LiveClasses";
+import Progress from "@/modules/academic-modules/e-learning/pages/Progress";
+import CourseDetail from "@/modules/academic-modules/e-learning/pages/CourseDetail";
+import Configuration from "@/modules/academic-modules/e-learning/pages/Configuration";
+
+
+const ELearningRoutes = () => (
+  <Routes>
+    <Route path="academic/elearning" element={<ELearningIndex />} />
+    <Route path="courses" element={<Courses />} />
+    <Route path="courses/:id" element={<CourseDetail />} />
+    {/* <Route path="courses/:id" element={<CourseDetail />} />
+    <Route path="add-lessons" element={<AddCourseLessons />} />
+    <Route path="live-classes" element={<LiveClasses />} />
+    <Route path="progress" element={<Progress />} />
+    <Route path="settings" element={<Configuration />} />
+
+    <Route path="*" element={<NotFound />} /> */}
+  </Routes>
+);
 
 
 // --- REACT QUERY SETUP ---
@@ -248,14 +272,15 @@ const App = () => (
           <Route path="/multi-roles" element={<DashboardLayout><MultiRoleIndex /></DashboardLayout>} />
           <Route path="/promotion" element={<DashboardLayout><PromotionIndex /></DashboardLayout>} />
           <Route path="/grades" element={<DashboardLayout><GradesView /></DashboardLayout>} />
-
-
           
-
-
-          
-
          
+
+         <Route path="academic/elearning/" element={<DashboardLayout><ELearningIndex /></DashboardLayout>
+          }/>
+
+         <Route path="courses" element={<DashboardLayout><Courses /></DashboardLayout>} />
+         <Route path="courses/id" element={<DashboardLayout><CourseDetail /></DashboardLayout>} />
+
         </Routes>
       </BrowserRouter>
     </TooltipProvider>

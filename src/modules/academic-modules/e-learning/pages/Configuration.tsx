@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from "react";
-import {Header} from "@/components/Header";
+// import {Header} from "@/components/Header";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -110,7 +110,7 @@ const Configuration = () => {
 
   return (
     <div className="min-h-screen bg-background">
-      <Header />
+      {/* <Header /> */}
       <main className="container py-8">
         <div className="space-y-6">
           <div>

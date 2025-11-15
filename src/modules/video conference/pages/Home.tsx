@@ -5,11 +5,9 @@ import { Card } from '@/components/ui/card';
 import { Video, Shield, Users, Clock } from 'lucide-react';
 import { useStaff } from '../contexts/StaffContext';
 import InitiateConference from '../components/InitiateConference';
-// import {AdminPanelPage} from "./modules/video conference";
+// import AdminPanel from "./AdminPanel";
+// import { Link } from "react-router-dom";
 
-// Developer: Home Page Component
-// Timestamp: 2025-10-22
-// Purpose: Landing page for video conference system with staff selection
 
 const Home: React.FC = () => {
   const navigate = useNavigate();
@@ -34,11 +32,12 @@ const Home: React.FC = () => {
           
           <Button 
             variant="outline"
-            onClick={() => navigate('/admin')}
+            onClick={() => navigate('/video-conference/admin')}
           >
             <Shield className="h-4 w-4 mr-2" />
             Admin Panel
           </Button>
+          
         </div>
       </div>
 

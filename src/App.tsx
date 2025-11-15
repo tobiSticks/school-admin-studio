@@ -15,12 +15,16 @@ import TermSemester from "./modules/academic-modules/term-semester/pages/Index";
 import SubjectModule from "./modules/academic-modules/subject-module/pages/Index";
 import { StaffProvider } from "./modules/video conference/contexts/StaffContext";
 import { ConferenceProvider } from "./modules/video conference/contexts/ConferenceContext";
-import Home from "./modules/video conference/pages/Home";
-// import VideoConference from "./modules/video conference/pages/VideoConference";
-import { AdminPanelPage, HomePage, VideoConferencePage } from "./modules/video conference";
+// import Home from "./modules/video conference/pages/Home";
+// import { AdminPanelPage, HomePage, VideoConferencePage } from "./modules/video conference";
 import { CyberSentinelDashboard } from "./modules/cyber-sentinel";
 import { CCTVPage } from "./modules/cctv-module";
 import { AnnouncementPage } from "@/modules/announcements";
+
+// --- video conference --- 
+import Home from "./modules/video conference/pages/Home";
+import AdminPanel from "@/modules/video conference/pages/AdminPanel";
+import VideoConferences from "@/modules/video conference/pages/VideoConference";
 
 import MultiRoleIndex from "@/modules/multi-role-management/pages/Index";
 
@@ -43,6 +47,7 @@ const ELearningRoutes = () => (
     <Route path="academic/elearning" element={<ELearningIndex />} />
     <Route path="courses" element={<Courses />} />
     <Route path="courses/:id" element={<CourseDetail />} />
+    <Route path="configuration" element={<Configuration />} />
     {/* <Route path="courses/:id" element={<CourseDetail />} />
     <Route path="add-lessons" element={<AddCourseLessons />} />
     <Route path="live-classes" element={<LiveClasses />} />
@@ -157,9 +162,9 @@ const Conference = () => (
     <ConferenceProvider>
       <Routes>
         <Route index element={<Home />} />
-        <Route path="conference" element={<VideoConferencePage />} />
-        <Route path="admin" element={<AdminPanelPage />} />
-        <Route path="" element={<VideoConferencePage />} />
+        {/* <Route path="conference" element={<VideoConferencePage />} /> */}
+        {/* <Route path="/" element={<VideoConferences />} /> */}
+        <Route path="/admin" element={<AdminPanel />} />
         {/* <Route path="adminPanel" element={<AdminPanel />} /> */}
         {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
         <Route path="*" element={<NotFound />} />
@@ -167,6 +172,15 @@ const Conference = () => (
     </ConferenceProvider>
   </StaffProvider>
 );
+
+// const Panel = () => {
+//   <Routes>
+//             <Route path="/admin" element={<AdminPanel />} />
+
+//   </Routes>
+
+// }
+
 
 const CyberSentinel = () => {
   <Routes>
@@ -264,7 +278,11 @@ const App = () => (
           <Route path="/finance/*" element={<DashboardLayout><div>Finance Module</div></DashboardLayout>} />
           <Route path="/alumni" element={<DashboardLayout><Alumni /></DashboardLayout>} />
           
-          <Route path="video-conference/*" element={<DashboardLayout><Conference /></DashboardLayout>} />
+          {/* <Route path="video-conference/*" element={<DashboardLayout><Conference/></DashboardLayout>} /> */}
+          <Route path="video-conference/*" element={<DashboardLayout><Conference/></DashboardLayout>} />
+          {/* <Route path="/admin" element={<DashboardLayout><AdminPanel /></DashboardLayout>} /> */}
+        <Route path="/" element={<DashboardLayout><VideoConferences /></DashboardLayout>} />
+
 
           <Route path="/cybersentinel" element={<DashboardLayout><CyberSentinelDashboard /></DashboardLayout>} />
           <Route path="/cctv-monitoring/*" element={<DashboardLayout><CCTVPage /></DashboardLayout>} />
@@ -279,8 +297,11 @@ const App = () => (
           }/>
 
          <Route path="courses" element={<DashboardLayout><Courses /></DashboardLayout>} />
-         <Route path="course/:id" element={<DashboardLayout><CourseDetail /></DashboardLayout>} />
+         <Route path="courses/:id" element={<DashboardLayout><CourseDetail /></DashboardLayout>} />
+         <Route path="configuration" element={<DashboardLayout><Configuration/></DashboardLayout>}/>
 
+
+        
         </Routes>
       </BrowserRouter>
     </TooltipProvider>

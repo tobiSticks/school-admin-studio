@@ -4,6 +4,8 @@ import { Badge } from "@/components/ui/badge";
 import { BookOpen, Users, Award, TrendingUp, PlayCircle, CheckCircle2, Star, Settings } from "lucide-react";
 import { Link } from "react-router-dom";
 import heroImage from "../assets/hero-learning.jpg";
+import "../index.css";
+
 
 const Index = () => {
   const features = [
@@ -61,12 +63,12 @@ const Index = () => {
       <header className="border-b bg-card/50 backdrop-blur">
         <div className="container flex h-16 items-center justify-between">
           <div className="flex items-center gap-2">
-            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-gradient-primary">
+            {/* <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-gradient-primary">
               <BookOpen className="h-6 w-6 text-primary-foreground" />
             </div>
             <span className="text-xl font-bold bg-gradient-primary bg-clip-text text-transparent">
               EduLearn
-            </span>
+            </span> */}
           </div>
           <nav className="flex items-center gap-6">
             <a href="#features" className="hidden md:inline text-sm font-medium text-foreground/80 hover:text-foreground transition-colors">

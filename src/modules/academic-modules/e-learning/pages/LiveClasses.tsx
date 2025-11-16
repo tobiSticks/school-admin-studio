@@ -1,10 +1,10 @@
 import { useState, useRef, useEffect } from "react";
-import { Button } from "@/components/ui/button";
+import { Button } from "../components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Badge } from "@/components/ui/badge";
-import Header from "@/components/Header";
+// import Header from "../components/Header";
 import { 
   Video, 
   VideoOff, 
@@ -245,7 +245,7 @@ const LiveClasses = () => {
 
   return (
     <div className="min-h-screen bg-background">
-      <Header />
+      {/* <Header /> */}
       
       <main className="container py-8">
         <div className="mb-8">

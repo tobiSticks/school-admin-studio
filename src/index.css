@@ -53,6 +53,9 @@ All colors MUST be HSL.
     --shadow-card: 0 1px 3px 0 hsl(222 47% 11% / 0.1), 0 1px 2px -1px hsl(222 47% 11% / 0.1);
     --shadow-elevated: 0 10px 15px -3px hsl(222 47% 11% / 0.1), 0 4px 6px -4px hsl(222 47% 11% / 0.1);
     --transition-smooth: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    
+    /* --- FIX 1: ADD MISSING SHADOW GLOW VARIABLE --- */
+    --shadow-glow: 0 0 24px hsl(217 91% 60% / 0.25); 
   }
 
   .dark {
@@ -95,6 +98,9 @@ All colors MUST be HSL.
 
     --shadow-card: 0 1px 3px 0 hsl(0 0% 0% / 0.3), 0 1px 2px -1px hsl(0 0% 0% / 0.3);
     --shadow-elevated: 0 10px 15px -3px hsl(0 0% 0% / 0.3), 0 4px 6px -4px hsl(0 0% 0% / 0.3);
+    
+    /* --- FIX 1: ADD MISSING SHADOW GLOW VARIABLE (DARK MODE) --- */
+    --shadow-glow: 0 0 24px hsl(217 91% 60% / 0.35);
   }
 }
 
@@ -111,6 +117,21 @@ All colors MUST be HSL.
 @layer utilities {
   .news-ticker {
     animation: scroll-left 30s linear infinite;
+  }
+
+  /* --- FIX 2: ADD MISSING bg-gradient-primary UTILITY --- */
+  .bg-gradient-primary {
+    background: var(--gradient-primary);
+  }
+  
+  /* --- FIX 3: ADD MISSING shadow-glow UTILITY --- */
+  .shadow-glow {
+    box-shadow: var(--shadow-glow);
+  }
+
+  .bg-gradient-hero {
+    /* Hardcoded gradient. If possible, define a --gradient-hero variable and use var() here for consistency. */
+    background: linear-gradient(135deg, #1d4ed8 0%, #3b82f6 100%);
   }
 
   @keyframes scroll-left {

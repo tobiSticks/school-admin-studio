@@ -31,6 +31,11 @@ import MultiRoleIndex from "@/modules/multi-role-management/pages/Index";
 import PromotionIndex from "./modules/promotion/pages/Index";
 import GradesView from "./modules/promotion/pages/GradesView";  
 
+import CoursesPage from './modules/academic-modules/e-learning/pages/Courses';
+import DashboardPage from './modules/academic-modules/e-learning/pages/Dashboard';
+import LiveClassesPage from './modules/academic-modules/e-learning/pages/LiveClasses';
+import ProgressPage from './modules/academic-modules/e-learning/pages/Progress';
+import ConfigurationPage from './modules/academic-modules/e-learning/pages/Configuration';
 
 // --- E-LEARNING ROUTES ---
 import ELearningIndex from "@/modules/academic-modules/e-learning/pages/Index";
@@ -299,7 +304,11 @@ const App = () => (
          <Route path="courses" element={<DashboardLayout><Courses /></DashboardLayout>} />
          <Route path="courses/:id" element={<DashboardLayout><CourseDetail /></DashboardLayout>} />
          <Route path="configuration" element={<DashboardLayout><Configuration/></DashboardLayout>}/>
-
+          <Route path="/courses" element={<DashboardLayout><CoursesPage /></DashboardLayout>} />
+          <Route path="/dashboard" element={<DashboardLayout><DashboardPage /></DashboardLayout>} />
+          <Route path="/live-classes" element={<DashboardLayout><LiveClassesPage /></DashboardLayout>} />
+          <Route path="/progress" element={<DashboardLayout><ProgressPage /></DashboardLayout>} />
+          <Route path="/configuration" element={<DashboardLayout><ConfigurationPage /></DashboardLayout>} /> 
 
         
         </Routes>

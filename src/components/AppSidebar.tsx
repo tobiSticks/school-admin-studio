@@ -23,6 +23,7 @@ import {
   Database,
   Wrench,
   UserCheck,
+  ShoppingBag,
 } from "lucide-react";
 
 import {
@@ -80,6 +81,7 @@ const menuItems = [
     icon: DollarSign,
     dropdown: [
       { name: "Fee Management", link: "/finance/fee-management" },
+      { name: "Billing & Payment", link: "/finance/billing-payment" },
       { name: "Accounting & Finance", link: "/finance/accounting" },
       { name: "Inventory & Assets", link: "/finance/inventory" },
       { name: "Library Management", link: "/finance/library" },
@@ -102,6 +104,7 @@ const menuItems = [
   { name: "Promotion", icon: TrendingUp, link: "/promotion" },
   { name: "Alumni", icon: UserCheck, link: "/alumni" },
   { name: "CBT", icon: Monitor, link: "/cbt" },
+  { name: "School Shop Management", icon: ShoppingBag, link: "/school-shop" },
   { name: "School Logo Manager", icon: Image, link: "/logo-manager" },
   { name: "Google Classroom", icon: Youtube, link: "/google-classroom" },
   { name: "Multi-Schools Management", icon: Building2, link: "/multi-schools" },

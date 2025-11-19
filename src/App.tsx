@@ -80,6 +80,8 @@ import {
   StudentNotFound,
   StaffManagementPage,
 } from "./modules/administratives";
+import StudentListPage from "./modules/administratives/administrative-modules/pages/StudentListPage";
+import { EnrollmentProvider } from "./modules/administratives/administrative-modules/context/EnrollmentContext";
 
 // --- ACADEMIC MODULES ---
 import {
@@ -99,24 +101,27 @@ import BrainGenieAI from "./pages/BrainGenieAI";
 
 // --- ADMIN ROUTES ---
 const AdminRoutes = () => (
-  <Routes>
-    {/* Enrollment & Attendance */}
-    <Route index element={<AdmissionEnrollmentPage />} />
-    <Route path="admission" element={<AdmissionEnrollmentPage />} />
-    <Route path="attendance" element={<StudentAttendancePage />} />
+  <EnrollmentProvider>
+    <Routes>
+      {/* Enrollment & Attendance */}
+      <Route index element={<AdmissionEnrollmentPage />} />
+      <Route path="admission" element={<AdmissionEnrollmentPage />} />
+      <Route path="student-list" element={<StudentListPage />} />
+      <Route path="attendance" element={<StudentAttendancePage />} />
 
-    {/* Student Info Subroutes */}
-    <Route path="student-info" element={<StudentDashboard />} />
-    <Route path="student-info/classes" element={<StudentClasses />} />
-    <Route path="student-info/logs" element={<StudentLogs />} />
-    <Route path="student-info/list" element={<StudentList />} />
-    <Route path="student-info/*" element={<StudentNotFound />} />
+      {/* Student Info Subroutes */}
+      <Route path="student-info" element={<StudentDashboard />} />
+      <Route path="student-info/classes" element={<StudentClasses />} />
+      <Route path="student-info/logs" element={<StudentLogs />} />
+      <Route path="student-info/list" element={<StudentList />} />
+      <Route path="student-info/*" element={<StudentNotFound />} />
 
-    {/* Staff Management */}
-    <Route path="staff" element={<StaffManagementPage />} />
+      {/* Staff Management */}
+      <Route path="staff" element={<StaffManagementPage />} />
 
-    <Route path="*" element={<NotFound />} />
-  </Routes>
+      <Route path="*" element={<NotFound />} />
+    </Routes>
+  </EnrollmentProvider>
 );
 
 // --- ACADEMIC ROUTES ---

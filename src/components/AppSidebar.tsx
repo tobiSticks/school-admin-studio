@@ -158,7 +158,7 @@ export function AppSidebar() {
               {menuItems.map((item) =>
                 item.dropdown ? (
                   <Collapsible key={item.name} asChild className="group/collapsible">
-                    <SidebarMenuItem className="pb-3 mb-3 border-b-2 border-sidebar-border">
+                    <SidebarMenuItem className="pb-3 mb-3 border-b-[3px] border-sidebar-border">
                       <CollapsibleTrigger asChild>
                         <SidebarMenuButton 
                           tooltip={item.name}

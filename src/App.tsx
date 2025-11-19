@@ -81,6 +81,7 @@ import {
   StaffManagementPage,
 } from "./modules/administratives";
 import StudentListPage from "./modules/administratives/administrative-modules/pages/StudentListPage";
+import ParentDatabasePage from "./modules/administratives/administrative-modules/pages/ParentDatabasePage";
 import { EnrollmentProvider } from "./modules/administratives/administrative-modules/context/EnrollmentContext";
 
 // --- ACADEMIC MODULES ---
@@ -107,6 +108,7 @@ const AdminRoutes = () => (
       <Route index element={<AdmissionEnrollmentPage />} />
       <Route path="admission" element={<AdmissionEnrollmentPage />} />
       <Route path="student-list" element={<StudentListPage />} />
+      <Route path="parent-database" element={<ParentDatabasePage />} />
       <Route path="attendance" element={<StudentAttendancePage />} />
 
       {/* Student Info Subroutes */}

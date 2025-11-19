@@ -173,7 +173,7 @@ export function AppSidebar() {
                                 <NavLink
                                   to={subItem.link}
                                   className={({ isActive }) =>
-                                    `relative rounded-md px-3 py-2 text-sm transition-all duration-300 ${
+                                    `group/submenu relative rounded-md px-3 py-2 text-sm transition-all duration-300 ${
                                       isActive
                                         ? "bg-sidebar-active font-semibold text-sidebar-active-foreground shadow-lg shadow-sidebar-primary/30"
                                         : "text-sidebar-foreground/70 hover:bg-sidebar-hover hover:text-sidebar-foreground"
@@ -185,7 +185,9 @@ export function AppSidebar() {
                                       {isActive && (
                                         <div className="absolute left-0 top-1/2 h-4 w-1 -translate-y-1/2 rounded-r-full bg-sidebar-primary" />
                                       )}
-                                      <span className="relative">{subItem.name}</span>
+                                      <span className="relative truncate group-hover/submenu:whitespace-normal group-hover/submenu:break-words transition-all duration-300">
+                                        {subItem.name}
+                                      </span>
                                     </>
                                   )}
                                 </NavLink>

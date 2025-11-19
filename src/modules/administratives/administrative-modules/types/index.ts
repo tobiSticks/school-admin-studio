@@ -1,3 +1,18 @@
+export interface Parent {
+  id: string;
+  name: string;
+  relationship: 'Father' | 'Mother' | 'Guardian';
+  occupation: string;
+  stateOfOrigin: string;
+  nationality: string;
+  phone: string;
+  email: string;
+  workplace: string;
+  residenceAddress?: string;
+  studentIds: string[];
+  addedDate: string;
+}
+
 export interface EnrolledStudent {
   id: string;
   // Student Information

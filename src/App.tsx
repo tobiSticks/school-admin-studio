@@ -83,6 +83,7 @@ import {
 import StudentListPage from "./modules/administratives/administrative-modules/pages/StudentListPage";
 import ParentDatabasePage from "./modules/administratives/administrative-modules/pages/ParentDatabasePage";
 import { EnrollmentProvider } from "./modules/administratives/administrative-modules/context/EnrollmentContext";
+import { ParentProvider } from "./modules/administratives/administrative-modules/context/ParentContext";
 
 // --- ACADEMIC MODULES ---
 import {
@@ -102,14 +103,15 @@ import BrainGenieAI from "./pages/BrainGenieAI";
 
 // --- ADMIN ROUTES ---
 const AdminRoutes = () => (
-  <EnrollmentProvider>
-    <Routes>
-      {/* Enrollment & Attendance */}
-      <Route index element={<AdmissionEnrollmentPage />} />
-      <Route path="admission" element={<AdmissionEnrollmentPage />} />
-      <Route path="student-list" element={<StudentListPage />} />
-      <Route path="parent-database" element={<ParentDatabasePage />} />
-      <Route path="attendance" element={<StudentAttendancePage />} />
+  <ParentProvider>
+    <EnrollmentProvider>
+      <Routes>
+        {/* Enrollment & Attendance */}
+        <Route index element={<AdmissionEnrollmentPage />} />
+        <Route path="admission" element={<AdmissionEnrollmentPage />} />
+        <Route path="student-list" element={<StudentListPage />} />
+        <Route path="parent-database" element={<ParentDatabasePage />} />
+        <Route path="attendance" element={<StudentAttendancePage />} />
 
       {/* Student Info Subroutes */}
       <Route path="student-info" element={<StudentDashboard />} />
@@ -124,6 +126,7 @@ const AdminRoutes = () => (
       <Route path="*" element={<NotFound />} />
     </Routes>
   </EnrollmentProvider>
+  </ParentProvider>
 );
 
 // --- ACADEMIC ROUTES ---

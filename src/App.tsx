@@ -29,7 +29,8 @@ import VideoConferences from "@/modules/video conference/pages/VideoConference";
 import MultiRoleIndex from "@/modules/multi-role-management/pages/Index";
 
 import PromotionIndex from "./modules/promotion/pages/Index";
-import GradesView from "./modules/promotion/pages/GradesView";  
+import GradesView from "./modules/promotion/pages/GradesView";
+import { SchoolShopDashboard } from "./modules/school-shop";
 
 import CoursesPage from './modules/academic-modules/e-learning/pages/Courses';
 import DashboardPage from './modules/academic-modules/e-learning/pages/Dashboard';
@@ -295,6 +296,7 @@ const App = () => (
           <Route path="/multi-roles" element={<DashboardLayout><MultiRoleIndex /></DashboardLayout>} />
           <Route path="/promotion" element={<DashboardLayout><PromotionIndex /></DashboardLayout>} />
           <Route path="/grades" element={<DashboardLayout><GradesView /></DashboardLayout>} />
+          <Route path="/school-shop" element={<DashboardLayout><SchoolShopDashboard /></DashboardLayout>} />
           
          
 

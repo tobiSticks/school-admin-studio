@@ -5,9 +5,10 @@ import { useParentSync } from "../hooks/useParentSync";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Search, Eye, Phone, Mail, Briefcase, Users, MapPin } from "lucide-react";
+import { Search, Eye, Phone, User, Users } from "lucide-react";
 import { ViewParentDialog } from "../components/ViewParentDialog";
 import { Parent } from "../types";
+import { useEnrollment } from "../context/EnrollmentContext";
 
 interface FamilyGroup {
   studentIds: string[];
@@ -18,6 +19,7 @@ interface FamilyGroup {
 
 const ParentDatabasePage = () => {
   const { parents } = useParent();
+  const { students } = useEnrollment();
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedParentId, setSelectedParentId] = useState<string | null>(null);
   
@@ -114,21 +116,61 @@ const ParentDatabasePage = () => {
               {filteredFamilies.map((family, index) => (
                 <Card key={index} className="border-2">
                   <CardContent className="pt-6">
-                    <div className="flex items-start justify-between mb-4">
+                    <div className="flex items-start justify-between mb-6">
                       <div className="flex items-center gap-2">
                         <Users className="h-5 w-5 text-primary" />
                         <h3 className="text-lg font-semibold">Family Record</h3>
                       </div>
-                      <Badge variant="outline">
-                        Student ID: {family.studentIds.join(', ')}
-                      </Badge>
                     </div>
 
-                    <div className="grid md:grid-cols-2 gap-6">
+                    {/* Children Section */}
+                    <div className="mb-6 p-4 bg-muted/50 rounded-lg border">
+                      <h4 className="font-semibold text-sm text-muted-foreground mb-3 flex items-center gap-2">
+                        <User className="h-4 w-4" />
+                        Children ({family.studentIds.length})
+                      </h4>
+                      <div className="grid gap-3">
+                        {family.studentIds.map((studentId) => {
+                          const student = students.find(s => s.id === studentId);
+                          if (!student) return null;
+                          return (
+                            <div key={studentId} className="flex items-center gap-3 p-3 bg-background rounded-lg border">
+                              <div className="w-12 h-12 rounded-lg bg-muted flex items-center justify-center overflow-hidden flex-shrink-0">
+                                {student.picture ? (
+                                  <img
+                                    src={student.picture}
+                                    alt={`${student.firstName} ${student.surname}`}
+                                    className="w-full h-full object-cover"
+                                  />
+                                ) : (
+                                  <User className="h-6 w-6 text-muted-foreground" />
+                                )}
+                              </div>
+                              <div className="flex-1">
+                                <p className="font-semibold">
+                                  {student.surname} {student.firstName} {student.middleName}
+                                </p>
+                                <div className="flex items-center gap-2 mt-1">
+                                  <Badge variant="outline" className="text-xs font-mono">
+                                    {student.id}
+                                  </Badge>
+                                  <span className="text-xs text-muted-foreground">
+                                    {student.classSought}
+                                  </span>
+                                </div>
+                              </div>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    </div>
+
+                    {/* Parents Section */}
+                    <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
                       {/* Father Information */}
                       {family.father && (
-                        <div className="border rounded-lg p-4 space-y-3 bg-muted/30">
-                          <div className="flex items-center justify-between">
+                        <div className="border rounded-lg p-4 space-y-3 bg-gradient-to-br from-blue-50/50 to-transparent dark:from-blue-950/20">
+                          <div className="flex items-center justify-between mb-3">
                             <Badge variant="secondary" className="bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-100">
                               Father
                             </Badge>
@@ -137,38 +179,27 @@ const ParentDatabasePage = () => {
                               size="sm"
                               onClick={() => setSelectedParentId(family.father!.id)}
                             >
-                              <Eye className="h-4 w-4" />
+                              <Eye className="h-4 w-4 mr-1" />
+                              View
                             </Button>
                           </div>
-                          <div>
-                            <p className="font-semibold text-lg">{family.father.name}</p>
-                            <p className="text-sm text-muted-foreground font-mono">{family.father.id}</p>
-                          </div>
                           <div className="space-y-2">
-                            <div className="flex items-center gap-2 text-sm">
-                              <Briefcase className="h-4 w-4 text-muted-foreground" />
-                              <span>{family.father.occupation}</span>
-                            </div>
-                            <div className="flex items-center gap-2 text-sm">
-                              <Phone className="h-4 w-4 text-muted-foreground" />
+                            <p className="font-semibold text-base">{family.father.name}</p>
+                            <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                              <Phone className="h-3.5 w-3.5" />
                               <span>{family.father.phone}</span>
                             </div>
-                            <div className="flex items-center gap-2 text-sm">
-                              <Mail className="h-4 w-4 text-muted-foreground" />
-                              <span className="truncate">{family.father.email}</span>
-                            </div>
-                            <div className="flex items-center gap-2 text-sm">
-                              <MapPin className="h-4 w-4 text-muted-foreground" />
-                              <span className="text-xs">{family.father.workplace}</span>
-                            </div>
+                            <p className="text-xs text-muted-foreground font-mono">
+                              ID: {family.father.id}
+                            </p>
                           </div>
                         </div>
                       )}
 
                       {/* Mother Information */}
                       {family.mother && (
-                        <div className="border rounded-lg p-4 space-y-3 bg-muted/30">
-                          <div className="flex items-center justify-between">
+                        <div className="border rounded-lg p-4 space-y-3 bg-gradient-to-br from-pink-50/50 to-transparent dark:from-pink-950/20">
+                          <div className="flex items-center justify-between mb-3">
                             <Badge variant="secondary" className="bg-pink-100 text-pink-800 dark:bg-pink-900 dark:text-pink-100">
                               Mother
                             </Badge>
@@ -177,38 +208,27 @@ const ParentDatabasePage = () => {
                               size="sm"
                               onClick={() => setSelectedParentId(family.mother!.id)}
                             >
-                              <Eye className="h-4 w-4" />
+                              <Eye className="h-4 w-4 mr-1" />
+                              View
                             </Button>
                           </div>
-                          <div>
-                            <p className="font-semibold text-lg">{family.mother.name}</p>
-                            <p className="text-sm text-muted-foreground font-mono">{family.mother.id}</p>
-                          </div>
                           <div className="space-y-2">
-                            <div className="flex items-center gap-2 text-sm">
-                              <Briefcase className="h-4 w-4 text-muted-foreground" />
-                              <span>{family.mother.occupation}</span>
-                            </div>
-                            <div className="flex items-center gap-2 text-sm">
-                              <Phone className="h-4 w-4 text-muted-foreground" />
+                            <p className="font-semibold text-base">{family.mother.name}</p>
+                            <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                              <Phone className="h-3.5 w-3.5" />
                               <span>{family.mother.phone}</span>
                             </div>
-                            <div className="flex items-center gap-2 text-sm">
-                              <Mail className="h-4 w-4 text-muted-foreground" />
-                              <span className="truncate">{family.mother.email}</span>
-                            </div>
-                            <div className="flex items-center gap-2 text-sm">
-                              <MapPin className="h-4 w-4 text-muted-foreground" />
-                              <span className="text-xs">{family.mother.workplace}</span>
-                            </div>
+                            <p className="text-xs text-muted-foreground font-mono">
+                              ID: {family.mother.id}
+                            </p>
                           </div>
                         </div>
                       )}
 
                       {/* Guardian Information */}
                       {family.guardian && (
-                        <div className="border rounded-lg p-4 space-y-3 bg-muted/30">
-                          <div className="flex items-center justify-between">
+                        <div className="border rounded-lg p-4 space-y-3 bg-gradient-to-br from-purple-50/50 to-transparent dark:from-purple-950/20">
+                          <div className="flex items-center justify-between mb-3">
                             <Badge variant="secondary" className="bg-purple-100 text-purple-800 dark:bg-purple-900 dark:text-purple-100">
                               Guardian
                             </Badge>
@@ -217,30 +237,19 @@ const ParentDatabasePage = () => {
                               size="sm"
                               onClick={() => setSelectedParentId(family.guardian!.id)}
                             >
-                              <Eye className="h-4 w-4" />
+                              <Eye className="h-4 w-4 mr-1" />
+                              View
                             </Button>
                           </div>
-                          <div>
-                            <p className="font-semibold text-lg">{family.guardian.name}</p>
-                            <p className="text-sm text-muted-foreground font-mono">{family.guardian.id}</p>
-                          </div>
                           <div className="space-y-2">
-                            <div className="flex items-center gap-2 text-sm">
-                              <Briefcase className="h-4 w-4 text-muted-foreground" />
-                              <span>{family.guardian.occupation}</span>
-                            </div>
-                            <div className="flex items-center gap-2 text-sm">
-                              <Phone className="h-4 w-4 text-muted-foreground" />
+                            <p className="font-semibold text-base">{family.guardian.name}</p>
+                            <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                              <Phone className="h-3.5 w-3.5" />
                               <span>{family.guardian.phone}</span>
                             </div>
-                            <div className="flex items-center gap-2 text-sm">
-                              <Mail className="h-4 w-4 text-muted-foreground" />
-                              <span className="truncate">{family.guardian.email}</span>
-                            </div>
-                            <div className="flex items-center gap-2 text-sm">
-                              <MapPin className="h-4 w-4 text-muted-foreground" />
-                              <span className="text-xs">{family.guardian.workplace}</span>
-                            </div>
+                            <p className="text-xs text-muted-foreground font-mono">
+                              ID: {family.guardian.id}
+                            </p>
                           </div>
                         </div>
                       )}

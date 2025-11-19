@@ -92,7 +92,7 @@ const menuItems = [
     ],
   },
   {
-    name: "Communication",
+    name: "User Portals",
     icon: MessageSquare,
     dropdown: [
       { name: "Parent Portal", link: "/communication/parent-portal" },

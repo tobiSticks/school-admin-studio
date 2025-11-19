@@ -24,6 +24,7 @@ import {
   Wrench,
   UserCheck,
   ShoppingBag,
+  MessageCircle,
 } from "lucide-react";
 
 import {
@@ -99,8 +100,14 @@ const menuItems = [
       { name: "Student Portal", link: "/communication/student-portal" },
       { name: "Teacher Portal", link: "/communication/teacher-portal" },
       { name: "Notifications & Alerts", link: "/communication/notifications" },
-      { name: "Event & Calendar", link: "/communication/events" },
+    ],
+  },
+  {
+    name: "Communication",
+    icon: MessageCircle,
+    dropdown: [
       { name: "Chat", link: "/communication/chat" },
+      { name: "Event & Calendar", link: "/communication/events" },
     ],
   },
   { name: "Promotion", icon: TrendingUp, link: "/promotion" },

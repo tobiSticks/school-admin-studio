@@ -204,7 +204,7 @@ export function AppSidebar() {
                       <NavLink
                         to={item.link}
                         className={({ isActive }) =>
-                          `group relative flex h-11 items-center gap-3 rounded-lg px-3 transition-all duration-300 ${
+                          `group relative flex items-center gap-3 rounded-lg px-3 py-2 min-h-[44px] transition-all duration-300 ${
                             isActive
                               ? "bg-sidebar-active text-sidebar-active-foreground shadow-lg shadow-sidebar-primary/30"
                               : "hover:bg-sidebar-hover hover:shadow-md"
@@ -231,9 +231,9 @@ export function AppSidebar() {
                             </div>
                             <span
                               className={`relative font-medium transition-all duration-300 ${
-                                isActive 
-                                  ? "text-white whitespace-normal break-words" 
-                                  : "truncate group-hover:text-sidebar-foreground"
+                                isActive
+                                  ? "text-white whitespace-normal break-words"
+                                  : "truncate group-hover:whitespace-normal group-hover:break-words group-hover:text-sidebar-foreground group-hover:animate-fade-in"
                               }`}
                             >
                               {item.name}

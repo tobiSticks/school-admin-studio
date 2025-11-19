@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Users, UserCheck, UserX, AlertTriangle, Lock, Unlock, RotateCw, ShieldCheck, CheckCircle } from 'lucide-react';
-import { StatCard } from '@/components/StatCard';
+import { StatCard } from '../components/StatCard';
 import { mockUsers, mockSanctions, mockIPLogs } from '../lib/mockData';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -115,28 +115,28 @@ const Dashboard = () => {
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
             <StatCard
               title="Total Users"
-              value={users.length}
+              value={users.length.toString()}
               icon={Users}
               description="Registered accounts"
               variant="default"
             />
             <StatCard
               title="Active Users"
-              value={activeUsers}
+              value={activeUsers.toString()}
               icon={UserCheck}
               description="Currently active"
               variant="success"
             />
             <StatCard
               title="Suspended Accounts"
-              value={suspendedUsers}
+              value={suspendedUsers.toString()}
               icon={UserX}
               description="Temporarily disabled"
               variant="destructive"
             />
             <StatCard
               title="Suspicious Activity"
-              value={suspiciousIPs}
+              value={suspiciousIPs.toString()}
               icon={AlertTriangle}
               description="Flagged IP addresses"
               variant="warning"

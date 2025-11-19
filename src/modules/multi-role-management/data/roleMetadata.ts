@@ -4,7 +4,7 @@
  * Used for badges, colors, and descriptions
  */
 
-import { RoleMetadata, RoleType } from '@/types/roles';
+import { RoleMetadata, RoleType } from '@/modules/multi-role-management/types/roles';
 
 export const roleMetadata: Record<RoleType, RoleMetadata> = {
   admin: {

@@ -125,37 +125,69 @@ export function AppSidebar() {
   const { open } = useSidebar();
 
   return (
-    <Sidebar collapsible="icon">
-      <SidebarContent className="gap-0">
+    <Sidebar collapsible="icon" className="border-r border-sidebar-border/50">
+      <SidebarContent className="gap-0 px-2 py-4">
+        {/* Header Section */}
+        <div className="px-4 pb-6 pt-2">
+          <div className="flex items-center gap-3">
+            <div className="relative flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-sidebar-primary to-accent shadow-lg">
+              <GraduationCap className="h-5 w-5 text-white" />
+              <div className="absolute inset-0 rounded-xl bg-gradient-to-br from-sidebar-primary/20 to-accent/20 blur-md" />
+            </div>
+            {open && (
+              <div className="flex flex-col">
+                <h2 className="text-sm font-bold text-sidebar-foreground">EduManage Pro</h2>
+                <p className="text-xs text-sidebar-foreground/60">School Management</p>
+              </div>
+            )}
+          </div>
+        </div>
+
         <SidebarGroup>
-          <SidebarGroupLabel className="text-sidebar-primary">
-            Main Menu
+          <SidebarGroupLabel className="px-4 text-xs font-semibold uppercase tracking-wider text-sidebar-foreground/50">
+            Navigation
           </SidebarGroupLabel>
-          <SidebarGroupContent>
-            <SidebarMenu>
+          <SidebarGroupContent className="mt-2">
+            <SidebarMenu className="space-y-1">
               {menuItems.map((item) =>
                 item.dropdown ? (
                   <Collapsible key={item.name} asChild className="group/collapsible">
                     <SidebarMenuItem>
                       <CollapsibleTrigger asChild>
-                        <SidebarMenuButton tooltip={item.name}>
-                          <item.icon className="h-4 w-4" />
-                          <span>{item.name}</span>
-                          <ChevronDown className="ml-auto h-4 w-4 transition-transform duration-200 group-data-[state=open]/collapsible:rotate-180" />
+                        <SidebarMenuButton 
+                          tooltip={item.name}
+                          className="group relative h-11 rounded-lg transition-all duration-300 hover:bg-sidebar-hover hover:shadow-md"
+                        >
+                          <div className="relative flex h-9 w-9 items-center justify-center rounded-lg bg-sidebar-accent/50 transition-all duration-300 group-hover:bg-sidebar-primary/20 group-hover:scale-110">
+                            <item.icon className="h-4 w-4 transition-all duration-300 group-hover:text-sidebar-primary" />
+                          </div>
+                          <span className="font-medium transition-colors duration-300 group-hover:text-sidebar-foreground">{item.name}</span>
+                          <ChevronDown className="ml-auto h-4 w-4 transition-all duration-300 group-data-[state=open]/collapsible:rotate-180 group-hover:text-sidebar-primary" />
                         </SidebarMenuButton>
                       </CollapsibleTrigger>
-                      <CollapsibleContent>
-                        <SidebarMenuSub>
+                      <CollapsibleContent className="transition-all duration-300">
+                        <SidebarMenuSub className="ml-6 mt-1 space-y-0.5 border-l-2 border-sidebar-border/30 pl-3">
                           {item.dropdown.map((subItem) => (
                             <SidebarMenuSubItem key={subItem.name}>
                               <SidebarMenuSubButton asChild>
                                 <NavLink
                                   to={subItem.link}
                                   className={({ isActive }) =>
-                                    isActive ? "bg-sidebar-accent text-sidebar-accent-foreground" : ""
+                                    `relative rounded-md px-3 py-2 text-sm transition-all duration-300 ${
+                                      isActive
+                                        ? "bg-sidebar-active font-semibold text-sidebar-active-foreground shadow-lg shadow-sidebar-primary/30"
+                                        : "text-sidebar-foreground/70 hover:bg-sidebar-hover hover:text-sidebar-foreground"
+                                    }`
                                   }
                                 >
-                                  <span>{subItem.name}</span>
+                                  {({ isActive }) => (
+                                    <>
+                                      {isActive && (
+                                        <div className="absolute left-0 top-1/2 h-4 w-1 -translate-y-1/2 rounded-r-full bg-sidebar-primary" />
+                                      )}
+                                      <span className="relative">{subItem.name}</span>
+                                    </>
+                                  )}
                                 </NavLink>
                               </SidebarMenuSubButton>
                             </SidebarMenuSubItem>
@@ -170,11 +202,43 @@ export function AppSidebar() {
                       <NavLink
                         to={item.link}
                         className={({ isActive }) =>
-                          isActive ? "bg-sidebar-accent text-sidebar-accent-foreground" : ""
+                          `group relative flex h-11 items-center gap-3 rounded-lg px-3 transition-all duration-300 ${
+                            isActive
+                              ? "bg-sidebar-active text-sidebar-active-foreground shadow-lg shadow-sidebar-primary/30"
+                              : "hover:bg-sidebar-hover hover:shadow-md"
+                          }`
                         }
                       >
-                        <item.icon className="h-4 w-4" />
-                        <span>{item.name}</span>
+                        {({ isActive }) => (
+                          <>
+                            {isActive && (
+                              <div className="absolute inset-0 rounded-lg bg-gradient-to-r from-sidebar-primary/10 to-transparent" />
+                            )}
+                            <div
+                              className={`relative flex h-9 w-9 items-center justify-center rounded-lg transition-all duration-300 ${
+                                isActive
+                                  ? "bg-white/10 scale-110"
+                                  : "bg-sidebar-accent/50 group-hover:bg-sidebar-primary/20 group-hover:scale-110"
+                              }`}
+                            >
+                              <item.icon
+                                className={`h-4 w-4 transition-all duration-300 ${
+                                  isActive ? "text-white" : "group-hover:text-sidebar-primary"
+                                }`}
+                              />
+                            </div>
+                            <span
+                              className={`relative font-medium transition-colors duration-300 ${
+                                isActive ? "text-white" : "group-hover:text-sidebar-foreground"
+                              }`}
+                            >
+                              {item.name}
+                            </span>
+                            {isActive && (
+                              <div className="absolute right-3 top-1/2 h-2 w-2 -translate-y-1/2 rounded-full bg-white shadow-lg shadow-white/50 animate-pulse" />
+                            )}
+                          </>
+                        )}
                       </NavLink>
                     </SidebarMenuButton>
                   </SidebarMenuItem>

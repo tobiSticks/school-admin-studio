@@ -215,7 +215,7 @@ export function AppSidebar() {
                               <div className="absolute inset-0 rounded-lg bg-gradient-to-r from-sidebar-primary/10 to-transparent" />
                             )}
                             <div
-                              className={`relative flex h-9 w-9 items-center justify-center rounded-lg transition-all duration-300 ${
+                              className={`relative flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-lg transition-all duration-300 ${
                                 isActive
                                   ? "bg-white/10 scale-110"
                                   : "bg-sidebar-accent/50 group-hover:bg-sidebar-primary/20 group-hover:scale-110"
@@ -228,14 +228,16 @@ export function AppSidebar() {
                               />
                             </div>
                             <span
-                              className={`relative font-medium transition-colors duration-300 ${
-                                isActive ? "text-white" : "group-hover:text-sidebar-foreground"
+                              className={`relative font-medium transition-all duration-300 ${
+                                isActive 
+                                  ? "text-white whitespace-normal break-words" 
+                                  : "truncate group-hover:text-sidebar-foreground"
                               }`}
                             >
                               {item.name}
                             </span>
                             {isActive && (
-                              <div className="absolute right-3 top-1/2 h-2 w-2 -translate-y-1/2 rounded-full bg-white shadow-lg shadow-white/50 animate-pulse" />
+                              <div className="absolute right-3 top-1/2 h-2 w-2 flex-shrink-0 -translate-y-1/2 rounded-full bg-white shadow-lg shadow-white/50 animate-pulse" />
                             )}
                           </>
                         )}

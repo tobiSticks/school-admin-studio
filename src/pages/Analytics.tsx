@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Button } from '@/components/ui/button';
@@ -30,8 +30,9 @@ import {
   AlertTriangle,
   Download,
 } from 'lucide-react';
-import { calculateSystemAnalytics } from '@/lib/systemAnalytics';
 import { ExportAnalyticsDialog } from '@/components/ExportAnalyticsDialog';
+import { RealtimeControls } from '@/components/RealtimeControls';
+import { useRealtimeAnalytics } from '@/hooks/useRealtimeAnalytics';
 
 const COLORS = {
   primary: 'hsl(var(--primary))',
@@ -55,8 +56,14 @@ const CHART_COLORS = [
 ];
 
 const Analytics = () => {
-  const analytics = useMemo(() => calculateSystemAnalytics(), []);
   const [exportDialogOpen, setExportDialogOpen] = useState(false);
+  const [realtimeEnabled, setRealtimeEnabled] = useState(true);
+  const [refreshInterval, setRefreshInterval] = useState(10000); // 10 seconds
+
+  const { analytics, lastUpdate, isUpdating, refresh } = useRealtimeAnalytics({
+    enabled: realtimeEnabled,
+    interval: refreshInterval,
+  });
 
   const overviewStats = [
     {
@@ -104,6 +111,17 @@ const Analytics = () => {
           Export Report
         </Button>
       </div>
+
+      {/* Real-time Controls */}
+      <RealtimeControls
+        enabled={realtimeEnabled}
+        onEnabledChange={setRealtimeEnabled}
+        interval={refreshInterval}
+        onIntervalChange={setRefreshInterval}
+        lastUpdate={lastUpdate}
+        isUpdating={isUpdating}
+        onRefresh={refresh}
+      />
 
       {/* Overview Stats */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">

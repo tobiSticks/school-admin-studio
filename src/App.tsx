@@ -20,6 +20,7 @@ import { ConferenceProvider } from "./modules/video conference/contexts/Conferen
 import { CyberSentinelDashboard } from "./modules/cyber-sentinel";
 import { CCTVPage } from "./modules/cctv-module";
 import { AnnouncementPage } from "@/modules/announcements";
+import Analytics from "@/pages/Analytics";
 
 // --- video conference --- 
 import Home from "./modules/video conference/pages/Home";
@@ -307,6 +308,7 @@ const App = () => (
           <Route path="/promotion" element={<DashboardLayout><PromotionIndex /></DashboardLayout>} />
           <Route path="/grades" element={<DashboardLayout><GradesView /></DashboardLayout>} />
           <Route path="/school-shop" element={<DashboardLayout><SchoolShopDashboard /></DashboardLayout>} />
+          <Route path="/analytics" element={<DashboardLayout><Analytics /></DashboardLayout>} />
           
          
 

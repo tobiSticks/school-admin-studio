@@ -1,5 +1,6 @@
 import { createContext, useContext, useState, ReactNode } from 'react';
-import { EnrolledStudent } from '../types';
+import { EnrolledStudent, Parent } from '../types';
+import { useParent } from './ParentContext';
 
 interface EnrollmentContextType {
   students: EnrolledStudent[];
@@ -208,6 +209,51 @@ export const EnrollmentProvider = ({ children }: { children: ReactNode }) => {
 
   const addStudent = (student: EnrolledStudent) => {
     setStudents((prev) => [...prev, student]);
+    
+    // Extract and add parent information
+    if (typeof window !== 'undefined') {
+      const parentContext = (window as any).__parentContext;
+      if (parentContext) {
+        // Add Father
+        if (student.fatherName) {
+          const fatherId = `PAR-F-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
+          const father: Parent = {
+            id: fatherId,
+            name: student.fatherName,
+            relationship: 'Father',
+            occupation: student.fatherOccupation,
+            stateOfOrigin: student.fatherState,
+            nationality: student.fatherNationality,
+            phone: student.fatherPhone,
+            email: student.fatherEmail,
+            workplace: student.fatherWorkplace,
+            residenceAddress: student.fatherResidence,
+            studentIds: [student.id],
+            addedDate: new Date().toISOString(),
+          };
+          parentContext.addParent(father);
+        }
+
+        // Add Mother
+        if (student.motherName) {
+          const motherId = `PAR-M-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
+          const mother: Parent = {
+            id: motherId,
+            name: student.motherName,
+            relationship: 'Mother',
+            occupation: student.motherOccupation,
+            stateOfOrigin: student.motherState,
+            nationality: student.motherNationality,
+            phone: student.motherPhone,
+            email: student.motherEmail,
+            workplace: student.motherWorkplace,
+            studentIds: [student.id],
+            addedDate: new Date().toISOString(),
+          };
+          parentContext.addParent(mother);
+        }
+      }
+    }
   };
 
   const updateStudent = (id: string, updatedStudent: EnrolledStudent) => {

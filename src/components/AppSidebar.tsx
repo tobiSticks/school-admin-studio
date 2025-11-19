@@ -99,7 +99,6 @@ const menuItems = [
       { name: "Parent Portal", link: "/communication/parent-portal" },
       { name: "Student Portal", link: "/communication/student-portal" },
       { name: "Teacher Portal", link: "/communication/teacher-portal" },
-      { name: "Notifications & Alerts", link: "/communication/notifications" },
     ],
   },
   {

@@ -1,6 +1,7 @@
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Button } from '@/components/ui/button';
 import {
   BarChart,
   Bar,
@@ -27,8 +28,10 @@ import {
   Activity,
   Package,
   AlertTriangle,
+  Download,
 } from 'lucide-react';
 import { calculateSystemAnalytics } from '@/lib/systemAnalytics';
+import { ExportAnalyticsDialog } from '@/components/ExportAnalyticsDialog';
 
 const COLORS = {
   primary: 'hsl(var(--primary))',
@@ -53,6 +56,7 @@ const CHART_COLORS = [
 
 const Analytics = () => {
   const analytics = useMemo(() => calculateSystemAnalytics(), []);
+  const [exportDialogOpen, setExportDialogOpen] = useState(false);
 
   const overviewStats = [
     {
@@ -88,11 +92,17 @@ const Analytics = () => {
   return (
     <div className="min-h-screen bg-background p-6 space-y-6">
       {/* Header */}
-      <div className="space-y-2">
-        <h1 className="text-4xl font-bold text-foreground">System Analytics</h1>
-        <p className="text-muted-foreground">
-          Comprehensive insights across all modules and departments
-        </p>
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div className="space-y-2">
+          <h1 className="text-4xl font-bold text-foreground">System Analytics</h1>
+          <p className="text-muted-foreground">
+            Comprehensive insights across all modules and departments
+          </p>
+        </div>
+        <Button onClick={() => setExportDialogOpen(true)} className="gap-2 self-start sm:self-auto">
+          <Download className="h-4 w-4" />
+          Export Report
+        </Button>
       </div>
 
       {/* Overview Stats */}
@@ -738,6 +748,12 @@ const Analytics = () => {
           </div>
         </TabsContent>
       </Tabs>
+
+      <ExportAnalyticsDialog
+        open={exportDialogOpen}
+        onOpenChange={setExportDialogOpen}
+        analyticsData={analytics}
+      />
     </div>
   );
 };

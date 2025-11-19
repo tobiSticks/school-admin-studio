@@ -185,7 +185,7 @@ export function AppSidebar() {
                                       {isActive && (
                                         <div className="absolute left-0 top-1/2 h-4 w-1 -translate-y-1/2 rounded-r-full bg-sidebar-primary animate-pulse" />
                                       )}
-                                      <span className="relative block truncate group-hover/submenu:whitespace-normal group-hover/submenu:break-words transition-all duration-500 ease-in-out group-hover/submenu:animate-fade-in">
+                                      <span className="relative block text-sm transition-all duration-500 ease-in-out group-hover/submenu:whitespace-normal group-hover/submenu:break-words">
                                         {subItem.name}
                                       </span>
                                     </>
@@ -233,7 +233,7 @@ export function AppSidebar() {
                               className={`relative font-medium transition-all duration-300 ${
                                 isActive
                                   ? "text-white whitespace-normal break-words"
-                                  : "truncate group-hover:whitespace-normal group-hover:break-words group-hover:text-sidebar-foreground group-hover:animate-fade-in"
+                                  : "group-hover:whitespace-normal group-hover:break-words group-hover:text-sidebar-foreground group-hover:animate-fade-in"
                               }`}
                             >
                               {item.name}

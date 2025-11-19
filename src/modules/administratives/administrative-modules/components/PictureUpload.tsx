@@ -3,7 +3,11 @@ import { Camera, Upload, User } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 
-const PictureUpload = () => {
+interface PictureUploadProps {
+  onImageChange?: (image: string | null) => void;
+}
+
+const PictureUpload = ({ onImageChange }: PictureUploadProps) => {
   const [image, setImage] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const cameraInputRef = useRef<HTMLInputElement>(null);
@@ -13,7 +17,9 @@ const PictureUpload = () => {
     if (file) {
       const reader = new FileReader();
       reader.onloadend = () => {
-        setImage(reader.result as string);
+        const result = reader.result as string;
+        setImage(result);
+        onImageChange?.(result);
       };
       reader.readAsDataURL(file);
     }

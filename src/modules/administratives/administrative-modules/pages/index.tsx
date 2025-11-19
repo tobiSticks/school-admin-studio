@@ -1,29 +1,28 @@
-import AdmissionHeader from "../components/AdmissionHeader";
-import PictureUpload from "../components/PictureUpload";
-import StudentInformation from "../components/StudentInformation";
-import ParentInformation from "../components/ParentInformation";
-import DisabilityInformation from "../components/DisabilityInformation";
-import FormActions from "../components/FormActions";
-// import { AdmissionEnrollment} from "@/modules/administratives";
-
+import { EnrollmentProvider } from '../context/EnrollmentContext';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import EnrollmentForm from './EnrollmentForm';
+import { StudentListView } from '../components/StudentListView';
 
 const Index = () => {
   return (
-    <div className="min-h-screen bg-background py-8 px-4">
-      <div className="max-w-6xl mx-auto">
-        <div className="bg-card rounded-lg shadow-lg overflow-hidden">
-          <AdmissionHeader />
-          
-          <div className="p-8 space-y-6">
-            <PictureUpload />
-            <StudentInformation />
-            <ParentInformation />
-            <DisabilityInformation />
-            <FormActions />
-          </div>
+    <EnrollmentProvider>
+      <div className="min-h-screen bg-background py-8 px-4">
+        <div className="max-w-7xl mx-auto">
+          <Tabs defaultValue="form" className="w-full">
+            <TabsList className="grid w-full grid-cols-2 mb-6">
+              <TabsTrigger value="form">Admission & Enrollment</TabsTrigger>
+              <TabsTrigger value="list">Student List</TabsTrigger>
+            </TabsList>
+            <TabsContent value="form">
+              <EnrollmentForm />
+            </TabsContent>
+            <TabsContent value="list">
+              <StudentListView />
+            </TabsContent>
+          </Tabs>
         </div>
       </div>
-    </div>
+    </EnrollmentProvider>
   );
 };
 

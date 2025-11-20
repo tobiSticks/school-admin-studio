@@ -53,7 +53,7 @@ const ChatContent: React.FC = () => {
           <Button
             variant="outline"
             size="sm"
-            onClick={() => navigate('/chat')}
+            onClick={() => navigate('/communication/chat')}
             className="gap-2"
           >
             <MessageSquare className="h-4 w-4" />
@@ -64,7 +64,7 @@ const ChatContent: React.FC = () => {
             <Button
               variant="outline"
               size="sm"
-              onClick={() => navigate('/chat/admin')}
+              onClick={() => navigate('/communication/chat/admin')}
               className="gap-2"
             >
               <Shield className="h-4 w-4" />

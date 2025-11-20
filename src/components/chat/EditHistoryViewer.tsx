@@ -63,8 +63,8 @@ export const EditHistoryViewer: React.FC<EditHistoryViewerProps> = ({ message, o
                   {format(new Date(message.timestamp), 'PPp')}
                 </span>
               </div>
-              <p className="text-sm whitespace-pre-wrap break-words text-muted-foreground italic">
-                (This was the original message before any edits)
+              <p className="text-sm whitespace-pre-wrap break-words text-muted-foreground">
+                {message.editHistory[message.editHistory.length - 1]?.content || message.content}
               </p>
             </div>
           )}

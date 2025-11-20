@@ -1,16 +1,27 @@
 import React, { useState } from 'react';
-import { Shield, MessageSquare, User as UserIcon } from 'lucide-react';
+import { Shield, MessageSquare, User as UserIcon, MessageCircle } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
 import { useChat } from '@/contexts/ChatContext';
 import { User, Message } from '@/types/chat';
 import { format } from 'date-fns';
 import { EditHistoryViewer } from '@/components/chat/EditHistoryViewer';
+import { useNavigate } from 'react-router-dom';
 
 export const AdminPanel: React.FC = () => {
-  const { users, getAllUserConversations, getAllUserMessages, getUserById, currentUser } = useChat();
+  const navigate = useNavigate();
+  const { users, getAllUserConversations, getAllUserMessages, getUserById, currentUser, setSelectedConversation, getOrCreateConversation } = useChat();
   const [selectedUser, setSelectedUser] = useState<User | null>(null);
   const [selectedMessage, setSelectedMessage] = useState<Message | null>(null);
   const [showHistory, setShowHistory] = useState(false);
+
+  const handleStartChat = (user: User) => {
+    if (currentUser) {
+      const conversation = getOrCreateConversation(currentUser.id, user.id);
+      setSelectedConversation(conversation.id);
+      navigate('/communication/chat');
+    }
+  };
 
   if (currentUser?.role !== 'admin') {
     return (
@@ -82,6 +93,17 @@ export const AdminPanel: React.FC = () => {
                         {convCount} conversations · {messageCount} messages
                       </div>
                     </div>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        handleStartChat(user);
+                      }}
+                      className="h-8 px-2"
+                    >
+                      <MessageCircle className="h-4 w-4" />
+                    </Button>
                   </div>
                 </button>
               );

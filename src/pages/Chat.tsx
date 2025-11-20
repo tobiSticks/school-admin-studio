@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Routes, Route, useNavigate } from 'react-router-dom';
 import { MessageSquare, Shield, User as UserIcon } from 'lucide-react';
 import { ChatProvider, useChat } from '@/contexts/ChatContext';
@@ -10,9 +10,21 @@ import { User } from '@/types/chat';
 
 const ChatContent: React.FC = () => {
   const navigate = useNavigate();
-  const { currentUser } = useChat();
+  const { currentUser, selectedConversation, setSelectedConversation, users, getUserById } = useChat();
   const [selectedUser, setSelectedUser] = useState<User | null>(null);
   const [showMobileChat, setShowMobileChat] = useState(false);
+
+  // Handle conversation selection from Admin Panel
+  useEffect(() => {
+    if (selectedConversation) {
+      const conversation = users.find(u => u.id !== currentUser?.id);
+      if (conversation) {
+        setSelectedUser(conversation);
+        setShowMobileChat(true);
+      }
+      setSelectedConversation(null);
+    }
+  }, [selectedConversation, currentUser, users, setSelectedConversation]);
 
   const handleSelectUser = (user: User) => {
     setSelectedUser(user);

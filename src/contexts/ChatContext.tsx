@@ -24,6 +24,7 @@ interface ChatContextType {
   getAllUserMessages: (userId: string) => Message[];
   isUserChatting: (userId: string) => boolean;
   getUserActiveChatWith: (userId: string) => string | null;
+  markMessagesAsRead: (conversationId: string) => void;
 }
 
 const ChatContext = createContext<ChatContextType | undefined>(undefined);
@@ -177,6 +178,24 @@ export const ChatProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     return otherUser?.name || null;
   };
 
+  const markMessagesAsRead = (conversationId: string) => {
+    if (!currentUser) return;
+    
+    setMessages(prev =>
+      prev.map(msg => {
+        // Mark message as read if it's in this conversation, sent to current user, and not already read
+        if (
+          msg.conversationId === conversationId &&
+          msg.receiverId === currentUser.id &&
+          !msg.readAt
+        ) {
+          return { ...msg, readAt: new Date().toISOString() };
+        }
+        return msg;
+      })
+    );
+  };
+
   return (
     <ChatContext.Provider
       value={{
@@ -201,6 +220,7 @@ export const ChatProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         getAllUserMessages,
         isUserChatting,
         getUserActiveChatWith,
+        markMessagesAsRead,
       }}
     >
       {children}

@@ -70,6 +70,7 @@ export const mockMessages: Message[] = [
     isEdited: false,
     editHistory: [],
     isDeleted: false,
+    readAt: new Date(Date.now() - 3500000).toISOString(),
   },
   {
     id: 'msg-2',
@@ -81,6 +82,7 @@ export const mockMessages: Message[] = [
     isEdited: false,
     editHistory: [],
     isDeleted: false,
+    readAt: new Date(Date.now() - 2900000).toISOString(),
   },
   {
     id: 'msg-3',
@@ -97,6 +99,7 @@ export const mockMessages: Message[] = [
       },
     ],
     isDeleted: false,
+    readAt: new Date(Date.now() - 2300000).toISOString(),
   },
   {
     id: 'msg-4',
@@ -108,6 +111,7 @@ export const mockMessages: Message[] = [
     isEdited: false,
     editHistory: [],
     isDeleted: false,
+    readAt: new Date(Date.now() - 1700000).toISOString(),
   },
   {
     id: 'msg-5',

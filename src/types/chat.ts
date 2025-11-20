@@ -25,6 +25,7 @@ export interface Message {
   editHistory: MessageVersion[];
   isDeleted: boolean;
   deletedAt?: string;
+  readAt?: string;
 }
 
 export interface Conversation {

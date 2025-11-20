@@ -15,6 +15,7 @@ export const MessageItem: React.FC<MessageItemProps> = ({ message }) => {
   const { currentUser, getUserById, canDeleteMessage, deleteMessage } = useChat();
   const [showHistory, setShowHistory] = useState(false);
   const [showEditDialog, setShowEditDialog] = useState(false);
+  const [showActions, setShowActions] = useState(false);
   const sender = getUserById(message.senderId);
   const isOwnMessage = currentUser?.id === message.senderId;
   const isAdmin = currentUser?.role === 'admin';
@@ -59,12 +60,13 @@ export const MessageItem: React.FC<MessageItemProps> = ({ message }) => {
           )}
           
           <div
-            className={`rounded-lg px-4 py-2 ${
+            onClick={() => setShowActions(!showActions)}
+            className={`rounded-lg px-4 py-2 cursor-pointer transition-all ${
               message.isDeleted
                 ? 'bg-destructive/10 border border-destructive/20'
                 : isOwnMessage
-                ? 'bg-primary text-primary-foreground'
-                : 'bg-muted'
+                ? 'bg-primary text-primary-foreground hover:opacity-90'
+                : 'bg-muted hover:bg-muted/80'
             }`}
           >
             {message.isDeleted ? (
@@ -95,8 +97,8 @@ export const MessageItem: React.FC<MessageItemProps> = ({ message }) => {
           </div>
 
           {/* Actions */}
-          {!message.isDeleted && (
-            <div className="flex gap-1 px-2">
+          {!message.isDeleted && showActions && (
+            <div className="flex gap-1 px-2 animate-in fade-in duration-200">
               {message.isEdited && (
                 <Button
                   variant="ghost"

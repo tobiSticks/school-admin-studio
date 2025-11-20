@@ -318,7 +318,7 @@ const App = () => (
   }
 />
 
-          <Route path="/alumni" element={<DashboardLayout><Alumni /></DashboardLayout>} />
+          <Route path="/alumni/*" element={<DashboardLayout><Alumni /></DashboardLayout>} />
           
           {/* <Route path="video-conference/*" element={<DashboardLayout><Conference/></DashboardLayout>} /> */}
           <Route path="video-conference/*" element={<DashboardLayout><Conference/></DashboardLayout>} />

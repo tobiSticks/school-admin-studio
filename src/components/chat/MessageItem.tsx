@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Edit2, Trash2, History } from 'lucide-react';
+import { Edit2, Trash2, History, Check, CheckCheck } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useChat } from '@/contexts/ChatContext';
 import { Message } from '@/types/chat';
@@ -81,6 +81,15 @@ export const MessageItem: React.FC<MessageItemProps> = ({ message }) => {
                 <span className={`text-xs italic ${isOwnMessage ? 'text-primary-foreground/70' : 'text-muted-foreground'}`}>
                   edited
                 </span>
+              )}
+              {isOwnMessage && !message.isDeleted && (
+                <>
+                  {message.readAt ? (
+                    <CheckCheck className={`h-3 w-3 ${isOwnMessage ? 'text-primary-foreground/70' : 'text-muted-foreground'}`} />
+                  ) : (
+                    <Check className={`h-3 w-3 ${isOwnMessage ? 'text-primary-foreground/70' : 'text-muted-foreground'}`} />
+                  )}
+                </>
               )}
             </div>
           </div>

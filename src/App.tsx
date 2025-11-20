@@ -320,7 +320,7 @@ const App = () => (
 />
 
           <Route path="/alumni/*" element={<DashboardLayout><Alumni /></DashboardLayout>} />
-          <Route path="/chat/*" element={<DashboardLayout><ChatPage /></DashboardLayout>} />
+          <Route path="/communication/chat/*" element={<DashboardLayout><ChatPage /></DashboardLayout>} />
           
           {/* <Route path="video-conference/*" element={<DashboardLayout><Conference/></DashboardLayout>} /> */}
           <Route path="video-conference/*" element={<DashboardLayout><Conference/></DashboardLayout>} />

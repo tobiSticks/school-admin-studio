@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, ReactNode } from 'react';
+import React, { createContext, useContext, useState, useCallback, ReactNode } from 'react';
 import { User, Message, Conversation, MessageVersion } from '@/types/chat';
 import { mockUsers, mockMessages, mockConversations } from '@/data/chat-mock';
 
@@ -150,7 +150,7 @@ export const ChatProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     return messages.filter(m => m.senderId === userId || m.receiverId === userId);
   };
 
-  const setActiveChat = (userId: string, conversationId: string | null) => {
+  const setActiveChat = useCallback((userId: string, conversationId: string | null) => {
     setActiveChats(prev => {
       const newMap = new Map(prev);
       if (conversationId === null) {
@@ -160,7 +160,7 @@ export const ChatProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
       }
       return newMap;
     });
-  };
+  }, []);
 
   const isUserChatting = (userId: string): boolean => {
     return activeChats.has(userId);
@@ -178,7 +178,7 @@ export const ChatProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     return otherUser?.name || null;
   };
 
-  const markMessagesAsRead = (conversationId: string) => {
+  const markMessagesAsRead = useCallback((conversationId: string) => {
     if (!currentUser) return;
     
     setMessages(prev =>
@@ -194,7 +194,7 @@ export const ChatProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         return msg;
       })
     );
-  };
+  }, [currentUser]);
 
   return (
     <ChatContext.Provider

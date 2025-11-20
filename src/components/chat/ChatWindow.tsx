@@ -24,14 +24,14 @@ export const ChatWindow: React.FC<ChatWindowProps> = ({ otherUser, onBack }) => 
 
   // Track that this user is actively chatting and mark messages as read
   useEffect(() => {
-    if (currentUser && conversation) {
+    if (currentUser && conversation?.id) {
       setActiveChat(currentUser.id, conversation.id);
       markMessagesAsRead(conversation.id);
       return () => {
         setActiveChat(currentUser.id, null);
       };
     }
-  }, [currentUser, conversation, setActiveChat, markMessagesAsRead]);
+  }, [currentUser?.id, conversation?.id, setActiveChat, markMessagesAsRead]);
 
   const handleSend = () => {
     if (!messageText.trim()) return;

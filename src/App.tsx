@@ -48,6 +48,23 @@ import Progress from "@/modules/academic-modules/e-learning/pages/Progress";
 import CourseDetail from "@/modules/academic-modules/e-learning/pages/CourseDetail";
 import Configuration from "@/modules/academic-modules/e-learning/pages/Configuration";
 
+// --- FInance --- 
+import FeeIndex from "@/modules/finance & administration modules/fee-module/pages/Index";
+import FeeNotFound from "@/modules/finance & administration modules/fee-module/pages/NotFound";
+import { FeeTypeProvider } from "@/modules/finance & administration modules/fee-module/contexts/FeeTypeContext";
+
+
+const FinanceRoutes = () => (
+  <FeeTypeProvider>
+    <Routes>
+      <Route path="fee-management" element={<FeeIndex />} />
+      <Route path="*" element={<FeeNotFound />} />
+    </Routes>
+  </FeeTypeProvider>
+);
+
+
+
 
 const ELearningRoutes = () => (
   <Routes>
@@ -292,7 +309,15 @@ const App = () => (
           {/* --- MODULES --- */}
           <Route path="/admin/*" element={<DashboardLayout><AdminRoutes /></DashboardLayout>} />
           <Route path="/academic/*" element={<DashboardLayout><AcademicRoutes /></DashboardLayout>} />
-          <Route path="/finance/*" element={<DashboardLayout><div>Finance Module</div></DashboardLayout>} />
+          <Route
+  path="/finance/*"
+  element={
+    <DashboardLayout>
+      <FinanceRoutes />
+    </DashboardLayout>
+  }
+/>
+
           <Route path="/alumni" element={<DashboardLayout><Alumni /></DashboardLayout>} />
           
           {/* <Route path="video-conference/*" element={<DashboardLayout><Conference/></DashboardLayout>} /> */}

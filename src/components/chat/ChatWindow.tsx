@@ -1,7 +1,9 @@
 import React, { useState, useRef, useEffect, useCallback } from 'react';
-import { ArrowLeft, Send, MoreVertical } from 'lucide-react';
+import { ArrowLeft, Send, MoreVertical, Smile } from 'lucide-react';
+import EmojiPicker, { EmojiClickData } from 'emoji-picker-react';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { useChat } from '@/contexts/ChatContext';
 import { MessageItem } from './MessageItem';
 import { TypingIndicator } from './TypingIndicator';
@@ -24,6 +26,7 @@ export const ChatWindow: React.FC<ChatWindowProps> = ({ otherUser, onBack }) => 
     getTypingUsersInConversation
   } = useChat();
   const [messageText, setMessageText] = useState('');
+  const [showEmojiPicker, setShowEmojiPicker] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const typingTimeoutRef = useRef<NodeJS.Timeout | null>(null);
   const conversation = currentUser ? getOrCreateConversation(currentUser.id, otherUser.id) : null;
@@ -93,6 +96,11 @@ export const ChatWindow: React.FC<ChatWindowProps> = ({ otherUser, onBack }) => 
     }
   };
 
+  const handleEmojiClick = (emojiData: EmojiClickData) => {
+    setMessageText((prev) => prev + emojiData.emoji);
+    setShowEmojiPicker(false);
+  };
+
   return (
     <div className="flex flex-col h-full bg-background">
       {/* Header */}
@@ -151,14 +159,31 @@ export const ChatWindow: React.FC<ChatWindowProps> = ({ otherUser, onBack }) => 
       {/* Input */}
       <div className="p-4 border-t border-border bg-card">
         <div className="flex gap-2 items-end">
-          <Textarea
-            placeholder="Type your message..."
-            value={messageText}
-            onChange={handleTextChange}
-            onKeyDown={handleKeyDown}
-            className="min-h-[60px] max-h-[120px] resize-none"
-            rows={2}
-          />
+          <div className="flex-1 relative">
+            <Textarea
+              placeholder="Type your message..."
+              value={messageText}
+              onChange={handleTextChange}
+              onKeyDown={handleKeyDown}
+              className="min-h-[60px] max-h-[120px] resize-none pr-12"
+              rows={2}
+            />
+            <Popover open={showEmojiPicker} onOpenChange={setShowEmojiPicker}>
+              <PopoverTrigger asChild>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="absolute right-2 bottom-2 h-8 w-8"
+                  type="button"
+                >
+                  <Smile className="h-5 w-5 text-muted-foreground" />
+                </Button>
+              </PopoverTrigger>
+              <PopoverContent className="w-full p-0 border-0" align="end" side="top">
+                <EmojiPicker onEmojiClick={handleEmojiClick} />
+              </PopoverContent>
+            </Popover>
+          </div>
           <Button onClick={handleSend} size="icon" className="flex-shrink-0 h-[60px]">
             <Send className="h-5 w-5" />
           </Button>

@@ -12,7 +12,7 @@ interface ChatWindowProps {
 }
 
 export const ChatWindow: React.FC<ChatWindowProps> = ({ otherUser, onBack }) => {
-  const { currentUser, getOrCreateConversation, getConversationMessages, sendMessage } = useChat();
+  const { currentUser, getOrCreateConversation, getConversationMessages, sendMessage, setActiveChat } = useChat();
   const [messageText, setMessageText] = useState('');
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const conversation = currentUser ? getOrCreateConversation(currentUser.id, otherUser.id) : null;
@@ -21,6 +21,16 @@ export const ChatWindow: React.FC<ChatWindowProps> = ({ otherUser, onBack }) => 
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [messages]);
+
+  // Track that this user is actively chatting
+  useEffect(() => {
+    if (currentUser && conversation) {
+      setActiveChat(currentUser.id, conversation.id);
+      return () => {
+        setActiveChat(currentUser.id, null);
+      };
+    }
+  }, [currentUser, conversation, setActiveChat]);
 
   const handleSend = () => {
     if (!messageText.trim()) return;

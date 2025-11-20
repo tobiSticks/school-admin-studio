@@ -10,7 +10,7 @@ import { useNavigate } from 'react-router-dom';
 
 export const AdminPanel: React.FC = () => {
   const navigate = useNavigate();
-  const { users, getAllUserConversations, getAllUserMessages, getUserById, currentUser, setSelectedConversation, getOrCreateConversation } = useChat();
+  const { users, getAllUserConversations, getAllUserMessages, getUserById, currentUser, setSelectedConversation, getOrCreateConversation, isUserChatting, getUserActiveChatWith } = useChat();
   const [selectedUser, setSelectedUser] = useState<User | null>(null);
   const [selectedMessage, setSelectedMessage] = useState<Message | null>(null);
   const [showHistory, setShowHistory] = useState(false);
@@ -71,6 +71,8 @@ export const AdminPanel: React.FC = () => {
             {users.filter(u => u.id !== currentUser.id).map((user) => {
               const messageCount = getAllUserMessages(user.id).length;
               const convCount = getAllUserConversations(user.id).length;
+              const isChatting = isUserChatting(user.id);
+              const chattingWith = getUserActiveChatWith(user.id);
               
               return (
                 <button
@@ -81,14 +83,32 @@ export const AdminPanel: React.FC = () => {
                   }`}
                 >
                   <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center flex-shrink-0">
-                      <span className="text-sm font-medium text-primary">
-                        {user.name.split(' ').map(n => n[0]).join('').slice(0, 2).toUpperCase()}
-                      </span>
+                    <div className="relative">
+                      <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center flex-shrink-0">
+                        <span className="text-sm font-medium text-primary">
+                          {user.name.split(' ').map(n => n[0]).join('').slice(0, 2).toUpperCase()}
+                        </span>
+                      </div>
+                      {user.isOnline && (
+                        <div className="absolute bottom-0 right-0 w-3 h-3 bg-green-500 rounded-full border-2 border-background" />
+                      )}
+                      {isChatting && (
+                        <div className="absolute -top-1 -right-1 w-4 h-4 bg-blue-500 rounded-full border-2 border-background flex items-center justify-center">
+                          <MessageSquare className="h-2.5 w-2.5 text-white" />
+                        </div>
+                      )}
                     </div>
                     <div className="flex-1 min-w-0">
                       <div className="font-medium truncate">{user.name}</div>
                       <div className="text-xs text-muted-foreground capitalize">{user.role}</div>
+                      {user.isOnline && (
+                        <div className="text-xs text-green-600 dark:text-green-400 mt-0.5">
+                          {isChatting && chattingWith ? `Chatting with ${chattingWith}` : 'Online'}
+                        </div>
+                      )}
+                      {!user.isOnline && (
+                        <div className="text-xs text-muted-foreground mt-0.5">Offline</div>
+                      )}
                       <div className="text-xs text-muted-foreground mt-1">
                         {convCount} conversations · {messageCount} messages
                       </div>

@@ -36,10 +36,16 @@ export interface Conversation {
   unreadCount: number;
 }
 
+export interface TypingState {
+  userId: string;
+  conversationId: string;
+}
+
 export interface ChatState {
   users: User[];
   conversations: Conversation[];
   messages: Message[];
   currentUser: User | null;
   selectedConversation: string | null;
+  typingUsers: TypingState[];
 }

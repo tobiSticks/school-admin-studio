@@ -1,5 +1,6 @@
-import React, { createContext, useContext, useState, useCallback, ReactNode } from 'react';
-import { User, Message, Conversation, MessageVersion } from '@/types/chat';
+import React, { createContext, useContext, useState, useCallback, useEffect, ReactNode } from 'react';
+import { User, Message, Conversation, MessageVersion, TypingState } from '@/types/chat';
+import { playNotificationSound, showDesktopNotification, requestNotificationPermission } from '@/utils/notifications';
 import { mockUsers, mockMessages, mockConversations } from '@/data/chat-mock';
 
 interface ChatContextType {
@@ -9,9 +10,11 @@ interface ChatContextType {
   currentUser: User | null;
   selectedConversation: string | null;
   activeChats: Map<string, string>; // userId -> conversationId they're currently viewing
+  typingUsers: TypingState[];
   setCurrentUser: (user: User) => void;
   setSelectedConversation: (conversationId: string | null) => void;
   setActiveChat: (userId: string, conversationId: string | null) => void;
+  setTyping: (userId: string, conversationId: string, isTyping: boolean) => void;
   sendMessage: (receiverId: string, content: string) => void;
   editMessage: (messageId: string, newContent: string) => void;
   deleteMessage: (messageId: string) => void;
@@ -25,6 +28,7 @@ interface ChatContextType {
   isUserChatting: (userId: string) => boolean;
   getUserActiveChatWith: (userId: string) => string | null;
   markMessagesAsRead: (conversationId: string) => void;
+  getTypingUsersInConversation: (conversationId: string) => User[];
 }
 
 const ChatContext = createContext<ChatContextType | undefined>(undefined);
@@ -36,6 +40,12 @@ export const ChatProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
   const [currentUser, setCurrentUser] = useState<User | null>(mockUsers[0]); // Default to admin
   const [selectedConversation, setSelectedConversation] = useState<string | null>(null);
   const [activeChats, setActiveChats] = useState<Map<string, string>>(new Map());
+  const [typingUsers, setTypingUsers] = useState<TypingState[]>([]);
+
+  // Request notification permission on mount
+  useEffect(() => {
+    requestNotificationPermission();
+  }, []);
 
   const getUserById = (userId: string) => users.find(u => u.id === userId);
 
@@ -88,6 +98,23 @@ export const ChatProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
           : c
       )
     );
+
+    // Clear typing state when message is sent
+    setTyping(currentUser.id, conversation.id, false);
+
+    // Send notification to receiver if they're not actively viewing this chat
+    const receiverActiveChat = activeChats.get(receiverId);
+    if (receiverActiveChat !== conversation.id) {
+      const sender = getUserById(currentUser.id);
+      playNotificationSound();
+      showDesktopNotification(
+        `New message from ${sender?.name || 'Unknown'}`,
+        {
+          body: content.substring(0, 100) + (content.length > 100 ? '...' : ''),
+          tag: conversation.id,
+        }
+      );
+    }
   };
 
   const editMessage = (messageId: string, newContent: string) => {
@@ -196,6 +223,26 @@ export const ChatProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     );
   }, [currentUser]);
 
+  const setTyping = useCallback((userId: string, conversationId: string, isTyping: boolean) => {
+    setTypingUsers(prev => {
+      if (isTyping) {
+        // Add or update typing state
+        const filtered = prev.filter(t => t.userId !== userId || t.conversationId !== conversationId);
+        return [...filtered, { userId, conversationId }];
+      } else {
+        // Remove typing state
+        return prev.filter(t => t.userId !== userId || t.conversationId !== conversationId);
+      }
+    });
+  }, []);
+
+  const getTypingUsersInConversation = useCallback((conversationId: string): User[] => {
+    const typingInConv = typingUsers.filter(t => t.conversationId === conversationId);
+    return typingInConv
+      .map(t => getUserById(t.userId))
+      .filter((user): user is User => user !== undefined);
+  }, [typingUsers, users]);
+
   return (
     <ChatContext.Provider
       value={{
@@ -205,9 +252,11 @@ export const ChatProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         currentUser,
         selectedConversation,
         activeChats,
+        typingUsers,
         setCurrentUser,
         setSelectedConversation,
         setActiveChat,
+        setTyping,
         sendMessage,
         editMessage,
         deleteMessage,
@@ -221,6 +270,7 @@ export const ChatProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         isUserChatting,
         getUserActiveChatWith,
         markMessagesAsRead,
+        getTypingUsersInConversation,
       }}
     >
       {children}

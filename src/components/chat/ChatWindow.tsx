@@ -1,9 +1,10 @@
-import React, { useState, useRef, useEffect } from 'react';
+import React, { useState, useRef, useEffect, useCallback } from 'react';
 import { ArrowLeft, Send, MoreVertical } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { useChat } from '@/contexts/ChatContext';
 import { MessageItem } from './MessageItem';
+import { TypingIndicator } from './TypingIndicator';
 import { User } from '@/types/chat';
 
 interface ChatWindowProps {
@@ -12,15 +13,39 @@ interface ChatWindowProps {
 }
 
 export const ChatWindow: React.FC<ChatWindowProps> = ({ otherUser, onBack }) => {
-  const { currentUser, getOrCreateConversation, getConversationMessages, sendMessage, setActiveChat, markMessagesAsRead } = useChat();
+  const { 
+    currentUser, 
+    getOrCreateConversation, 
+    getConversationMessages, 
+    sendMessage, 
+    setActiveChat, 
+    markMessagesAsRead,
+    setTyping,
+    getTypingUsersInConversation
+  } = useChat();
   const [messageText, setMessageText] = useState('');
   const messagesEndRef = useRef<HTMLDivElement>(null);
+  const typingTimeoutRef = useRef<NodeJS.Timeout | null>(null);
   const conversation = currentUser ? getOrCreateConversation(currentUser.id, otherUser.id) : null;
   const messages = conversation ? getConversationMessages(conversation.id) : [];
+  const typingUsers = conversation ? getTypingUsersInConversation(conversation.id).filter(u => u.id !== currentUser?.id) : [];
 
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [messages]);
+
+  // Cleanup typing timeout on unmount
+  useEffect(() => {
+    return () => {
+      if (typingTimeoutRef.current) {
+        clearTimeout(typingTimeoutRef.current);
+      }
+      // Clear typing state when leaving chat
+      if (currentUser && conversation) {
+        setTyping(currentUser.id, conversation.id, false);
+      }
+    };
+  }, [currentUser, conversation, setTyping]);
 
   // Track that this user is actively chatting and mark messages as read
   useEffect(() => {
@@ -37,6 +62,28 @@ export const ChatWindow: React.FC<ChatWindowProps> = ({ otherUser, onBack }) => 
     if (!messageText.trim()) return;
     sendMessage(otherUser.id, messageText);
     setMessageText('');
+  };
+
+  const handleTyping = useCallback(() => {
+    if (!currentUser || !conversation) return;
+
+    // Set typing state
+    setTyping(currentUser.id, conversation.id, true);
+
+    // Clear existing timeout
+    if (typingTimeoutRef.current) {
+      clearTimeout(typingTimeoutRef.current);
+    }
+
+    // Set new timeout to clear typing after 2 seconds of inactivity
+    typingTimeoutRef.current = setTimeout(() => {
+      setTyping(currentUser.id, conversation.id, false);
+    }, 2000);
+  }, [currentUser, conversation, setTyping]);
+
+  const handleTextChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
+    setMessageText(e.target.value);
+    handleTyping();
   };
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
@@ -95,6 +142,7 @@ export const ChatWindow: React.FC<ChatWindowProps> = ({ otherUser, onBack }) => 
             {messages.map((message) => (
               <MessageItem key={message.id} message={message} />
             ))}
+            <TypingIndicator users={typingUsers} />
             <div ref={messagesEndRef} />
           </>
         )}
@@ -106,7 +154,7 @@ export const ChatWindow: React.FC<ChatWindowProps> = ({ otherUser, onBack }) => 
           <Textarea
             placeholder="Type your message..."
             value={messageText}
-            onChange={(e) => setMessageText(e.target.value)}
+            onChange={handleTextChange}
             onKeyDown={handleKeyDown}
             className="min-h-[60px] max-h-[120px] resize-none"
             rows={2}

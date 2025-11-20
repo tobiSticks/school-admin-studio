@@ -8,8 +8,10 @@ interface ChatContextType {
   messages: Message[];
   currentUser: User | null;
   selectedConversation: string | null;
+  activeChats: Map<string, string>; // userId -> conversationId they're currently viewing
   setCurrentUser: (user: User) => void;
   setSelectedConversation: (conversationId: string | null) => void;
+  setActiveChat: (userId: string, conversationId: string | null) => void;
   sendMessage: (receiverId: string, content: string) => void;
   editMessage: (messageId: string, newContent: string) => void;
   deleteMessage: (messageId: string) => void;
@@ -20,6 +22,8 @@ interface ChatContextType {
   canDeleteMessage: (message: Message) => boolean;
   getAllUserConversations: (userId: string) => Conversation[];
   getAllUserMessages: (userId: string) => Message[];
+  isUserChatting: (userId: string) => boolean;
+  getUserActiveChatWith: (userId: string) => string | null;
 }
 
 const ChatContext = createContext<ChatContextType | undefined>(undefined);
@@ -30,6 +34,7 @@ export const ChatProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
   const [messages, setMessages] = useState<Message[]>(mockMessages);
   const [currentUser, setCurrentUser] = useState<User | null>(mockUsers[0]); // Default to admin
   const [selectedConversation, setSelectedConversation] = useState<string | null>(null);
+  const [activeChats, setActiveChats] = useState<Map<string, string>>(new Map());
 
   const getUserById = (userId: string) => users.find(u => u.id === userId);
 
@@ -144,6 +149,34 @@ export const ChatProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     return messages.filter(m => m.senderId === userId || m.receiverId === userId);
   };
 
+  const setActiveChat = (userId: string, conversationId: string | null) => {
+    setActiveChats(prev => {
+      const newMap = new Map(prev);
+      if (conversationId === null) {
+        newMap.delete(userId);
+      } else {
+        newMap.set(userId, conversationId);
+      }
+      return newMap;
+    });
+  };
+
+  const isUserChatting = (userId: string): boolean => {
+    return activeChats.has(userId);
+  };
+
+  const getUserActiveChatWith = (userId: string): string | null => {
+    const conversationId = activeChats.get(userId);
+    if (!conversationId) return null;
+    
+    const conversation = conversations.find(c => c.id === conversationId);
+    if (!conversation) return null;
+    
+    const otherUserId = conversation.participants.find(id => id !== userId);
+    const otherUser = getUserById(otherUserId || '');
+    return otherUser?.name || null;
+  };
+
   return (
     <ChatContext.Provider
       value={{
@@ -152,8 +185,10 @@ export const ChatProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         messages,
         currentUser,
         selectedConversation,
+        activeChats,
         setCurrentUser,
         setSelectedConversation,
+        setActiveChat,
         sendMessage,
         editMessage,
         deleteMessage,
@@ -164,6 +199,8 @@ export const ChatProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         canDeleteMessage,
         getAllUserConversations,
         getAllUserMessages,
+        isUserChatting,
+        getUserActiveChatWith,
       }}
     >
       {children}

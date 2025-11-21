@@ -25,19 +25,19 @@ export const AssetFilters = ({
   onConditionChange,
 }: AssetFiltersProps) => {
   return (
-    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-      <div className="relative">
+    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+      <div className="relative sm:col-span-2 lg:col-span-1">
         <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
         <Input
           placeholder="Search assets..."
           value={searchTerm}
           onChange={(e) => onSearchChange(e.target.value)}
-          className="pl-10"
+          className="pl-10 h-10"
         />
       </div>
 
       <Select value={categoryFilter} onValueChange={(value) => onCategoryChange(value as AssetCategory | 'all')}>
-        <SelectTrigger>
+        <SelectTrigger className="h-10">
           <SelectValue placeholder="Category" />
         </SelectTrigger>
         <SelectContent>
@@ -55,7 +55,7 @@ export const AssetFilters = ({
       </Select>
 
       <Select value={statusFilter} onValueChange={(value) => onStatusChange(value as AssetStatus | 'all')}>
-        <SelectTrigger>
+        <SelectTrigger className="h-10">
           <SelectValue placeholder="Status" />
         </SelectTrigger>
         <SelectContent>
@@ -69,7 +69,7 @@ export const AssetFilters = ({
       </Select>
 
       <Select value={conditionFilter} onValueChange={(value) => onConditionChange(value as AssetCondition | 'all')}>
-        <SelectTrigger>
+        <SelectTrigger className="h-10">
           <SelectValue placeholder="Condition" />
         </SelectTrigger>
         <SelectContent>

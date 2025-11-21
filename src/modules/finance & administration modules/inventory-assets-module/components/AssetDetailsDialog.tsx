@@ -27,49 +27,49 @@ export const AssetDetailsDialog = ({ asset, open, onOpenChange }: AssetDetailsDi
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto">
+      <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto p-4 sm:p-6">
         <DialogHeader>
-          <div className="flex items-start justify-between">
-            <div>
-              <DialogTitle className="text-2xl mb-2">{asset.name}</DialogTitle>
-              <p className="text-sm text-muted-foreground font-mono">{asset.assetCode}</p>
+          <div className="flex items-start justify-between gap-2">
+            <div className="flex-1 min-w-0">
+              <DialogTitle className="text-xl sm:text-2xl mb-2 break-words">{asset.name}</DialogTitle>
+              <p className="text-xs sm:text-sm text-muted-foreground font-mono break-all">{asset.assetCode}</p>
             </div>
-            <Badge className={getStatusColor(asset.status)} variant="outline">
+            <Badge className={`${getStatusColor(asset.status)} text-xs whitespace-nowrap`} variant="outline">
               {asset.status.replace('-', ' ')}
             </Badge>
           </div>
         </DialogHeader>
 
-        <div className="space-y-6">
+        <div className="space-y-4 sm:space-y-6">
           {/* Basic Information */}
           <div>
-            <h3 className="text-lg font-semibold mb-3 flex items-center gap-2">
-              <Package className="h-5 w-5" />
+            <h3 className="text-base sm:text-lg font-semibold mb-2 sm:mb-3 flex items-center gap-2">
+              <Package className="h-4 w-4 sm:h-5 sm:w-5" />
               Basic Information
             </h3>
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
               <div>
-                <p className="text-sm text-muted-foreground">Category</p>
-                <p className="font-medium">{asset.category}</p>
+                <p className="text-xs sm:text-sm text-muted-foreground">Category</p>
+                <p className="font-medium text-sm sm:text-base">{asset.category}</p>
               </div>
               <div>
-                <p className="text-sm text-muted-foreground">Condition</p>
-                <p className="font-medium capitalize">{asset.condition}</p>
+                <p className="text-xs sm:text-sm text-muted-foreground">Condition</p>
+                <p className="font-medium text-sm sm:text-base capitalize">{asset.condition}</p>
               </div>
-              <div className="col-span-2">
-                <p className="text-sm text-muted-foreground">Description</p>
-                <p className="font-medium">{asset.description || 'No description provided'}</p>
+              <div className="sm:col-span-2">
+                <p className="text-xs sm:text-sm text-muted-foreground">Description</p>
+                <p className="font-medium text-sm sm:text-base">{asset.description || 'No description provided'}</p>
               </div>
               {asset.serialNumber && (
                 <div>
-                  <p className="text-sm text-muted-foreground">Serial Number</p>
-                  <p className="font-medium font-mono">{asset.serialNumber}</p>
+                  <p className="text-xs sm:text-sm text-muted-foreground">Serial Number</p>
+                  <p className="font-medium font-mono text-sm sm:text-base break-all">{asset.serialNumber}</p>
                 </div>
               )}
               {asset.barcode && (
                 <div>
-                  <p className="text-sm text-muted-foreground">Barcode</p>
-                  <p className="font-medium font-mono">{asset.barcode}</p>
+                  <p className="text-xs sm:text-sm text-muted-foreground">Barcode</p>
+                  <p className="font-medium font-mono text-sm sm:text-base break-all">{asset.barcode}</p>
                 </div>
               )}
             </div>
@@ -79,11 +79,11 @@ export const AssetDetailsDialog = ({ asset, open, onOpenChange }: AssetDetailsDi
 
           {/* Financial Information */}
           <div>
-            <h3 className="text-lg font-semibold mb-3 flex items-center gap-2">
-              <DollarSign className="h-5 w-5" />
+            <h3 className="text-base sm:text-lg font-semibold mb-2 sm:mb-3 flex items-center gap-2">
+              <DollarSign className="h-4 w-4 sm:h-5 sm:w-5" />
               Financial Information
             </h3>
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
               <div>
                 <p className="text-sm text-muted-foreground">Purchase Date</p>
                 <p className="font-medium">{new Date(asset.purchaseDate).toLocaleDateString()}</p>

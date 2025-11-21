@@ -53,12 +53,14 @@ import Configuration from "@/modules/academic-modules/e-learning/pages/Configura
 import FeeIndex from "@/modules/finance & administration modules/fee-module/pages/Index";
 import FeeNotFound from "@/modules/finance & administration modules/fee-module/pages/NotFound";
 import { FeeTypeProvider } from "@/modules/finance & administration modules/fee-module/contexts/FeeTypeContext";
+import InventoryIndex from "@/modules/finance & administration modules/inventory-assets-module/pages/Index";
 
 
 const FinanceRoutes = () => (
   <FeeTypeProvider>
     <Routes>
       <Route path="fee-management" element={<FeeIndex />} />
+      <Route path="inventory" element={<InventoryIndex />} />
       <Route path="*" element={<FeeNotFound />} />
     </Routes>
   </FeeTypeProvider>

@@ -133,6 +133,16 @@ import StudentPortalDashboard from "./modules/user-portals/student-portal/pages/
 import { StudentPortalProvider } from "./modules/user-portals/student-portal/contexts/StudentPortalContext";
 import TeacherPortalDashboard from "./modules/user-portals/teacher-portal/pages/Index";
 import { TeacherPortalProvider } from "./modules/user-portals/teacher-portal/contexts/TeacherPortalContext";
+import PrincipalPortalDashboard from "./modules/user-portals/principal-portal/pages/Index";
+import { PrincipalPortalProvider } from "./modules/user-portals/principal-portal/contexts/PrincipalPortalContext";
+import VicePrincipalPortalDashboard from "./modules/user-portals/vice-principal-portal/pages/Index";
+import { VicePrincipalPortalProvider } from "./modules/user-portals/vice-principal-portal/contexts/VicePrincipalPortalContext";
+import BursarPortalDashboard from "./modules/user-portals/bursar-portal/pages/Index";
+import { BursarPortalProvider } from "./modules/user-portals/bursar-portal/contexts/BursarPortalContext";
+import AccountantPortalDashboard from "./modules/user-portals/accountant-portal/pages/Index";
+import { AccountantPortalProvider } from "./modules/user-portals/accountant-portal/contexts/AccountantPortalContext";
+import AdmissionsPortalDashboard from "./modules/user-portals/admissions-portal/pages/Index";
+import { AdmissionsPortalProvider } from "./modules/user-portals/admissions-portal/contexts/AdmissionsPortalContext";
 
 
 
@@ -377,6 +387,46 @@ const App = () => (
               <TeacherPortalProvider>
                 <TeacherPortalDashboard />
               </TeacherPortalProvider>
+            </DashboardLayout>
+          } />
+          
+          <Route path="/admin/principal-portal" element={
+            <DashboardLayout>
+              <PrincipalPortalProvider>
+                <PrincipalPortalDashboard />
+              </PrincipalPortalProvider>
+            </DashboardLayout>
+          } />
+          
+          <Route path="/admin/vice-principal-portal" element={
+            <DashboardLayout>
+              <VicePrincipalPortalProvider>
+                <VicePrincipalPortalDashboard />
+              </VicePrincipalPortalProvider>
+            </DashboardLayout>
+          } />
+          
+          <Route path="/finance/bursar-portal" element={
+            <DashboardLayout>
+              <BursarPortalProvider>
+                <BursarPortalDashboard />
+              </BursarPortalProvider>
+            </DashboardLayout>
+          } />
+          
+          <Route path="/finance/accountant-portal" element={
+            <DashboardLayout>
+              <AccountantPortalProvider>
+                <AccountantPortalDashboard />
+              </AccountantPortalProvider>
+            </DashboardLayout>
+          } />
+          
+          <Route path="/admin/admissions-portal" element={
+            <DashboardLayout>
+              <AdmissionsPortalProvider>
+                <AdmissionsPortalDashboard />
+              </AdmissionsPortalProvider>
             </DashboardLayout>
           } />
 

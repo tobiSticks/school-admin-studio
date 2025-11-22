@@ -129,6 +129,8 @@ import ClassManagement from "./modules/academic-modules/class-module/pages/Index
 // --- USER PORTALS ---
 import ParentPortalDashboard from "./modules/user-portals/parent-portal/pages/Index";
 import { ParentPortalProvider } from "./modules/user-portals/parent-portal/contexts/ParentPortalContext";
+import StudentPortalDashboard from "./modules/user-portals/student-portal/pages/Index";
+import { StudentPortalProvider } from "./modules/user-portals/student-portal/contexts/StudentPortalContext";
 
 
 
@@ -360,7 +362,13 @@ const App = () => (
             </DashboardLayout>
           } />
           
-         
+          <Route path="/communication/student-portal" element={
+            <DashboardLayout>
+              <StudentPortalProvider>
+                <StudentPortalDashboard />
+              </StudentPortalProvider>
+            </DashboardLayout>
+          } />
 
          <Route path="academic/elearning/" element={<DashboardLayout><ELearningIndex /></DashboardLayout>
           }/>

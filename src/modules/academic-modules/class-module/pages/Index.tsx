@@ -26,13 +26,15 @@ import {
 } from 'lucide-react';
 import { StatCard } from '../components/StatCard';
 import { ClassCard } from '../components/ClassCard';
+import { AddClassDialog } from '../components/AddClassDialog';
 import { Class } from '../types';
 import { formatDate } from '../lib/utils';
 
 const ClassManagementContent: React.FC = () => {
-  const { classes, students, teachers, statistics, activities } = useClass();
+  const { classes, students, teachers, statistics, activities, addClass } = useClass();
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedTab, setSelectedTab] = useState('overview');
+  const [showAddDialog, setShowAddDialog] = useState(false);
 
   const filteredClasses = classes.filter(
     (c) =>
@@ -46,6 +48,10 @@ const ClassManagementContent: React.FC = () => {
 
   const handleEditClass = (classData: Class) => {
     console.log('Edit class:', classData);
+  };
+
+  const handleAddClass = (classData: Class) => {
+    addClass(classData);
   };
 
   return (
@@ -66,12 +72,19 @@ const ClassManagementContent: React.FC = () => {
             <Download className="h-4 w-4 mr-2" />
             Export
           </Button>
-          <Button size="sm">
+          <Button size="sm" onClick={() => setShowAddDialog(true)}>
             <Plus className="h-4 w-4 mr-2" />
             Add Class
           </Button>
         </div>
       </div>
+
+      {/* Add Class Dialog */}
+      <AddClassDialog
+        open={showAddDialog}
+        onOpenChange={setShowAddDialog}
+        onAdd={handleAddClass}
+      />
 
       {/* Statistics Cards */}
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">

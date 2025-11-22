@@ -6,11 +6,32 @@
 // Available roles in the school system
 export type RoleType = 
   | 'admin'
+  | 'board_member'
   | 'principal' 
+  | 'vice_principal'
+  | 'school_administrator'
   | 'bursar'
   | 'accountant'
+  | 'admissions_officer'
+  | 'academic_coordinator'
+  | 'examination_officer'
+  | 'curriculum_coordinator'
+  | 'ict_officer'
   | 'teacher'
   | 'librarian'
+  | 'guidance_counsellor'
+  | 'lab_technician'
+  | 'hostel_warden'
+  | 'school_doctor'
+  | 'school_nurse'
+  | 'clinic_staff'
+  | 'transport_manager'
+  | 'front_desk'
+  | 'hr_officer'
+  | 'storekeeper'
+  | 'procurement_officer'
+  | 'chief_security_officer'
+  | 'external_auditor'
   | 'hod'; // Head of Department
 
 // Staff member interface

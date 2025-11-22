@@ -12,7 +12,10 @@ export { default as LessonPlanningNotFound } from "./lesson-planning&curriculum/
 // --- Exam-Grading Module ---
 export { default as ExamDashboard } from "./exam-module/pages/Index";
 
-// --- Results Module --- 
+// --- Library Module ---
+export { default as LibraryDashboard } from "./library-module/pages/Index";
+
+// --- Results Module ---
 export { default as ResultsDashboard } from "./report-result-generation/pages/Index";
 
 // export { default as SectionDashboard } from "./section-module/pages/Index"; 

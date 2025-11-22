@@ -116,7 +116,8 @@ import {
   WeeklyPlannerPage,
   StudentIndex,
   // SectionDashboard,
-  SectionManagement
+  SectionManagement,
+  LibraryDashboard
 } from "./modules/academic-modules";
 import BrainGenieAI from "./pages/BrainGenieAI";
 
@@ -168,6 +169,9 @@ const AcademicRoutes = () => (
 
     {/* --- Exam Module --- */}
     <Route path="exams" element={<ExamDashboard />} />
+
+    {/* --- Library Module --- */}
+    <Route path="library" element={<LibraryDashboard />} />
 
     {/* --- Result Management Module --- */}
     <Route path="results" element={<ResultsDashboard />} />

@@ -124,6 +124,7 @@ import {
   LibraryDashboard
 } from "./modules/academic-modules";
 import BrainGenieAI from "./pages/BrainGenieAI";
+import ClassManagement from "./modules/academic-modules/class-module/pages/Index";
 
 
 
@@ -193,8 +194,7 @@ const AcademicRoutes = () => (
 
     <Route path="terms" element={<TermSemester/>}/>
     <Route path="subjects" element={<SubjectModule/>}/>
-
-
+    <Route path="classes" element={<ClassManagement />} />
 
     <Route path="*" element={<NotFound />} />
   </Routes>

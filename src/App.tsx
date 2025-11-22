@@ -54,6 +54,7 @@ import FeeIndex from "@/modules/finance & administration modules/fee-module/page
 import FeeNotFound from "@/modules/finance & administration modules/fee-module/pages/NotFound";
 import { FeeTypeProvider } from "@/modules/finance & administration modules/fee-module/contexts/FeeTypeContext";
 import InventoryIndex from "@/modules/finance & administration modules/inventory-assets-module/pages/Index";
+import HostelIndex from "@/modules/finance & administration modules/hostel-boarding-module/pages/Index";
 
 
 const FinanceRoutes = () => (
@@ -61,6 +62,7 @@ const FinanceRoutes = () => (
     <Routes>
       <Route path="fee-management" element={<FeeIndex />} />
       <Route path="inventory" element={<InventoryIndex />} />
+      <Route path="hostel" element={<HostelIndex />} />
       <Route path="*" element={<FeeNotFound />} />
     </Routes>
   </FeeTypeProvider>

@@ -126,6 +126,10 @@ import {
 import BrainGenieAI from "./pages/BrainGenieAI";
 import ClassManagement from "./modules/academic-modules/class-module/pages/Index";
 
+// --- USER PORTALS ---
+import ParentPortalDashboard from "./modules/user-portals/parent-portal/pages/Index";
+import { ParentPortalProvider } from "./modules/user-portals/parent-portal/contexts/ParentPortalContext";
+
 
 
 // --- ADMIN ROUTES ---
@@ -346,6 +350,15 @@ const App = () => (
           <Route path="/grades" element={<DashboardLayout><GradesView /></DashboardLayout>} />
           <Route path="/school-shop" element={<DashboardLayout><SchoolShopDashboard /></DashboardLayout>} />
           <Route path="/analytics" element={<DashboardLayout><Analytics /></DashboardLayout>} />
+          
+          {/* User Portals */}
+          <Route path="/communication/parent-portal" element={
+            <DashboardLayout>
+              <ParentPortalProvider>
+                <ParentPortalDashboard />
+              </ParentPortalProvider>
+            </DashboardLayout>
+          } />
           
          
 

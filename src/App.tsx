@@ -143,6 +143,12 @@ import AccountantPortalDashboard from "./modules/user-portals/accountant-portal/
 import { AccountantPortalProvider } from "./modules/user-portals/accountant-portal/contexts/AccountantPortalContext";
 import AdmissionsPortalDashboard from "./modules/user-portals/admissions-portal/pages/Index";
 import { AdmissionsPortalProvider } from "./modules/user-portals/admissions-portal/contexts/AdmissionsPortalContext";
+import AcademicCoordinatorPortalDashboard from "./modules/user-portals/academic-coordinator-portal/pages/Index";
+import { AcademicCoordinatorPortalProvider } from "./modules/user-portals/academic-coordinator-portal/contexts/AcademicCoordinatorPortalContext";
+import ExaminationOfficerPortalDashboard from "./modules/user-portals/examination-officer-portal/pages/Index";
+import { ExaminationOfficerPortalProvider } from "./modules/user-portals/examination-officer-portal/contexts/ExaminationOfficerPortalContext";
+import HRPortalDashboard from "./modules/user-portals/hr-portal/pages/Index";
+import { HRPortalProvider } from "./modules/user-portals/hr-portal/contexts/HRPortalContext";
 
 
 
@@ -427,6 +433,30 @@ const App = () => (
               <AdmissionsPortalProvider>
                 <AdmissionsPortalDashboard />
               </AdmissionsPortalProvider>
+            </DashboardLayout>
+          } />
+          
+          <Route path="/admin/academic-coordinator-portal" element={
+            <DashboardLayout>
+              <AcademicCoordinatorPortalProvider>
+                <AcademicCoordinatorPortalDashboard />
+              </AcademicCoordinatorPortalProvider>
+            </DashboardLayout>
+          } />
+          
+          <Route path="/admin/examination-officer-portal" element={
+            <DashboardLayout>
+              <ExaminationOfficerPortalProvider>
+                <ExaminationOfficerPortalDashboard />
+              </ExaminationOfficerPortalProvider>
+            </DashboardLayout>
+          } />
+          
+          <Route path="/admin/hr-portal" element={
+            <DashboardLayout>
+              <HRPortalProvider>
+                <HRPortalDashboard />
+              </HRPortalProvider>
             </DashboardLayout>
           } />
 

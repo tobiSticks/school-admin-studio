@@ -15,6 +15,22 @@ import { RoleBadge } from './RoleBadge';
 import { AlertCircle } from 'lucide-react';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 
+// New Portal Imports
+import VicePrincipalPortalDashboard from "@/modules/user-portals/vice-principal-portal/pages/Index";
+import { VicePrincipalPortalProvider } from "@/modules/user-portals/vice-principal-portal/contexts/VicePrincipalPortalContext";
+import BursarPortalDashboard from "@/modules/user-portals/bursar-portal/pages/Index";
+import { BursarPortalProvider } from "@/modules/user-portals/bursar-portal/contexts/BursarPortalContext";
+import AccountantPortalDashboard from "@/modules/user-portals/accountant-portal/pages/Index";
+import { AccountantPortalProvider } from "@/modules/user-portals/accountant-portal/contexts/AccountantPortalContext";
+import AdmissionsPortalDashboard from "@/modules/user-portals/admissions-portal/pages/Index";
+import { AdmissionsPortalProvider } from "@/modules/user-portals/admissions-portal/contexts/AdmissionsPortalContext";
+import AcademicCoordinatorPortalDashboard from "@/modules/user-portals/academic-coordinator-portal/pages/Index";
+import { AcademicCoordinatorPortalProvider } from "@/modules/user-portals/academic-coordinator-portal/contexts/AcademicCoordinatorPortalContext";
+import ExaminationOfficerPortalDashboard from "@/modules/user-portals/examination-officer-portal/pages/Index";
+import { ExaminationOfficerPortalProvider } from "@/modules/user-portals/examination-officer-portal/contexts/ExaminationOfficerPortalContext";
+import HRPortalDashboard from "@/modules/user-portals/hr-portal/pages/Index";
+import { HRPortalProvider } from "@/modules/user-portals/hr-portal/contexts/HRPortalContext";
+
 export const DashboardRouter = () => {
   const { activeRole, currentUser } = useAuth();
 
@@ -39,9 +55,9 @@ export const DashboardRouter = () => {
       case 'admin':
         return <AdminDashboard />;
       case 'bursar':
-        return <BursarDashboard />;
+        return <BursarPortalProvider><BursarPortalDashboard /></BursarPortalProvider>;
       case 'accountant':
-        return <AccountantDashboard />;
+        return <AccountantPortalProvider><AccountantPortalDashboard /></AccountantPortalProvider>;
       case 'teacher':
         return <TeacherDashboard />;
       case 'librarian':
@@ -50,6 +66,16 @@ export const DashboardRouter = () => {
         return <HODDashboard />;
       case 'principal':
         return <PrincipalDashboard />;
+      case 'vice_principal':
+        return <VicePrincipalPortalProvider><VicePrincipalPortalDashboard /></VicePrincipalPortalProvider>;
+      case 'admissions_officer':
+        return <AdmissionsPortalProvider><AdmissionsPortalDashboard /></AdmissionsPortalProvider>;
+      case 'academic_coordinator':
+        return <AcademicCoordinatorPortalProvider><AcademicCoordinatorPortalDashboard /></AcademicCoordinatorPortalProvider>;
+      case 'examination_officer':
+        return <ExaminationOfficerPortalProvider><ExaminationOfficerPortalDashboard /></ExaminationOfficerPortalProvider>;
+      case 'hr_officer':
+        return <HRPortalProvider><HRPortalDashboard /></HRPortalProvider>;
       default:
         return (
           <div className="p-6">

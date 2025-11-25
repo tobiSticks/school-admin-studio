@@ -2,6 +2,7 @@ import { NavLink } from "react-router-dom";
 import {
   LayoutDashboard,
   Shield,
+  Wallet,
   BarChart3,
   Bell,
   UserCog,
@@ -47,6 +48,7 @@ import { ChevronDown } from "lucide-react";
 const menuItems = [
   { name: "Dashboard", icon: LayoutDashboard, link: "/" },
   { name: "CyberSentinel", icon: Shield, link: "/cybersentinel" },
+  { name: "Wallet", icon: Wallet, link: "/wallet" },
   { name: "Analytics", icon: BarChart3, link: "/analytics" },
   { name: "Notifications", icon: Bell, link: "/notifications" },
   {

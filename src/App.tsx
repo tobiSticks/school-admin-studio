@@ -56,12 +56,14 @@ import { FeeTypeProvider } from "@/modules/finance & administration modules/fee-
 import InventoryIndex from "@/modules/finance & administration modules/inventory-assets-module/pages/Index";
 import HostelIndex from "@/modules/finance & administration modules/hostel-boarding-module/pages/Index";
 import TransportIndex from "@/modules/finance & administration modules/transport-module/pages/Index";
+import ReceiptManagement from "@/modules/finance & administration modules/receipt-module/pages/Index";
 
 
 const FinanceRoutes = () => (
   <FeeTypeProvider>
     <Routes>
       <Route path="fee-management" element={<FeeIndex />} />
+      <Route path="receipt-management" element={<ReceiptManagement />} />
       <Route path="inventory" element={<InventoryIndex />} />
       <Route path="hostel" element={<HostelIndex />} />
       <Route path="transport" element={<TransportIndex />} />

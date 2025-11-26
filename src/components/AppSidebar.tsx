@@ -88,6 +88,7 @@ const menuItems = [
     dropdown: [
       { name: "Fee Management", link: "/finance/fee-management" },
       { name: "Billing & Payment", link: "/finance/billing-payment" },
+      { name: "Receipt Management", link: "/finance/receipt-management" },
       { name: "Accounting & Finance", link: "/finance/accounting" },
       { name: "Inventory & Assets", link: "/finance/inventory" },
       { name: "Transport Management", link: "/finance/transport" },

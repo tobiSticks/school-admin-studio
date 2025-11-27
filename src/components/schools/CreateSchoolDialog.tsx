@@ -31,6 +31,7 @@ export function CreateSchoolDialog() {
     email: "",
     phone: "",
     address: "",
+    subdomain: "",
     adminName: "",
     adminEmail: "",
   });
@@ -53,6 +54,7 @@ export function CreateSchoolDialog() {
       email: "",
       phone: "",
       address: "",
+      subdomain: "",
       adminName: "",
       adminEmail: "",
     });
@@ -127,6 +129,24 @@ export function CreateSchoolDialog() {
                   onChange={(e) => setFormData({ ...formData, address: e.target.value })}
                   rows={2}
                 />
+              </div>
+              
+              <div className="space-y-2">
+                <Label htmlFor="subdomain">Subdomain *</Label>
+                <div className="flex items-center gap-2">
+                  <Input
+                    id="subdomain"
+                    required
+                    placeholder="lincoln-high"
+                    value={formData.subdomain}
+                    onChange={(e) => setFormData({ ...formData, subdomain: e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, '') })}
+                    className="flex-1"
+                  />
+                  <span className="text-sm text-muted-foreground whitespace-nowrap">.yourapp.com</span>
+                </div>
+                <p className="text-xs text-muted-foreground">
+                  This will be the school's unique URL. Can be changed to a custom domain later.
+                </p>
               </div>
             </div>
 

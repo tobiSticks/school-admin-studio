@@ -57,6 +57,7 @@ import InventoryIndex from "@/modules/finance & administration modules/inventory
 import HostelIndex from "@/modules/finance & administration modules/hostel-boarding-module/pages/Index";
 import TransportIndex from "@/modules/finance & administration modules/transport-module/pages/Index";
 import ReceiptManagement from "@/modules/finance & administration modules/receipt-module/pages/Index";
+import WalletPage from "@/modules/finance & administration modules/wallet-module/pages/Index";
 
 
 const FinanceRoutes = () => (
@@ -372,6 +373,7 @@ const App = () => (
           <Route path="/grades" element={<DashboardLayout><GradesView /></DashboardLayout>} />
           <Route path="/school-shop" element={<DashboardLayout><SchoolShopDashboard /></DashboardLayout>} />
           <Route path="/analytics" element={<DashboardLayout><Analytics /></DashboardLayout>} />
+          <Route path="/wallet" element={<DashboardLayout><WalletPage /></DashboardLayout>} />
           
           {/* User Portals */}
           <Route path="/communication/parent-portal" element={

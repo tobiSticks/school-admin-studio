@@ -1,0 +1,172 @@
+/**
+ * CreateSchoolDialog Component
+ * Modal dialog for creating new school instances
+ * Includes form validation and submission handling
+ */
+
+import { useState } from "react";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { Plus } from "lucide-react";
+import { useToast } from "@/hooks/use-toast";
+
+export function CreateSchoolDialog() {
+  const [open, setOpen] = useState(false);
+  const { toast } = useToast();
+  
+  // Form state
+  const [formData, setFormData] = useState({
+    name: "",
+    email: "",
+    phone: "",
+    address: "",
+    adminName: "",
+    adminEmail: "",
+  });
+
+  // Handle form submission
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    
+    // TODO: Add API call to create school
+    console.log("Creating school:", formData);
+    
+    toast({
+      title: "School Created",
+      description: `${formData.name} has been successfully added to the system.`,
+    });
+    
+    // Reset form and close dialog
+    setFormData({
+      name: "",
+      email: "",
+      phone: "",
+      address: "",
+      adminName: "",
+      adminEmail: "",
+    });
+    setOpen(false);
+  };
+
+  return (
+    <Dialog open={open} onOpenChange={setOpen}>
+      <DialogTrigger asChild>
+        <Button className="gap-2">
+          <Plus className="h-4 w-4" />
+          Create New School
+        </Button>
+      </DialogTrigger>
+      
+      <DialogContent className="sm:max-w-[600px]">
+        <DialogHeader>
+          <DialogTitle>Create New School</DialogTitle>
+          <DialogDescription>
+            Add a new school to the multi-tenancy system. Fill in the details below.
+          </DialogDescription>
+        </DialogHeader>
+        
+        <form onSubmit={handleSubmit}>
+          <div className="space-y-4 py-4">
+            {/* School Information Section */}
+            <div className="space-y-4">
+              <h4 className="text-sm font-medium">School Information</h4>
+              
+              <div className="space-y-2">
+                <Label htmlFor="name">School Name *</Label>
+                <Input
+                  id="name"
+                  required
+                  placeholder="e.g., Lincoln High School"
+                  value={formData.name}
+                  onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                />
+              </div>
+              
+              <div className="grid grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <Label htmlFor="email">School Email *</Label>
+                  <Input
+                    id="email"
+                    type="email"
+                    required
+                    placeholder="contact@school.edu"
+                    value={formData.email}
+                    onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+                  />
+                </div>
+                
+                <div className="space-y-2">
+                  <Label htmlFor="phone">Phone Number</Label>
+                  <Input
+                    id="phone"
+                    type="tel"
+                    placeholder="+1 (555) 123-4567"
+                    value={formData.phone}
+                    onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
+                  />
+                </div>
+              </div>
+              
+              <div className="space-y-2">
+                <Label htmlFor="address">Address</Label>
+                <Textarea
+                  id="address"
+                  placeholder="123 Main St, City, State, ZIP"
+                  value={formData.address}
+                  onChange={(e) => setFormData({ ...formData, address: e.target.value })}
+                  rows={2}
+                />
+              </div>
+            </div>
+
+            {/* Admin Information Section */}
+            <div className="space-y-4 pt-4 border-t">
+              <h4 className="text-sm font-medium">Primary Administrator</h4>
+              
+              <div className="space-y-2">
+                <Label htmlFor="adminName">Admin Name *</Label>
+                <Input
+                  id="adminName"
+                  required
+                  placeholder="John Doe"
+                  value={formData.adminName}
+                  onChange={(e) => setFormData({ ...formData, adminName: e.target.value })}
+                />
+              </div>
+              
+              <div className="space-y-2">
+                <Label htmlFor="adminEmail">Admin Email *</Label>
+                <Input
+                  id="adminEmail"
+                  type="email"
+                  required
+                  placeholder="admin@school.edu"
+                  value={formData.adminEmail}
+                  onChange={(e) => setFormData({ ...formData, adminEmail: e.target.value })}
+                />
+              </div>
+            </div>
+          </div>
+          
+          <DialogFooter>
+            <Button type="button" variant="outline" onClick={() => setOpen(false)}>
+              Cancel
+            </Button>
+            <Button type="submit">Create School</Button>
+          </DialogFooter>
+        </form>
+      </DialogContent>
+    </Dialog>
+  );
+}

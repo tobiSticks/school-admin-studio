@@ -45,21 +45,21 @@ const WalletDashboard = () => {
 
       <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-4">
         <TabsList className="grid w-full grid-cols-4 h-auto p-1">
-          <TabsTrigger value="overview" className="gap-1 sm:gap-2 h-9 sm:h-10 text-xs sm:text-sm">
+          <TabsTrigger value="overview" className="gap-1 sm:gap-2 h-9 sm:h-10 text-xs sm:text-sm flex-col sm:flex-row">
             <Wallet className="h-4 w-4 shrink-0" />
-            <span className="hidden xs:inline truncate">Overview</span>
+            <span className="truncate text-[10px] sm:text-xs">Wallet Balance</span>
           </TabsTrigger>
-          <TabsTrigger value="savings" className="gap-1 sm:gap-2 h-9 sm:h-10 text-xs sm:text-sm">
+          <TabsTrigger value="savings" className="gap-1 sm:gap-2 h-9 sm:h-10 text-xs sm:text-sm flex-col sm:flex-row">
             <Target className="h-4 w-4 shrink-0" />
-            <span className="hidden xs:inline truncate">Savings</span>
+            <span className="truncate text-[10px] sm:text-xs">Savings Goals</span>
           </TabsTrigger>
-          <TabsTrigger value="transactions" className="gap-1 sm:gap-2 h-9 sm:h-10 text-xs sm:text-sm">
+          <TabsTrigger value="transactions" className="gap-1 sm:gap-2 h-9 sm:h-10 text-xs sm:text-sm flex-col sm:flex-row">
             <History className="h-4 w-4 shrink-0" />
-            <span className="hidden xs:inline truncate">History</span>
+            <span className="truncate text-[10px] sm:text-xs">Transactions</span>
           </TabsTrigger>
-          <TabsTrigger value="settings" className="gap-1 sm:gap-2 h-9 sm:h-10 text-xs sm:text-sm">
+          <TabsTrigger value="settings" className="gap-1 sm:gap-2 h-9 sm:h-10 text-xs sm:text-sm flex-col sm:flex-row">
             <Settings className="h-4 w-4 shrink-0" />
-            <span className="hidden xs:inline truncate">Settings</span>
+            <span className="truncate text-[10px] sm:text-xs">Settings</span>
           </TabsTrigger>
         </TabsList>
 

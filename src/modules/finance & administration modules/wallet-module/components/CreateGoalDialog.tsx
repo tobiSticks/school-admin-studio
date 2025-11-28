@@ -6,6 +6,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { ScrollArea } from "./ui/scroll-area";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -86,8 +87,8 @@ export const CreateGoalDialog = ({ open, onClose }: CreateGoalDialogProps) => {
 
   return (
     <Dialog open={open} onOpenChange={onClose}>
-      <DialogContent className="max-w-md">
-        <DialogHeader>
+      <DialogContent className="max-w-md max-h-[90vh] flex flex-col p-0">
+        <DialogHeader className="px-4 pt-6 pb-2 sm:px-6">
           <DialogTitle className="flex items-center gap-2">
             <Target className="h-5 w-5 text-primary" />
             Create Savings Goal
@@ -97,114 +98,120 @@ export const CreateGoalDialog = ({ open, onClose }: CreateGoalDialogProps) => {
           </DialogDescription>
         </DialogHeader>
 
-        <div className="space-y-4">
-          <div className="space-y-2">
-            <Label>Select Child</Label>
-            <Select
-              value={formData.childId}
-              onValueChange={(value) => suggestGoalName(value)}
-            >
-              <SelectTrigger>
-                <SelectValue placeholder="Select a child" />
-              </SelectTrigger>
-              <SelectContent>
-                {children.map((child) => (
-                  <SelectItem key={child.id} value={child.id}>
-                    {child.name} ({child.class})
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
-
-          {selectedChild && (
-            <div className="p-3 bg-muted/50 rounded-lg text-sm">
-              <p className="text-muted-foreground">Term Fee: <span className="font-medium text-foreground">{formatNaira(selectedChild.termFee)}</span></p>
-              {selectedChild.outstandingBalance > 0 && (
-                <p className="text-destructive">Outstanding: {formatNaira(selectedChild.outstandingBalance)}</p>
-              )}
+        <ScrollArea className="flex-1 px-4 sm:px-6">
+          <div className="space-y-4 pb-6">
+            <div className="space-y-2">
+              <Label>Select Child</Label>
+              <Select
+                value={formData.childId}
+                onValueChange={(value) => suggestGoalName(value)}
+              >
+                <SelectTrigger className="h-11">
+                  <SelectValue placeholder="Select a child" />
+                </SelectTrigger>
+                <SelectContent>
+                  {children.map((child) => (
+                    <SelectItem key={child.id} value={child.id}>
+                      {child.name} ({child.class})
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
             </div>
-          )}
 
-          <div className="space-y-2">
-            <Label>Goal Name</Label>
-            <Input
-              placeholder="e.g., Second Term Fees - Adaeze"
-              value={formData.name}
-              onChange={(e) => setFormData(prev => ({ ...prev, name: e.target.value }))}
-            />
-          </div>
-
-          <div className="space-y-2">
-            <Label>Target Amount (₦)</Label>
-            <Input
-              type="number"
-              placeholder="Enter target amount"
-              value={formData.targetAmount}
-              onChange={(e) => setFormData(prev => ({ ...prev, targetAmount: e.target.value }))}
-            />
-          </div>
-
-          <div className="space-y-2">
-            <Label className="flex items-center gap-2">
-              <Calendar className="h-4 w-4" />
-              Deadline
-            </Label>
-            <Input
-              type="date"
-              value={formData.deadline}
-              onChange={(e) => setFormData(prev => ({ ...prev, deadline: e.target.value }))}
-              min={new Date().toISOString().split('T')[0]}
-            />
-          </div>
-
-          <div className="flex items-center justify-between p-3 border rounded-lg">
-            <div>
-              <p className="font-medium">Enable Auto-Save</p>
-              <p className="text-xs text-muted-foreground">Automatically save towards this goal</p>
-            </div>
-            <Switch
-              checked={formData.autoDebit}
-              onCheckedChange={(checked) => setFormData(prev => ({ ...prev, autoDebit: checked }))}
-            />
-          </div>
-
-          {formData.autoDebit && (
-            <div className="space-y-4 p-3 bg-muted/30 rounded-lg">
-              <div className="space-y-2">
-                <Label>Auto-Save Amount (₦)</Label>
-                <Input
-                  type="number"
-                  placeholder="Amount to save automatically"
-                  value={formData.autoDebitAmount}
-                  onChange={(e) => setFormData(prev => ({ ...prev, autoDebitAmount: e.target.value }))}
-                />
+            {selectedChild && (
+              <div className="p-3 bg-muted/50 rounded-lg text-sm">
+                <p className="text-muted-foreground">Term Fee: <span className="font-medium text-foreground">{formatNaira(selectedChild.termFee)}</span></p>
+                {selectedChild.outstandingBalance > 0 && (
+                  <p className="text-destructive">Outstanding: {formatNaira(selectedChild.outstandingBalance)}</p>
+                )}
               </div>
-              <div className="space-y-2">
-                <Label>Frequency</Label>
-                <Select
-                  value={formData.autoDebitFrequency}
-                  onValueChange={(value: 'daily' | 'weekly' | 'monthly') => 
-                    setFormData(prev => ({ ...prev, autoDebitFrequency: value }))
-                  }
-                >
-                  <SelectTrigger>
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="daily">Daily</SelectItem>
-                    <SelectItem value="weekly">Weekly</SelectItem>
-                    <SelectItem value="monthly">Monthly</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
-            </div>
-          )}
+            )}
 
-          <Button onClick={handleSubmit} className="w-full">
-            Create Savings Goal
-          </Button>
-        </div>
+            <div className="space-y-2">
+              <Label>Goal Name</Label>
+              <Input
+                placeholder="e.g., Second Term Fees - Adaeze"
+                value={formData.name}
+                onChange={(e) => setFormData(prev => ({ ...prev, name: e.target.value }))}
+                className="h-11"
+              />
+            </div>
+
+            <div className="space-y-2">
+              <Label>Target Amount (₦)</Label>
+              <Input
+                type="number"
+                placeholder="Enter target amount"
+                value={formData.targetAmount}
+                onChange={(e) => setFormData(prev => ({ ...prev, targetAmount: e.target.value }))}
+                className="h-11"
+              />
+            </div>
+
+            <div className="space-y-2">
+              <Label className="flex items-center gap-2">
+                <Calendar className="h-4 w-4" />
+                Deadline
+              </Label>
+              <Input
+                type="date"
+                value={formData.deadline}
+                onChange={(e) => setFormData(prev => ({ ...prev, deadline: e.target.value }))}
+                min={new Date().toISOString().split('T')[0]}
+                className="h-11"
+              />
+            </div>
+
+            <div className="flex items-center justify-between p-3 border rounded-lg">
+              <div className="pr-3">
+                <p className="font-medium">Enable Auto-Save</p>
+                <p className="text-xs text-muted-foreground">Automatically save towards this goal</p>
+              </div>
+              <Switch
+                checked={formData.autoDebit}
+                onCheckedChange={(checked) => setFormData(prev => ({ ...prev, autoDebit: checked }))}
+              />
+            </div>
+
+            {formData.autoDebit && (
+              <div className="space-y-4 p-3 bg-muted/30 rounded-lg">
+                <div className="space-y-2">
+                  <Label>Auto-Save Amount (₦)</Label>
+                  <Input
+                    type="number"
+                    placeholder="Amount to save automatically"
+                    value={formData.autoDebitAmount}
+                    onChange={(e) => setFormData(prev => ({ ...prev, autoDebitAmount: e.target.value }))}
+                    className="h-11"
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label>Frequency</Label>
+                  <Select
+                    value={formData.autoDebitFrequency}
+                    onValueChange={(value: 'daily' | 'weekly' | 'monthly') => 
+                      setFormData(prev => ({ ...prev, autoDebitFrequency: value }))
+                    }
+                  >
+                    <SelectTrigger className="h-11">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="daily">Daily</SelectItem>
+                      <SelectItem value="weekly">Weekly</SelectItem>
+                      <SelectItem value="monthly">Monthly</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+              </div>
+            )}
+
+            <Button onClick={handleSubmit} className="w-full h-11">
+              Create Savings Goal
+            </Button>
+          </div>
+        </ScrollArea>
       </DialogContent>
     </Dialog>
   );

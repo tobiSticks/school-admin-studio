@@ -43,23 +43,23 @@ const WalletDashboard = () => {
         </div>
       </div>
 
-      <Tabs value={activeTab} onValueChange={setActiveTab}>
-        <TabsList className="grid w-full grid-cols-4 lg:w-auto lg:inline-grid">
-          <TabsTrigger value="overview" className="gap-2">
-            <Wallet className="h-4 w-4" />
-            <span className="hidden sm:inline">Overview</span>
+      <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-4">
+        <TabsList className="grid w-full grid-cols-4 h-auto p-1">
+          <TabsTrigger value="overview" className="gap-1 sm:gap-2 h-9 sm:h-10 text-xs sm:text-sm">
+            <Wallet className="h-4 w-4 shrink-0" />
+            <span className="hidden xs:inline truncate">Overview</span>
           </TabsTrigger>
-          <TabsTrigger value="savings" className="gap-2">
-            <Target className="h-4 w-4" />
-            <span className="hidden sm:inline">Savings Goals</span>
+          <TabsTrigger value="savings" className="gap-1 sm:gap-2 h-9 sm:h-10 text-xs sm:text-sm">
+            <Target className="h-4 w-4 shrink-0" />
+            <span className="hidden xs:inline truncate">Savings</span>
           </TabsTrigger>
-          <TabsTrigger value="transactions" className="gap-2">
-            <History className="h-4 w-4" />
-            <span className="hidden sm:inline">Transactions</span>
+          <TabsTrigger value="transactions" className="gap-1 sm:gap-2 h-9 sm:h-10 text-xs sm:text-sm">
+            <History className="h-4 w-4 shrink-0" />
+            <span className="hidden xs:inline truncate">History</span>
           </TabsTrigger>
-          <TabsTrigger value="settings" className="gap-2">
-            <Settings className="h-4 w-4" />
-            <span className="hidden sm:inline">Settings</span>
+          <TabsTrigger value="settings" className="gap-1 sm:gap-2 h-9 sm:h-10 text-xs sm:text-sm">
+            <Settings className="h-4 w-4 shrink-0" />
+            <span className="hidden xs:inline truncate">Settings</span>
           </TabsTrigger>
         </TabsList>
 

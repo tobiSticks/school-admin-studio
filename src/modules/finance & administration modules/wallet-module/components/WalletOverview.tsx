@@ -75,15 +75,13 @@ export const WalletOverview = ({ onFundWallet, onWithdraw }: WalletOverviewProps
         </div>
 
         <div className="flex gap-2 pt-2">
-          <Button onClick={onFundWallet} className="flex-1 gap-2 h-10 sm:h-11">
-            <ArrowDownLeft className="h-4 w-4" />
-            <span className="hidden xs:inline">Fund Wallet</span>
-            <span className="xs:hidden">Fund</span>
+          <Button onClick={onFundWallet} className="flex-1 gap-2 h-10 sm:h-11 text-xs sm:text-sm">
+            <ArrowDownLeft className="h-4 w-4 shrink-0" />
+            <span>Fund Wallet</span>
           </Button>
-          <Button onClick={onWithdraw} variant="outline" className="flex-1 gap-2 h-10 sm:h-11">
-            <ArrowUpRight className="h-4 w-4" />
-            <span className="hidden xs:inline">Withdraw</span>
-            <span className="xs:hidden">Withdraw</span>
+          <Button onClick={onWithdraw} variant="outline" className="flex-1 gap-2 h-10 sm:h-11 text-xs sm:text-sm">
+            <ArrowUpRight className="h-4 w-4 shrink-0" />
+            <span>Withdraw</span>
           </Button>
         </div>
       </CardContent>

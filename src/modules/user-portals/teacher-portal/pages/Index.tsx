@@ -266,6 +266,13 @@ const TeacherPortalDashboard = () => {
 
           {/* Assignments Tab */}
           <TabsContent value="assignments" className="space-y-4">
+            <div className="flex items-center justify-between mb-4">
+              <p className="text-sm text-muted-foreground">Manage your assignments and track submissions</p>
+              <Button onClick={() => window.location.href = '/academic/assignments'}>
+                <Plus className="h-4 w-4 mr-2" />
+                Go to Assignments Module
+              </Button>
+            </div>
             <div className="grid gap-4">
               {assignments.map((assignment) => {
                 const submissionRate = getSubmissionRate(assignment.totalSubmissions, assignment.totalStudents);

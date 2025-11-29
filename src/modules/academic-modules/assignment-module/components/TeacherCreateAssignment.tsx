@@ -33,10 +33,14 @@ export function TeacherCreateAssignment({ onBack }: TeacherCreateAssignmentProps
   const addQuestion = () => {
     const newQuestion: Question = {
       id: `q-${Date.now()}`,
-      type: 'multiple_choice',
+      type: 'objective',
       question: '',
-      options: ['', '', '', ''],
-      correctAnswer: '',
+      optionA: '',
+      optionB: '',
+      optionC: '',
+      optionD: '',
+      optionE: '',
+      correctAnswer: undefined,
       points: 10,
     };
     setQuestions([...questions, newQuestion]);
@@ -46,12 +50,10 @@ export function TeacherCreateAssignment({ onBack }: TeacherCreateAssignmentProps
     setQuestions(prev => prev.map((q, i) => i === index ? { ...q, ...updates } : q));
   };
 
-  const updateOption = (questionIndex: number, optionIndex: number, value: string) => {
+  const updateOption = (questionIndex: number, option: 'A' | 'B' | 'C' | 'D' | 'E', value: string) => {
     setQuestions(prev => prev.map((q, i) => {
       if (i !== questionIndex) return q;
-      const newOptions = [...(q.options || [])];
-      newOptions[optionIndex] = value;
-      return { ...q, options: newOptions };
+      return { ...q, [`option${option}`]: value };
     }));
   };
 
@@ -180,10 +182,8 @@ export function TeacherCreateAssignment({ onBack }: TeacherCreateAssignmentProps
                     <Select value={question.type} onValueChange={(v: QuestionType) => updateQuestion(qIndex, { type: v })}>
                       <SelectTrigger><SelectValue /></SelectTrigger>
                       <SelectContent>
-                        <SelectItem value="multiple_choice">Multiple Choice</SelectItem>
-                        <SelectItem value="true_false">True/False</SelectItem>
-                        <SelectItem value="short_answer">Short Answer</SelectItem>
-                        <SelectItem value="essay">Essay</SelectItem>
+                        <SelectItem value="objective">Objective (A-E)</SelectItem>
+                        <SelectItem value="theory">Theory</SelectItem>
                       </SelectContent>
                     </Select>
                   </div>
@@ -195,41 +195,54 @@ export function TeacherCreateAssignment({ onBack }: TeacherCreateAssignmentProps
 
                 <div className="space-y-2">
                   <Label>Question Text</Label>
-                  <Textarea value={question.question} onChange={(e) => updateQuestion(qIndex, { question: e.target.value })} placeholder="Enter your question..." />
+                  <Textarea value={question.question} onChange={(e) => updateQuestion(qIndex, { question: e.target.value })} placeholder="Enter your question..." rows={3} />
                 </div>
 
-                {(question.type === 'multiple_choice') && (
-                  <div className="space-y-2">
-                    <Label>Options</Label>
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
-                      {question.options?.map((opt, oIndex) => (
-                        <Input key={oIndex} value={opt} onChange={(e) => updateOption(qIndex, oIndex, e.target.value)} placeholder={`Option ${oIndex + 1}`} />
-                      ))}
+                {question.type === 'objective' && (
+                  <div className="space-y-4">
+                    <Label>Answer Options</Label>
+                    <div className="space-y-2">
+                      <div className="flex items-center gap-2">
+                        <Badge variant="outline" className="w-8 h-8 flex items-center justify-center">A</Badge>
+                        <Input value={question.optionA || ''} onChange={(e) => updateOption(qIndex, 'A', e.target.value)} placeholder="Option A" />
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <Badge variant="outline" className="w-8 h-8 flex items-center justify-center">B</Badge>
+                        <Input value={question.optionB || ''} onChange={(e) => updateOption(qIndex, 'B', e.target.value)} placeholder="Option B" />
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <Badge variant="outline" className="w-8 h-8 flex items-center justify-center">C</Badge>
+                        <Input value={question.optionC || ''} onChange={(e) => updateOption(qIndex, 'C', e.target.value)} placeholder="Option C" />
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <Badge variant="outline" className="w-8 h-8 flex items-center justify-center">D</Badge>
+                        <Input value={question.optionD || ''} onChange={(e) => updateOption(qIndex, 'D', e.target.value)} placeholder="Option D" />
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <Badge variant="outline" className="w-8 h-8 flex items-center justify-center">E</Badge>
+                        <Input value={question.optionE || ''} onChange={(e) => updateOption(qIndex, 'E', e.target.value)} placeholder="Option E" />
+                      </div>
                     </div>
-                    <div className="space-y-2 mt-2">
+                    <div className="space-y-2">
                       <Label>Correct Answer</Label>
-                      <Select value={question.correctAnswer} onValueChange={(v) => updateQuestion(qIndex, { correctAnswer: v })}>
+                      <Select value={question.correctAnswer} onValueChange={(v: 'A' | 'B' | 'C' | 'D' | 'E') => updateQuestion(qIndex, { correctAnswer: v })}>
                         <SelectTrigger><SelectValue placeholder="Select correct answer" /></SelectTrigger>
                         <SelectContent>
-                          {question.options?.filter(o => o).map((opt, i) => (
-                            <SelectItem key={i} value={opt}>{opt}</SelectItem>
-                          ))}
+                          <SelectItem value="A">A</SelectItem>
+                          <SelectItem value="B">B</SelectItem>
+                          <SelectItem value="C">C</SelectItem>
+                          <SelectItem value="D">D</SelectItem>
+                          <SelectItem value="E">E</SelectItem>
                         </SelectContent>
                       </Select>
                     </div>
                   </div>
                 )}
 
-                {question.type === 'true_false' && (
+                {question.type === 'theory' && (
                   <div className="space-y-2">
-                    <Label>Correct Answer</Label>
-                    <Select value={question.correctAnswer} onValueChange={(v) => updateQuestion(qIndex, { correctAnswer: v })}>
-                      <SelectTrigger><SelectValue placeholder="Select correct answer" /></SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="True">True</SelectItem>
-                        <SelectItem value="False">False</SelectItem>
-                      </SelectContent>
-                    </Select>
+                    <Label>Answer Space</Label>
+                    <p className="text-sm text-muted-foreground">Students will be provided with a text area to write their answers.</p>
                   </div>
                 )}
               </CardContent>

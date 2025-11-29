@@ -5,7 +5,7 @@
  */
 
 import { StatsCard } from "@/components/dashboard/StatsCard";
-import { School, Users, TrendingUp, DollarSign } from "lucide-react";
+import { School, Users, TrendingUp, BadgeDollarSign } from "lucide-react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 
 export default function Dashboard() {
@@ -37,10 +37,10 @@ export default function Dashboard() {
     },
     {
       title: "Monthly Revenue",
-      value: "$54,320",
+      value: "₦54,320,000",
       change: "+12% from last month",
       changeType: "positive" as const,
-      icon: DollarSign,
+      icon: BadgeDollarSign,
       iconColor: "text-warning",
     },
   ];
@@ -72,9 +72,9 @@ export default function Dashboard() {
           <CardContent>
             <div className="space-y-4">
               {[
-                { name: "Lincoln High School", date: "2 days ago", status: "Active" },
-                { name: "Washington Elementary", date: "5 days ago", status: "Active" },
-                { name: "Jefferson Middle School", date: "1 week ago", status: "Active" },
+                { name: "Grace International School", date: "2 days ago", status: "Active" },
+                { name: "Kings College Lagos", date: "5 days ago", status: "Active" },
+                { name: "Corona Secondary School", date: "1 week ago", status: "Active" },
               ].map((school, i) => (
                 <div key={i} className="flex items-center justify-between border-b border-border pb-3 last:border-0 last:pb-0">
                   <div>

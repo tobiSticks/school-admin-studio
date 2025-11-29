@@ -16,19 +16,19 @@ interface TeacherCreateAssignmentProps {
 }
 
 export function TeacherCreateAssignment({ onBack }: TeacherCreateAssignmentProps) {
-  const { createAssignment } = useAssignment();
+  const { createAssignment, teacherSubject, teacherClasses } = useAssignment();
   
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
-  const [subject, setSubject] = useState('');
+  const [subject, setSubject] = useState(teacherSubject || '');
   const [selectedClass, setSelectedClass] = useState('');
   const [dueDate, setDueDate] = useState('');
   const [duration, setDuration] = useState(30);
   const [questions, setQuestions] = useState<Question[]>([]);
   const [status, setStatus] = useState<AssignmentStatus>('draft');
 
-  const classes = ['JSS 1A', 'JSS 1B', 'JSS 2A', 'JSS 2B', 'JSS 3A', 'JSS 3B', 'SS 1A', 'SS 1B', 'SS 2A', 'SS 2B', 'SS 3A', 'SS 3B'];
-  const subjects = ['Mathematics', 'English Language', 'Basic Science', 'Social Studies', 'Civic Education', 'Computer Science', 'Physics', 'Chemistry', 'Biology'];
+  // Only show classes assigned to this teacher
+  const availableClasses = teacherClasses || ['JSS 1A', 'JSS 1B', 'JSS 2A', 'JSS 2B', 'JSS 3A', 'JSS 3B', 'SS 1A', 'SS 1B', 'SS 2A', 'SS 2B', 'SS 3A', 'SS 3B'];
 
   const addQuestion = () => {
     const newQuestion: Question = {
@@ -111,19 +111,25 @@ export function TeacherCreateAssignment({ onBack }: TeacherCreateAssignmentProps
             </div>
             <div className="space-y-2">
               <Label htmlFor="subject">Subject *</Label>
-              <Select value={subject} onValueChange={setSubject}>
-                <SelectTrigger><SelectValue placeholder="Select subject" /></SelectTrigger>
-                <SelectContent>
-                  {subjects.map(s => <SelectItem key={s} value={s}>{s}</SelectItem>)}
-                </SelectContent>
-              </Select>
+              {teacherSubject ? (
+                <Input id="subject" value={teacherSubject} disabled className="bg-muted" />
+              ) : (
+                <Select value={subject} onValueChange={setSubject}>
+                  <SelectTrigger><SelectValue placeholder="Select subject" /></SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="Mathematics">Mathematics</SelectItem>
+                    <SelectItem value="English Language">English Language</SelectItem>
+                    <SelectItem value="Basic Science">Basic Science</SelectItem>
+                  </SelectContent>
+                </Select>
+              )}
             </div>
             <div className="space-y-2">
               <Label htmlFor="class">Class *</Label>
               <Select value={selectedClass} onValueChange={setSelectedClass}>
                 <SelectTrigger><SelectValue placeholder="Select class" /></SelectTrigger>
                 <SelectContent>
-                  {classes.map(c => <SelectItem key={c} value={c}>{c}</SelectItem>)}
+                  {availableClasses.map(c => <SelectItem key={c} value={c}>{c}</SelectItem>)}
                 </SelectContent>
               </Select>
             </div>

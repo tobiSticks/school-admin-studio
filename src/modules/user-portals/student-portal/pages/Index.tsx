@@ -302,6 +302,13 @@ export default function StudentPortalDashboard() {
 
         {/* Assignments Tab */}
         <TabsContent value="assignments" className="space-y-4">
+          <div className="flex items-center justify-between mb-4">
+            <p className="text-sm text-muted-foreground">View and complete your assignments</p>
+            <Button onClick={() => window.location.href = '/academic/assignments'}>
+              <BookOpen className="h-4 w-4 mr-2" />
+              Go to Assignments Module
+            </Button>
+          </div>
           {assignments.map((assignment) => (
             <Card key={assignment.id} className="p-6">
               <div className="space-y-4">

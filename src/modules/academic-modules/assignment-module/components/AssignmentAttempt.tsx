@@ -12,7 +12,7 @@ import { Badge } from '@/components/ui/badge';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from '@/components/ui/alert-dialog';
 import { toast } from 'sonner';
 import { ChevronLeft, ChevronRight, Send, AlertTriangle } from 'lucide-react';
-import { StudentAnswer, Assignment, Submission } from '../types';
+import { StudentAnswer, Assignment, Submission, Question } from '../types';
 
 interface AssignmentAttemptProps {
   assignment: Assignment;
@@ -143,48 +143,30 @@ export function AssignmentAttempt({ assignment, submission, onBack }: Assignment
           </CardTitle>
         </CardHeader>
         <CardContent>
-          {currentQuestion.type === 'multiple_choice' && (
+          {currentQuestion.type === 'objective' && (
             <RadioGroup value={currentAnswer} onValueChange={handleAnswerChange}>
               <div className="space-y-3">
-                {currentQuestion.options?.map((option, index) => (
-                  <div key={index} className="flex items-center space-x-3 p-3 rounded-lg border hover:bg-muted/50 transition-colors">
-                    <RadioGroupItem value={option} id={`option-${index}`} />
-                    <Label htmlFor={`option-${index}`} className="flex-1 cursor-pointer">
-                      {option}
-                    </Label>
-                  </div>
-                ))}
+                {(['A', 'B', 'C', 'D', 'E'] as const).map((option) => {
+                  const optionText = currentQuestion[`option${option}` as keyof Question];
+                  if (!optionText) return null;
+                  return (
+                    <div key={option} className="flex items-center space-x-3 p-3 rounded-lg border hover:bg-muted/50 transition-colors">
+                      <RadioGroupItem value={option} id={`option-${option}`} />
+                      <Label htmlFor={`option-${option}`} className="flex-1 cursor-pointer">
+                        <span className="font-semibold mr-2">{option}.</span> {optionText as string}
+                      </Label>
+                    </div>
+                  );
+                })}
               </div>
             </RadioGroup>
           )}
 
-          {currentQuestion.type === 'true_false' && (
-            <RadioGroup value={currentAnswer} onValueChange={handleAnswerChange}>
-              <div className="space-y-3">
-                {['True', 'False'].map((option) => (
-                  <div key={option} className="flex items-center space-x-3 p-3 rounded-lg border hover:bg-muted/50 transition-colors">
-                    <RadioGroupItem value={option} id={option} />
-                    <Label htmlFor={option} className="flex-1 cursor-pointer">{option}</Label>
-                  </div>
-                ))}
-              </div>
-            </RadioGroup>
-          )}
-
-          {currentQuestion.type === 'short_answer' && (
-            <Input
-              value={currentAnswer}
-              onChange={(e) => handleAnswerChange(e.target.value)}
-              placeholder="Type your answer here..."
-              className="mt-2"
-            />
-          )}
-
-          {currentQuestion.type === 'essay' && (
+          {currentQuestion.type === 'theory' && (
             <Textarea
               value={currentAnswer}
               onChange={(e) => handleAnswerChange(e.target.value)}
-              placeholder="Write your essay response here..."
+              placeholder="Write your answer here... Provide detailed explanations where necessary."
               className="mt-2 min-h-[200px]"
             />
           )}

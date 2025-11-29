@@ -1,13 +1,17 @@
 export type AssignmentStatus = 'draft' | 'published' | 'closed';
 export type SubmissionStatus = 'not_started' | 'in_progress' | 'submitted' | 'graded' | 'auto_submitted';
-export type QuestionType = 'multiple_choice' | 'true_false' | 'short_answer' | 'essay';
+export type QuestionType = 'objective' | 'theory';
 
 export interface Question {
   id: string;
   type: QuestionType;
   question: string;
-  options?: string[];
-  correctAnswer?: string;
+  optionA?: string;
+  optionB?: string;
+  optionC?: string;
+  optionD?: string;
+  optionE?: string;
+  correctAnswer?: 'A' | 'B' | 'C' | 'D' | 'E'; // For objective questions
   points: number;
 }
 

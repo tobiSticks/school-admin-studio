@@ -56,6 +56,8 @@ export interface AssignmentContextType {
   currentUserRole: 'student' | 'teacher';
   currentUserId: string;
   currentUserClass: string;
+  teacherSubject?: string; // The subject this teacher teaches
+  teacherClasses?: string[]; // The classes this teacher is assigned to
   getAssignmentsForClass: (className: string) => Assignment[];
   getStudentSubmission: (assignmentId: string, studentId: string) => Submission | undefined;
   startAssignment: (assignmentId: string) => void;

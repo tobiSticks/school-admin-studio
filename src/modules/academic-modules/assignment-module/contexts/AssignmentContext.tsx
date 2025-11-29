@@ -98,6 +98,10 @@ export function AssignmentProvider({ children }: { children: ReactNode }) {
   const [currentUserRole] = useState<'student' | 'teacher'>('student');
   const [currentUserId] = useState('student-1');
   const [currentUserClass] = useState('JSS 2A');
+  
+  // Teacher-specific information
+  const [teacherSubject] = useState('Mathematics'); // The subject this teacher teaches
+  const [teacherClasses] = useState(['JSS 2A', 'JSS 2B']); // The classes this teacher is assigned to
 
   const getAssignmentsForClass = (className: string) => {
     return assignments.filter(a => a.class === className && a.status === 'published');
@@ -166,6 +170,8 @@ export function AssignmentProvider({ children }: { children: ReactNode }) {
       currentUserRole,
       currentUserId,
       currentUserClass,
+      teacherSubject,
+      teacherClasses,
       getAssignmentsForClass,
       getStudentSubmission,
       startAssignment,

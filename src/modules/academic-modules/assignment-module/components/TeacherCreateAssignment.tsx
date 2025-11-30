@@ -16,7 +16,7 @@ interface TeacherCreateAssignmentProps {
 }
 
 export function TeacherCreateAssignment({ onBack }: TeacherCreateAssignmentProps) {
-  const { createAssignment, teacherSubject, teacherClasses } = useAssignment();
+  const { createAssignment, teacherSubject, teacherClasses, currentUserId, currentUserName } = useAssignment();
   
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
@@ -74,8 +74,8 @@ export function TeacherCreateAssignment({ onBack }: TeacherCreateAssignmentProps
       description,
       subject,
       class: selectedClass,
-      teacherId: 'teacher-1',
-      teacherName: 'Current Teacher',
+      teacherId: currentUserId,
+      teacherName: currentUserName,
       dueDate,
       duration,
       totalPoints,

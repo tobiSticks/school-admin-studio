@@ -22,6 +22,8 @@ const mockAssignments: Assignment[] = [
     ],
     status: 'published',
     createdAt: '2024-11-20',
+    createdBy: 'teacher-1',
+    createdByName: 'Mr. Johnson',
   },
   {
     id: 'assign-2',
@@ -42,6 +44,8 @@ const mockAssignments: Assignment[] = [
     ],
     status: 'published',
     createdAt: '2024-11-21',
+    createdBy: 'teacher-2',
+    createdByName: 'Mrs. Williams',
   },
   {
     id: 'assign-3',
@@ -63,6 +67,8 @@ const mockAssignments: Assignment[] = [
     ],
     status: 'published',
     createdAt: '2024-11-22',
+    createdBy: 'teacher-3',
+    createdByName: 'Dr. Okonkwo',
   },
 ];
 
@@ -97,6 +103,7 @@ export function AssignmentProvider({ children }: { children: ReactNode }) {
   // For demo: Toggle between 'student' and 'teacher' to test both views
   const [currentUserRole] = useState<'student' | 'teacher'>('teacher');
   const [currentUserId] = useState('teacher-1');
+  const [currentUserName] = useState('Mr. Johnson');
   const [currentUserClass] = useState('JSS 2A');
   
   // Teacher-specific information
@@ -145,13 +152,32 @@ export function AssignmentProvider({ children }: { children: ReactNode }) {
     }));
   };
 
-  const createAssignment = (assignment: Omit<Assignment, 'id' | 'createdAt'>) => {
+  const createAssignment = (assignment: Omit<Assignment, 'id' | 'createdAt' | 'createdBy' | 'createdByName' | 'updatedAt' | 'updatedBy' | 'updatedByName'>) => {
+    const now = new Date().toISOString();
     const newAssignment: Assignment = {
       ...assignment,
       id: `assign-${Date.now()}`,
-      createdAt: new Date().toISOString().split('T')[0],
+      createdAt: now,
+      createdBy: currentUserId,
+      createdByName: currentUserName,
     };
     setAssignments(prev => [...prev, newAssignment]);
+  };
+
+  const updateAssignment = (assignmentId: string, updates: Partial<Assignment>) => {
+    const now = new Date().toISOString();
+    setAssignments(prev => prev.map(a => {
+      if (a.id === assignmentId) {
+        return {
+          ...a,
+          ...updates,
+          updatedAt: now,
+          updatedBy: currentUserId,
+          updatedByName: currentUserName,
+        };
+      }
+      return a;
+    }));
   };
 
   const gradeSubmission = (submissionId: string, score: number, feedback: string) => {
@@ -169,6 +195,7 @@ export function AssignmentProvider({ children }: { children: ReactNode }) {
       submissions,
       currentUserRole,
       currentUserId,
+      currentUserName,
       currentUserClass,
       teacherSubject,
       teacherClasses,
@@ -177,6 +204,7 @@ export function AssignmentProvider({ children }: { children: ReactNode }) {
       startAssignment,
       submitAssignment,
       createAssignment,
+      updateAssignment,
       gradeSubmission,
     }}>
       {children}

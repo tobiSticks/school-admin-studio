@@ -95,8 +95,8 @@ export function AssignmentProvider({ children }: { children: ReactNode }) {
   const [submissions, setSubmissions] = useState<Submission[]>(mockSubmissions);
   
   // For demo: Toggle between 'student' and 'teacher' to test both views
-  const [currentUserRole] = useState<'student' | 'teacher'>('student');
-  const [currentUserId] = useState('student-1');
+  const [currentUserRole] = useState<'student' | 'teacher'>('teacher');
+  const [currentUserId] = useState('teacher-1');
   const [currentUserClass] = useState('JSS 2A');
   
   // Teacher-specific information

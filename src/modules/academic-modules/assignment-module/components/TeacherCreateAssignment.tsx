@@ -83,7 +83,20 @@ export function TeacherCreateAssignment({ onBack }: TeacherCreateAssignmentProps
       status,
     });
 
-    toast.success(status === 'published' ? 'Assignment published successfully!' : 'Assignment saved as draft.');
+    const timestamp = new Date().toLocaleString('en-US', { 
+      year: 'numeric', 
+      month: 'short', 
+      day: 'numeric', 
+      hour: '2-digit', 
+      minute: '2-digit' 
+    });
+    
+    toast.success(
+      status === 'published' ? 'Assignment published successfully!' : 'Assignment saved as draft.',
+      {
+        description: `Created by ${currentUserName} at ${timestamp}`
+      }
+    );
     onBack();
   };
 

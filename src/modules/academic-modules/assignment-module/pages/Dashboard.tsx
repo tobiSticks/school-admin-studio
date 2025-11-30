@@ -81,8 +81,34 @@ function AssignmentDashboardContent() {
           <TabsContent value="all" className="mt-4 grid gap-4">
             {teacherAssignments.map(a => (
               <Card key={a.id} className="hover:shadow-md transition-shadow">
-                <CardHeader className="pb-2"><div className="flex justify-between"><div><CardTitle className="text-lg">{a.title}</CardTitle><CardDescription>{a.subject} • {a.class}</CardDescription></div><Badge>{a.status}</Badge></div></CardHeader>
-                <CardContent><div className="flex items-center gap-4 text-sm text-muted-foreground mb-4"><Clock className="h-4 w-4" />{a.duration}min<BookOpen className="h-4 w-4" />{a.questions.length}q<span className="ml-auto">Due: {format(new Date(a.dueDate), 'MMM dd')}</span></div><Button variant="outline" size="sm" onClick={() => setView({ type: 'teacher-submissions', assignmentId: a.id })}><Eye className="h-4 w-4 mr-1" />View Submissions</Button></CardContent>
+                <CardHeader className="pb-2">
+                  <div className="flex justify-between">
+                    <div>
+                      <CardTitle className="text-lg">{a.title}</CardTitle>
+                      <CardDescription>{a.subject} • {a.class}</CardDescription>
+                    </div>
+                    <Badge>{a.status}</Badge>
+                  </div>
+                </CardHeader>
+                <CardContent>
+                  <div className="flex items-center gap-4 text-sm text-muted-foreground mb-4">
+                    <Clock className="h-4 w-4" />{a.duration}min
+                    <BookOpen className="h-4 w-4" />{a.questions.length}q
+                    <span className="ml-auto">Due: {format(new Date(a.dueDate), 'MMM dd')}</span>
+                  </div>
+                  <div className="text-xs text-muted-foreground mb-3 border-t pt-2">
+                    <div>Created by: <span className="font-medium">{a.createdByName}</span></div>
+                    <div>Created at: <span className="font-medium">{format(new Date(a.createdAt), 'MMM dd, yyyy • HH:mm')}</span></div>
+                    {a.updatedAt && (
+                      <div className="mt-1">
+                        Last updated by: <span className="font-medium">{a.updatedByName}</span> at {format(new Date(a.updatedAt), 'MMM dd, yyyy • HH:mm')}
+                      </div>
+                    )}
+                  </div>
+                  <Button variant="outline" size="sm" onClick={() => setView({ type: 'teacher-submissions', assignmentId: a.id })}>
+                    <Eye className="h-4 w-4 mr-1" />View Submissions
+                  </Button>
+                </CardContent>
               </Card>
             ))}
           </TabsContent>

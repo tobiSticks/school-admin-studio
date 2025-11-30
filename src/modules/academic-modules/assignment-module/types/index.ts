@@ -29,6 +29,11 @@ export interface Assignment {
   questions: Question[];
   status: AssignmentStatus;
   createdAt: string;
+  createdBy: string; // Staff ID who created the assignment
+  createdByName: string; // Staff name who created the assignment
+  updatedAt?: string;
+  updatedBy?: string; // Staff ID who last updated the assignment
+  updatedByName?: string; // Staff name who last updated the assignment
 }
 
 export interface StudentAnswer {
@@ -55,6 +60,7 @@ export interface AssignmentContextType {
   submissions: Submission[];
   currentUserRole: 'student' | 'teacher';
   currentUserId: string;
+  currentUserName: string;
   currentUserClass: string;
   teacherSubject?: string; // The subject this teacher teaches
   teacherClasses?: string[]; // The classes this teacher is assigned to
@@ -62,6 +68,7 @@ export interface AssignmentContextType {
   getStudentSubmission: (assignmentId: string, studentId: string) => Submission | undefined;
   startAssignment: (assignmentId: string) => void;
   submitAssignment: (assignmentId: string, answers: StudentAnswer[]) => void;
-  createAssignment: (assignment: Omit<Assignment, 'id' | 'createdAt'>) => void;
+  createAssignment: (assignment: Omit<Assignment, 'id' | 'createdAt' | 'createdBy' | 'createdByName' | 'updatedAt' | 'updatedBy' | 'updatedByName'>) => void;
+  updateAssignment: (assignmentId: string, updates: Partial<Assignment>) => void;
   gradeSubmission: (submissionId: string, score: number, feedback: string) => void;
 }

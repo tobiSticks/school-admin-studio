@@ -24,7 +24,10 @@ import {
   Bus,
   Award,
   CheckCircle2,
+  Wallet,
+  ArrowRight,
 } from 'lucide-react';
+import { Link } from 'react-router-dom';
 
 const ParentPortalDashboard = () => {
   const {
@@ -71,7 +74,7 @@ const ParentPortalDashboard = () => {
       </div>
 
       {/* Dashboard Stats */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
         <StatCard
           title="Total Children"
           value={dashboardStats.totalChildren}
@@ -96,11 +99,26 @@ const ParentPortalDashboard = () => {
           icon={Mail}
           description="From teachers"
         />
+        <Link to="/wallet" className="block">
+          <Card className="hover:shadow-md transition-shadow cursor-pointer border-primary/20 bg-gradient-to-br from-primary/5 to-primary/10">
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+              <CardTitle className="text-sm font-medium">Wallet</CardTitle>
+              <Wallet className="h-4 w-4 text-primary" />
+            </CardHeader>
+            <CardContent>
+              <div className="text-2xl font-bold text-primary">Access</div>
+              <p className="text-xs text-muted-foreground mt-1">Fund & manage fees</p>
+              <Button variant="link" className="p-0 h-auto mt-2 text-primary">
+                Open Wallet <ArrowRight className="w-3 h-3 ml-1" />
+              </Button>
+            </CardContent>
+          </Card>
+        </Link>
       </div>
 
       {/* Main Content Tabs */}
       <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-4">
-        <TabsList className="grid w-full grid-cols-7">
+        <TabsList className="grid w-full grid-cols-8">
           <TabsTrigger value="overview">Overview</TabsTrigger>
           <TabsTrigger value="children">Children</TabsTrigger>
           <TabsTrigger value="academic">Academic</TabsTrigger>
@@ -108,6 +126,10 @@ const ParentPortalDashboard = () => {
           <TabsTrigger value="attendance">Attendance</TabsTrigger>
           <TabsTrigger value="messages">Messages</TabsTrigger>
           <TabsTrigger value="events">Events</TabsTrigger>
+          <TabsTrigger value="wallet">
+            <Wallet className="h-4 w-4 mr-1" />
+            Wallet
+          </TabsTrigger>
         </TabsList>
 
         {/* Overview Tab */}
@@ -591,6 +613,154 @@ const ParentPortalDashboard = () => {
                     </div>
                   </div>
                 ))}
+              </div>
+            </CardContent>
+          </Card>
+        </TabsContent>
+
+        {/* Wallet Tab */}
+        <TabsContent value="wallet" className="space-y-6">
+          <Card>
+            <CardHeader>
+              <div className="flex items-center justify-between">
+                <div>
+                  <CardTitle className="flex items-center gap-2">
+                    <Wallet className="w-6 h-6 text-primary" />
+                    Parent Wallet
+                  </CardTitle>
+                  <CardDescription className="mt-1">
+                    Manage your wallet, save for school fees, and make payments
+                  </CardDescription>
+                </div>
+                <Link to="/wallet">
+                  <Button size="lg" className="gap-2">
+                    Open Wallet
+                    <ArrowRight className="w-4 h-4" />
+                  </Button>
+                </Link>
+              </div>
+            </CardHeader>
+            <CardContent>
+              <div className="space-y-6">
+                {/* Quick Info */}
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                  <div className="p-4 border rounded-lg bg-gradient-to-br from-primary/5 to-primary/10">
+                    <p className="text-sm text-muted-foreground mb-1">Wallet Features</p>
+                    <ul className="text-sm space-y-2">
+                      <li className="flex items-center gap-2">
+                        <CheckCircle2 className="w-4 h-4 text-primary" />
+                        <span>Fund wallet instantly</span>
+                      </li>
+                      <li className="flex items-center gap-2">
+                        <CheckCircle2 className="w-4 h-4 text-primary" />
+                        <span>Set savings goals</span>
+                      </li>
+                      <li className="flex items-center gap-2">
+                        <CheckCircle2 className="w-4 h-4 text-primary" />
+                        <span>Pay school fees</span>
+                      </li>
+                      <li className="flex items-center gap-2">
+                        <CheckCircle2 className="w-4 h-4 text-primary" />
+                        <span>Auto-save plans</span>
+                      </li>
+                    </ul>
+                  </div>
+                  
+                  <div className="p-4 border rounded-lg">
+                    <p className="text-sm text-muted-foreground mb-1">Payment Methods</p>
+                    <ul className="text-sm space-y-2">
+                      <li className="flex items-center gap-2">
+                        <DollarSign className="w-4 h-4 text-muted-foreground" />
+                        <span>Bank Transfer</span>
+                      </li>
+                      <li className="flex items-center gap-2">
+                        <DollarSign className="w-4 h-4 text-muted-foreground" />
+                        <span>Card Payment</span>
+                      </li>
+                      <li className="flex items-center gap-2">
+                        <DollarSign className="w-4 h-4 text-muted-foreground" />
+                        <span>USSD</span>
+                      </li>
+                      <li className="flex items-center gap-2">
+                        <DollarSign className="w-4 h-4 text-muted-foreground" />
+                        <span>Mobile Money</span>
+                      </li>
+                    </ul>
+                  </div>
+
+                  <div className="p-4 border rounded-lg">
+                    <p className="text-sm text-muted-foreground mb-1">Benefits</p>
+                    <ul className="text-sm space-y-2">
+                      <li className="flex items-center gap-2">
+                        <TrendingUp className="w-4 h-4 text-green-600" />
+                        <span>Plan ahead for fees</span>
+                      </li>
+                      <li className="flex items-center gap-2">
+                        <TrendingUp className="w-4 h-4 text-green-600" />
+                        <span>Track all payments</span>
+                      </li>
+                      <li className="flex items-center gap-2">
+                        <TrendingUp className="w-4 h-4 text-green-600" />
+                        <span>Secure transactions</span>
+                      </li>
+                      <li className="flex items-center gap-2">
+                        <TrendingUp className="w-4 h-4 text-green-600" />
+                        <span>Instant payment receipts</span>
+                      </li>
+                    </ul>
+                  </div>
+                </div>
+
+                {/* Children Fee Overview */}
+                <div className="space-y-3">
+                  <h3 className="font-semibold text-lg">Your Children's Fees</h3>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    {children.map((child) => {
+                      const fees = getFeeRecords(child.studentId);
+                      const totalPending = fees.reduce((sum, fee) => sum + fee.balance, 0);
+                      
+                      return (
+                        <div key={child.id} className="p-4 border rounded-lg space-y-3">
+                          <div className="flex items-center justify-between">
+                            <div>
+                              <h4 className="font-semibold">{child.name}</h4>
+                              <p className="text-sm text-muted-foreground">{child.class} - {child.section}</p>
+                            </div>
+                            <Badge>{child.studentId}</Badge>
+                          </div>
+                          <div className="flex items-center justify-between pt-2 border-t">
+                            <span className="text-sm text-muted-foreground">Pending Fees:</span>
+                            <span className="text-lg font-bold text-red-600">
+                              {formatCurrency(totalPending)}
+                            </span>
+                          </div>
+                          {totalPending > 0 && (
+                            <Link to="/wallet">
+                              <Button className="w-full" size="sm" variant="outline">
+                                Pay with Wallet
+                                <ArrowRight className="w-4 h-4 ml-2" />
+                              </Button>
+                            </Link>
+                          )}
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                {/* CTA */}
+                <div className="p-6 bg-primary/5 border border-primary/20 rounded-lg text-center">
+                  <h3 className="font-semibold text-lg mb-2">Ready to get started?</h3>
+                  <p className="text-sm text-muted-foreground mb-4">
+                    Open your wallet to fund your account, create savings goals, and manage all your school fee payments in one place.
+                  </p>
+                  <Link to="/wallet">
+                    <Button size="lg" className="gap-2">
+                      <Wallet className="w-5 h-5" />
+                      Access Your Wallet
+                    </Button>
+                  </Link>
+                </div>
               </div>
             </CardContent>
           </Card>

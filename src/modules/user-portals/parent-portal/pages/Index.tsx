@@ -25,9 +25,203 @@ import {
   Award,
   CheckCircle2,
   Wallet,
-  ArrowRight,
+  Target,
+  History,
+  Settings,
+  Plus,
+  Eye,
+  EyeOff,
+  ArrowUpRight,
+  ArrowDownLeft,
 } from 'lucide-react';
-import { Link } from 'react-router-dom';
+
+// Wallet components
+import { ParentWalletProvider, useWallet as useParentWalletContext } from '../contexts/ParentWalletContext';
+import { WalletOverview } from '@/modules/finance & administration modules/wallet-module/components/WalletOverview';
+import { SavingsGoalCard } from '@/modules/finance & administration modules/wallet-module/components/SavingsGoalCard';
+import { TransactionList } from '@/modules/finance & administration modules/wallet-module/components/TransactionList';
+import { ChildrenOverview } from '@/modules/finance & administration modules/wallet-module/components/ChildrenOverview';
+import { BankAccountsCard } from '@/modules/finance & administration modules/wallet-module/components/BankAccountsCard';
+import { AutoSaveSettings } from '@/modules/finance & administration modules/wallet-module/components/AutoSaveSettings';
+import { FundWalletDialog } from '@/modules/finance & administration modules/wallet-module/components/FundWalletDialog';
+import { WithdrawDialog } from '@/modules/finance & administration modules/wallet-module/components/WithdrawDialog';
+import { CreateGoalDialog } from '@/modules/finance & administration modules/wallet-module/components/CreateGoalDialog';
+import { ContributeDialog } from '@/modules/finance & administration modules/wallet-module/components/ContributeDialog';
+import { PayFeesDialog } from '@/modules/finance & administration modules/wallet-module/components/PayFeesDialog';
+import { SavingsGoal } from '@/modules/finance & administration modules/wallet-module/types';
+import { formatNaira } from '@/modules/finance & administration modules/wallet-module/lib/utils';
+
+const WalletTabContent = () => {
+  const wallet = useParentWalletContext();
+  const [showFundDialog, setShowFundDialog] = useState(false);
+  const [showWithdrawDialog, setShowWithdrawDialog] = useState(false);
+  const [showCreateGoalDialog, setShowCreateGoalDialog] = useState(false);
+  const [showPayFeesDialog, setShowPayFeesDialog] = useState(false);
+  const [contributeGoal, setContributeGoal] = useState<SavingsGoal | null>(null);
+
+  const activeGoals = wallet.savingsGoals.filter(g => g.status === 'active');
+  const completedGoals = wallet.savingsGoals.filter(g => g.status === 'completed');
+
+  return (
+    <>
+      <Tabs defaultValue="overview" className="space-y-4">
+        <TabsList className="grid w-full grid-cols-4 h-auto p-1">
+          <TabsTrigger value="overview" className="gap-1 sm:gap-2 h-9 sm:h-10 text-xs sm:text-sm flex-col sm:flex-row">
+            <Wallet className="h-4 w-4 shrink-0" />
+            <span className="truncate text-[10px] sm:text-xs">Balance</span>
+          </TabsTrigger>
+          <TabsTrigger value="savings" className="gap-1 sm:gap-2 h-9 sm:h-10 text-xs sm:text-sm flex-col sm:flex-row">
+            <Target className="h-4 w-4 shrink-0" />
+            <span className="truncate text-[10px] sm:text-xs">Savings</span>
+          </TabsTrigger>
+          <TabsTrigger value="transactions" className="gap-1 sm:gap-2 h-9 sm:h-10 text-xs sm:text-sm flex-col sm:flex-row">
+            <History className="h-4 w-4 shrink-0" />
+            <span className="truncate text-[10px] sm:text-xs">History</span>
+          </TabsTrigger>
+          <TabsTrigger value="settings" className="gap-1 sm:gap-2 h-9 sm:h-10 text-xs sm:text-sm flex-col sm:flex-row">
+            <Settings className="h-4 w-4 shrink-0" />
+            <span className="truncate text-[10px] sm:text-xs">Settings</span>
+          </TabsTrigger>
+        </TabsList>
+
+        {/* Wallet Overview */}
+        <TabsContent value="overview" className="space-y-6 mt-6">
+          <div className="grid gap-6 md:grid-cols-2">
+            <WalletOverview
+              onFundWallet={() => setShowFundDialog(true)}
+              onWithdraw={() => setShowWithdrawDialog(true)}
+            />
+            <ChildrenOverview onPayFees={() => setShowPayFeesDialog(true)} />
+          </div>
+
+          {activeGoals.length > 0 && (
+            <div className="space-y-4">
+              <div className="flex items-center justify-between">
+                <h2 className="text-lg font-semibold">Active Savings Goals</h2>
+                <Button 
+                  variant="outline" 
+                  size="sm"
+                  onClick={() => setShowCreateGoalDialog(true)}
+                >
+                  <Plus className="h-4 w-4 mr-1" />
+                  New Goal
+                </Button>
+              </div>
+              <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+                {activeGoals.slice(0, 3).map(goal => (
+                  <SavingsGoalCard
+                    key={goal.id}
+                    goal={goal}
+                    onContribute={(id) => {
+                      const g = wallet.savingsGoals.find(sg => sg.id === id);
+                      if (g) setContributeGoal(g);
+                    }}
+                  />
+                ))}
+              </div>
+            </div>
+          )}
+
+          <TransactionList />
+        </TabsContent>
+
+        {/* Savings Goals Tab */}
+        <TabsContent value="savings" className="space-y-6 mt-6">
+          <div className="flex items-center justify-between">
+            <h2 className="text-lg font-semibold">Savings Goals</h2>
+            <Button onClick={() => setShowCreateGoalDialog(true)}>
+              <Plus className="h-4 w-4 mr-2" />
+              Create Goal
+            </Button>
+          </div>
+
+          {activeGoals.length > 0 && (
+            <div className="space-y-4">
+              <h3 className="font-medium text-muted-foreground">Active Goals ({activeGoals.length})</h3>
+              <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+                {activeGoals.map(goal => (
+                  <SavingsGoalCard
+                    key={goal.id}
+                    goal={goal}
+                    onContribute={(id) => {
+                      const g = wallet.savingsGoals.find(sg => sg.id === id);
+                      if (g) setContributeGoal(g);
+                    }}
+                  />
+                ))}
+              </div>
+            </div>
+          )}
+
+          {completedGoals.length > 0 && (
+            <div className="space-y-4">
+              <h3 className="font-medium text-muted-foreground">Completed Goals ({completedGoals.length})</h3>
+              <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+                {completedGoals.map(goal => (
+                  <SavingsGoalCard
+                    key={goal.id}
+                    goal={goal}
+                    onContribute={() => {}}
+                  />
+                ))}
+              </div>
+            </div>
+          )}
+
+          {wallet.savingsGoals.length === 0 && (
+            <div className="text-center py-12">
+              <Target className="h-12 w-12 text-muted-foreground/50 mx-auto mb-4" />
+              <h3 className="font-medium mb-2">No savings goals yet</h3>
+              <p className="text-sm text-muted-foreground mb-4">
+                Create a savings goal to start saving for your children's school fees.
+              </p>
+              <Button onClick={() => setShowCreateGoalDialog(true)}>
+                <Plus className="h-4 w-4 mr-2" />
+                Create Your First Goal
+              </Button>
+            </div>
+          )}
+        </TabsContent>
+
+        {/* Transactions Tab */}
+        <TabsContent value="transactions" className="mt-6">
+          <TransactionList />
+        </TabsContent>
+
+        {/* Settings Tab */}
+        <TabsContent value="settings" className="space-y-6 mt-6">
+          <div className="grid gap-6 md:grid-cols-2">
+            <BankAccountsCard />
+            <AutoSaveSettings />
+          </div>
+        </TabsContent>
+      </Tabs>
+
+      {/* Wallet Dialogs */}
+      <FundWalletDialog 
+        open={showFundDialog} 
+        onClose={() => setShowFundDialog(false)} 
+      />
+      <WithdrawDialog 
+        open={showWithdrawDialog} 
+        onClose={() => setShowWithdrawDialog(false)} 
+      />
+      <CreateGoalDialog 
+        open={showCreateGoalDialog} 
+        onClose={() => setShowCreateGoalDialog(false)} 
+      />
+      <ContributeDialog 
+        open={!!contributeGoal} 
+        onClose={() => setContributeGoal(null)}
+        goal={contributeGoal}
+      />
+      <PayFeesDialog 
+        open={showPayFeesDialog} 
+        onClose={() => setShowPayFeesDialog(false)} 
+      />
+    </>
+  );
+};
 
 const ParentPortalDashboard = () => {
   const {
@@ -45,6 +239,17 @@ const ParentPortalDashboard = () => {
     getFeeRecords,
     getTransportInfo,
   } = useParentPortal();
+
+  // Initialize parent wallet with unique parent ID
+  const parentId = 'parent-001'; // In production, this would come from auth context
+  const walletChildren = children.map(c => ({
+    id: c.id,
+    name: c.name,
+    class: c.class,
+    admissionNumber: c.studentId,
+    termFee: 150000,
+    outstandingBalance: getFeeRecords(c.studentId).reduce((sum, fee) => sum + fee.balance, 0),
+  }));
 
   const [selectedChild, setSelectedChild] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState('overview');
@@ -99,21 +304,21 @@ const ParentPortalDashboard = () => {
           icon={Mail}
           description="From teachers"
         />
-        <Link to="/wallet" className="block">
-          <Card className="hover:shadow-md transition-shadow cursor-pointer border-primary/20 bg-gradient-to-br from-primary/5 to-primary/10">
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">Wallet</CardTitle>
-              <Wallet className="h-4 w-4 text-primary" />
-            </CardHeader>
-            <CardContent>
-              <div className="text-2xl font-bold text-primary">Access</div>
-              <p className="text-xs text-muted-foreground mt-1">Fund & manage fees</p>
-              <Button variant="link" className="p-0 h-auto mt-2 text-primary">
-                Open Wallet <ArrowRight className="w-3 h-3 ml-1" />
-              </Button>
-            </CardContent>
-          </Card>
-        </Link>
+        <Card 
+          className="hover:shadow-md transition-shadow cursor-pointer border-primary/20 bg-gradient-to-br from-primary/5 to-primary/10"
+          onClick={() => setActiveTab('wallet')}
+        >
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">Wallet Balance</CardTitle>
+            <Wallet className="h-4 w-4 text-primary" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold text-primary">
+              {parentId ? 'View Balance' : 'Access Wallet'}
+            </div>
+            <p className="text-xs text-muted-foreground mt-1">Click to manage</p>
+          </CardContent>
+        </Card>
       </div>
 
       {/* Main Content Tabs */}
@@ -618,152 +823,11 @@ const ParentPortalDashboard = () => {
           </Card>
         </TabsContent>
 
-        {/* Wallet Tab */}
+        {/* Wallet Tab - Full Integration */}
         <TabsContent value="wallet" className="space-y-6">
-          <Card>
-            <CardHeader>
-              <div className="flex items-center justify-between">
-                <div>
-                  <CardTitle className="flex items-center gap-2">
-                    <Wallet className="w-6 h-6 text-primary" />
-                    Parent Wallet
-                  </CardTitle>
-                  <CardDescription className="mt-1">
-                    Manage your wallet, save for school fees, and make payments
-                  </CardDescription>
-                </div>
-                <Link to="/wallet">
-                  <Button size="lg" className="gap-2">
-                    Open Wallet
-                    <ArrowRight className="w-4 h-4" />
-                  </Button>
-                </Link>
-              </div>
-            </CardHeader>
-            <CardContent>
-              <div className="space-y-6">
-                {/* Quick Info */}
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                  <div className="p-4 border rounded-lg bg-gradient-to-br from-primary/5 to-primary/10">
-                    <p className="text-sm text-muted-foreground mb-1">Wallet Features</p>
-                    <ul className="text-sm space-y-2">
-                      <li className="flex items-center gap-2">
-                        <CheckCircle2 className="w-4 h-4 text-primary" />
-                        <span>Fund wallet instantly</span>
-                      </li>
-                      <li className="flex items-center gap-2">
-                        <CheckCircle2 className="w-4 h-4 text-primary" />
-                        <span>Set savings goals</span>
-                      </li>
-                      <li className="flex items-center gap-2">
-                        <CheckCircle2 className="w-4 h-4 text-primary" />
-                        <span>Pay school fees</span>
-                      </li>
-                      <li className="flex items-center gap-2">
-                        <CheckCircle2 className="w-4 h-4 text-primary" />
-                        <span>Auto-save plans</span>
-                      </li>
-                    </ul>
-                  </div>
-                  
-                  <div className="p-4 border rounded-lg">
-                    <p className="text-sm text-muted-foreground mb-1">Payment Methods</p>
-                    <ul className="text-sm space-y-2">
-                      <li className="flex items-center gap-2">
-                        <DollarSign className="w-4 h-4 text-muted-foreground" />
-                        <span>Bank Transfer</span>
-                      </li>
-                      <li className="flex items-center gap-2">
-                        <DollarSign className="w-4 h-4 text-muted-foreground" />
-                        <span>Card Payment</span>
-                      </li>
-                      <li className="flex items-center gap-2">
-                        <DollarSign className="w-4 h-4 text-muted-foreground" />
-                        <span>USSD</span>
-                      </li>
-                      <li className="flex items-center gap-2">
-                        <DollarSign className="w-4 h-4 text-muted-foreground" />
-                        <span>Mobile Money</span>
-                      </li>
-                    </ul>
-                  </div>
-
-                  <div className="p-4 border rounded-lg">
-                    <p className="text-sm text-muted-foreground mb-1">Benefits</p>
-                    <ul className="text-sm space-y-2">
-                      <li className="flex items-center gap-2">
-                        <TrendingUp className="w-4 h-4 text-green-600" />
-                        <span>Plan ahead for fees</span>
-                      </li>
-                      <li className="flex items-center gap-2">
-                        <TrendingUp className="w-4 h-4 text-green-600" />
-                        <span>Track all payments</span>
-                      </li>
-                      <li className="flex items-center gap-2">
-                        <TrendingUp className="w-4 h-4 text-green-600" />
-                        <span>Secure transactions</span>
-                      </li>
-                      <li className="flex items-center gap-2">
-                        <TrendingUp className="w-4 h-4 text-green-600" />
-                        <span>Instant payment receipts</span>
-                      </li>
-                    </ul>
-                  </div>
-                </div>
-
-                {/* Children Fee Overview */}
-                <div className="space-y-3">
-                  <h3 className="font-semibold text-lg">Your Children's Fees</h3>
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    {children.map((child) => {
-                      const fees = getFeeRecords(child.studentId);
-                      const totalPending = fees.reduce((sum, fee) => sum + fee.balance, 0);
-                      
-                      return (
-                        <div key={child.id} className="p-4 border rounded-lg space-y-3">
-                          <div className="flex items-center justify-between">
-                            <div>
-                              <h4 className="font-semibold">{child.name}</h4>
-                              <p className="text-sm text-muted-foreground">{child.class} - {child.section}</p>
-                            </div>
-                            <Badge>{child.studentId}</Badge>
-                          </div>
-                          <div className="flex items-center justify-between pt-2 border-t">
-                            <span className="text-sm text-muted-foreground">Pending Fees:</span>
-                            <span className="text-lg font-bold text-red-600">
-                              {formatCurrency(totalPending)}
-                            </span>
-                          </div>
-                          {totalPending > 0 && (
-                            <Link to="/wallet">
-                              <Button className="w-full" size="sm" variant="outline">
-                                Pay with Wallet
-                                <ArrowRight className="w-4 h-4 ml-2" />
-                              </Button>
-                            </Link>
-                          )}
-                        </div>
-                      );
-                    })}
-                  </div>
-                </div>
-
-                {/* CTA */}
-                <div className="p-6 bg-primary/5 border border-primary/20 rounded-lg text-center">
-                  <h3 className="font-semibold text-lg mb-2">Ready to get started?</h3>
-                  <p className="text-sm text-muted-foreground mb-4">
-                    Open your wallet to fund your account, create savings goals, and manage all your school fee payments in one place.
-                  </p>
-                  <Link to="/wallet">
-                    <Button size="lg" className="gap-2">
-                      <Wallet className="w-5 h-5" />
-                      Access Your Wallet
-                    </Button>
-                  </Link>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
+          <ParentWalletProvider parentId={parentId} walletChildren={walletChildren}>
+            <WalletTabContent />
+          </ParentWalletProvider>
         </TabsContent>
       </Tabs>
     </div>

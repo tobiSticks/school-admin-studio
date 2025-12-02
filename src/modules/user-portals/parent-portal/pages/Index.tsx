@@ -35,8 +35,8 @@ import {
   ArrowDownLeft,
 } from 'lucide-react';
 
-// Wallet components
-import { ParentWalletProvider, useWallet as useParentWalletContext } from '../contexts/ParentWalletContext';
+// Wallet components - use original WalletProvider from wallet module
+import { WalletProvider, useWallet } from '@/modules/finance & administration modules/wallet-module/contexts/WalletContext';
 import { WalletOverview } from '@/modules/finance & administration modules/wallet-module/components/WalletOverview';
 import { SavingsGoalCard } from '@/modules/finance & administration modules/wallet-module/components/SavingsGoalCard';
 import { TransactionList } from '@/modules/finance & administration modules/wallet-module/components/TransactionList';
@@ -52,7 +52,7 @@ import { SavingsGoal } from '@/modules/finance & administration modules/wallet-m
 import { formatNaira } from '@/modules/finance & administration modules/wallet-module/lib/utils';
 
 const WalletTabContent = () => {
-  const wallet = useParentWalletContext();
+  const wallet = useWallet();
   const [showFundDialog, setShowFundDialog] = useState(false);
   const [showWithdrawDialog, setShowWithdrawDialog] = useState(false);
   const [showCreateGoalDialog, setShowCreateGoalDialog] = useState(false);
@@ -825,9 +825,9 @@ const ParentPortalDashboard = () => {
 
         {/* Wallet Tab - Full Integration */}
         <TabsContent value="wallet" className="space-y-6">
-          <ParentWalletProvider parentId={parentId} walletChildren={walletChildren}>
+          <WalletProvider>
             <WalletTabContent />
-          </ParentWalletProvider>
+          </WalletProvider>
         </TabsContent>
       </Tabs>
     </div>

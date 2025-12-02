@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Button } from "@/components/ui/button";
-import { Wallet, Target, History, Settings, Plus } from "lucide-react";
+import { Wallet, Target, History, Settings, Plus, ShieldCheck } from "lucide-react";
 import { WalletProvider, useWallet } from "../contexts/WalletContext";
 import { WalletOverview } from "../components/WalletOverview";
 import { SavingsGoalCard } from "../components/SavingsGoalCard";
@@ -14,6 +14,7 @@ import { WithdrawDialog } from "../components/WithdrawDialog";
 import { CreateGoalDialog } from "../components/CreateGoalDialog";
 import { ContributeDialog } from "../components/ContributeDialog";
 import { PayFeesDialog } from "../components/PayFeesDialog";
+import { AdminWalletTab } from "../components/AdminWalletTab";
 import { SavingsGoal } from "../types";
 
 const WalletDashboard = () => {
@@ -44,22 +45,26 @@ const WalletDashboard = () => {
       </div>
 
       <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-4">
-        <TabsList className="grid w-full grid-cols-4 h-auto p-1">
+        <TabsList className="grid w-full grid-cols-5 h-auto p-1">
           <TabsTrigger value="overview" className="gap-1 sm:gap-2 h-9 sm:h-10 text-xs sm:text-sm flex-col sm:flex-row">
             <Wallet className="h-4 w-4 shrink-0" />
-            <span className="truncate text-[10px] sm:text-xs">Wallet Balance</span>
+            <span className="truncate text-[10px] sm:text-xs">Balance</span>
           </TabsTrigger>
           <TabsTrigger value="savings" className="gap-1 sm:gap-2 h-9 sm:h-10 text-xs sm:text-sm flex-col sm:flex-row">
             <Target className="h-4 w-4 shrink-0" />
-            <span className="truncate text-[10px] sm:text-xs">Savings Goals</span>
+            <span className="truncate text-[10px] sm:text-xs">Savings</span>
           </TabsTrigger>
           <TabsTrigger value="transactions" className="gap-1 sm:gap-2 h-9 sm:h-10 text-xs sm:text-sm flex-col sm:flex-row">
             <History className="h-4 w-4 shrink-0" />
-            <span className="truncate text-[10px] sm:text-xs">Transactions</span>
+            <span className="truncate text-[10px] sm:text-xs">History</span>
           </TabsTrigger>
           <TabsTrigger value="settings" className="gap-1 sm:gap-2 h-9 sm:h-10 text-xs sm:text-sm flex-col sm:flex-row">
             <Settings className="h-4 w-4 shrink-0" />
             <span className="truncate text-[10px] sm:text-xs">Settings</span>
+          </TabsTrigger>
+          <TabsTrigger value="admin" className="gap-1 sm:gap-2 h-9 sm:h-10 text-xs sm:text-sm flex-col sm:flex-row">
+            <ShieldCheck className="h-4 w-4 shrink-0" />
+            <span className="truncate text-[10px] sm:text-xs">Admin</span>
           </TabsTrigger>
         </TabsList>
 
@@ -173,6 +178,11 @@ const WalletDashboard = () => {
             <BankAccountsCard />
             <AutoSaveSettings />
           </div>
+        </TabsContent>
+
+        {/* Admin Tab */}
+        <TabsContent value="admin" className="space-y-6 mt-6">
+          <AdminWalletTab />
         </TabsContent>
       </Tabs>
 

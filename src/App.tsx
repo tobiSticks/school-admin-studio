@@ -8,6 +8,7 @@ import Index from "./pages/Index";
 import NotFound from "./pages/NotFound";
 import Alumni from "./pages/Alumni";
 import ChatPage from "./pages/Chat";
+import { SettingsProvider, SettingsPage } from "./modules/settings";
 import AssignmentDashboard from "@/modules/academic-modules/assignment-module/pages/Dashboard";
 import { ExamDashboard } from "@/modules/academic-modules";
 import { ResultsDashboard } from "@/modules/academic-modules";
@@ -305,12 +306,13 @@ const MultiRole = () => {
 // --- MAIN APP ---
 const App = () => (
   <QueryClientProvider client={queryClient}>
-    <TooltipProvider>
-      <Toaster />
-      <Sonner />
-      <BrowserRouter>
-        <Routes>
-          {/* --- HOME --- */}
+    <SettingsProvider>
+      <TooltipProvider>
+        <Toaster />
+        <Sonner />
+        <BrowserRouter>
+          <Routes>
+            {/* --- HOME --- */}
           <Route path="/" element={<DashboardLayout><Index /></DashboardLayout>} />
 
           {/* --- DIRECT ROUTES (accessible from outside the /academic module) --- */}
@@ -478,10 +480,13 @@ const App = () => (
           <Route path="/progress" element={<DashboardLayout><ProgressPage /></DashboardLayout>} />
           <Route path="/configuration" element={<DashboardLayout><ConfigurationPage /></DashboardLayout>} /> 
 
+          {/* Settings */}
+          <Route path="/settings" element={<DashboardLayout><SettingsPage /></DashboardLayout>} />
         
         </Routes>
       </BrowserRouter>
-    </TooltipProvider>
+      </TooltipProvider>
+    </SettingsProvider>
   </QueryClientProvider>
 );
 

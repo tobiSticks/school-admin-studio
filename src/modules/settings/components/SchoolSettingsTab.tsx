@@ -1,0 +1,134 @@
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { useSettings } from "../contexts/SettingsContext";
+import { School, Mail, Phone, MapPin, Calendar } from "lucide-react";
+
+export const SchoolSettingsTab = () => {
+  const { settings, updateSettings } = useSettings();
+  const { school } = settings;
+
+  return (
+    <div className="space-y-6">
+      <Card>
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            <School className="h-5 w-5" />
+            School Information
+          </CardTitle>
+          <CardDescription>Basic school details and branding</CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <div className="grid gap-4 md:grid-cols-2">
+            <div className="space-y-2">
+              <Label htmlFor="schoolName">School Name</Label>
+              <Input
+                id="schoolName"
+                value={school.schoolName}
+                onChange={(e) => updateSettings('school', { schoolName: e.target.value })}
+                placeholder="Enter school name"
+              />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="schoolMotto">School Motto</Label>
+              <Input
+                id="schoolMotto"
+                value={school.schoolMotto}
+                onChange={(e) => updateSettings('school', { schoolMotto: e.target.value })}
+                placeholder="Enter school motto"
+              />
+            </div>
+          </div>
+          
+          <div className="space-y-2">
+            <Label htmlFor="schoolAddress" className="flex items-center gap-2">
+              <MapPin className="h-4 w-4" />
+              Address
+            </Label>
+            <Input
+              id="schoolAddress"
+              value={school.schoolAddress}
+              onChange={(e) => updateSettings('school', { schoolAddress: e.target.value })}
+              placeholder="Enter school address"
+            />
+          </div>
+
+          <div className="grid gap-4 md:grid-cols-2">
+            <div className="space-y-2">
+              <Label htmlFor="schoolEmail" className="flex items-center gap-2">
+                <Mail className="h-4 w-4" />
+                Email
+              </Label>
+              <Input
+                id="schoolEmail"
+                type="email"
+                value={school.schoolEmail}
+                onChange={(e) => updateSettings('school', { schoolEmail: e.target.value })}
+                placeholder="school@example.com"
+              />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="schoolPhone" className="flex items-center gap-2">
+                <Phone className="h-4 w-4" />
+                Phone
+              </Label>
+              <Input
+                id="schoolPhone"
+                value={school.schoolPhone}
+                onChange={(e) => updateSettings('school', { schoolPhone: e.target.value })}
+                placeholder="+234 XXX XXX XXXX"
+              />
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            <Calendar className="h-5 w-5" />
+            Academic Calendar
+          </CardTitle>
+          <CardDescription>Current academic session settings</CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <div className="grid gap-4 md:grid-cols-2">
+            <div className="space-y-2">
+              <Label htmlFor="academicYear">Academic Year</Label>
+              <Select
+                value={school.academicYear}
+                onValueChange={(value) => updateSettings('school', { academicYear: value })}
+              >
+                <SelectTrigger id="academicYear">
+                  <SelectValue placeholder="Select academic year" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="2023/2024">2023/2024</SelectItem>
+                  <SelectItem value="2024/2025">2024/2025</SelectItem>
+                  <SelectItem value="2025/2026">2025/2026</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="currentTerm">Current Term</Label>
+              <Select
+                value={school.currentTerm}
+                onValueChange={(value) => updateSettings('school', { currentTerm: value })}
+              >
+                <SelectTrigger id="currentTerm">
+                  <SelectValue placeholder="Select term" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="First Term">First Term</SelectItem>
+                  <SelectItem value="Second Term">Second Term</SelectItem>
+                  <SelectItem value="Third Term">Third Term</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+    </div>
+  );
+};

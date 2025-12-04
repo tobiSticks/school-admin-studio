@@ -9,6 +9,7 @@ import NotFound from "./pages/NotFound";
 import Alumni from "./pages/Alumni";
 import ChatPage from "./pages/Chat";
 import { SettingsProvider, SettingsPage } from "./modules/settings";
+import { BackupProvider, BackupsPage } from "./modules/backups";
 import AssignmentDashboard from "@/modules/academic-modules/assignment-module/pages/Dashboard";
 import { ExamDashboard } from "@/modules/academic-modules";
 import { ResultsDashboard } from "@/modules/academic-modules";
@@ -307,7 +308,8 @@ const MultiRole = () => {
 const App = () => (
   <QueryClientProvider client={queryClient}>
     <SettingsProvider>
-      <TooltipProvider>
+      <BackupProvider>
+        <TooltipProvider>
         <Toaster />
         <Sonner />
         <BrowserRouter>
@@ -482,10 +484,14 @@ const App = () => (
 
           {/* Settings */}
           <Route path="/settings" element={<DashboardLayout><SettingsPage /></DashboardLayout>} />
+          
+          {/* Backups */}
+          <Route path="/backups" element={<DashboardLayout><BackupsPage /></DashboardLayout>} />
         
         </Routes>
       </BrowserRouter>
       </TooltipProvider>
+      </BackupProvider>
     </SettingsProvider>
   </QueryClientProvider>
 );

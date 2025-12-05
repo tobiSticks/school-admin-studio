@@ -10,6 +10,7 @@ import Alumni from "./pages/Alumni";
 import ChatPage from "./pages/Chat";
 import { SettingsProvider, SettingsPage } from "./modules/settings";
 import { BackupProvider, BackupsPage } from "./modules/backups";
+import { PaymentGatewayProvider, PaymentGatewayPage } from "./modules/payment-gateway";
 import AssignmentDashboard from "@/modules/academic-modules/assignment-module/pages/Dashboard";
 import { ExamDashboard } from "@/modules/academic-modules";
 import { ResultsDashboard } from "@/modules/academic-modules";
@@ -309,6 +310,7 @@ const App = () => (
   <QueryClientProvider client={queryClient}>
     <SettingsProvider>
       <BackupProvider>
+        <PaymentGatewayProvider>
         <TooltipProvider>
         <Toaster />
         <Sonner />
@@ -380,6 +382,7 @@ const App = () => (
           <Route path="/analytics" element={<DashboardLayout><Analytics /></DashboardLayout>} />
           <Route path="/wallet" element={<DashboardLayout><WalletPage /></DashboardLayout>} />
           <Route path="/wallet/admin" element={<DashboardLayout><AdminWalletManagement /></DashboardLayout>} />
+          <Route path="/payment-gateway" element={<DashboardLayout><PaymentGatewayPage /></DashboardLayout>} />
           
           {/* User Portals */}
           <Route path="/communication/parent-portal" element={
@@ -491,6 +494,7 @@ const App = () => (
         </Routes>
       </BrowserRouter>
       </TooltipProvider>
+        </PaymentGatewayProvider>
       </BackupProvider>
     </SettingsProvider>
   </QueryClientProvider>

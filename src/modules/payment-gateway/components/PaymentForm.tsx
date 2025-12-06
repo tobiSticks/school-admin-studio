@@ -1,5 +1,4 @@
 import React, { useState } from 'react';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -89,60 +88,52 @@ export const PaymentForm: React.FC<PaymentFormProps> = ({
 
   if (step === 'processing') {
     return (
-      <Card>
-        <CardContent className="py-12 text-center">
-          <Loader2 className="h-12 w-12 animate-spin mx-auto text-primary" />
-          <h3 className="text-lg font-semibold mt-4">Processing Payment</h3>
-          <p className="text-muted-foreground">Please wait while we process your payment...</p>
-        </CardContent>
-      </Card>
+      <div className="py-12 text-center">
+        <Loader2 className="h-12 w-12 animate-spin mx-auto text-primary" />
+        <h3 className="text-lg font-semibold mt-4">Processing Payment</h3>
+        <p className="text-muted-foreground">Please wait while we process your payment...</p>
+      </div>
     );
   }
 
   if (step === 'success') {
     return (
-      <Card>
-        <CardContent className="py-12 text-center">
-          <CheckCircle2 className="h-16 w-16 text-green-500 mx-auto" />
-          <h3 className="text-xl font-semibold mt-4">Payment Successful!</h3>
-          <p className="text-muted-foreground mt-2">
-            Your payment of {formatCurrency(parsedAmount)} has been initiated.
-          </p>
-          <p className="text-sm font-mono text-muted-foreground mt-1">
-            Reference: {result.reference}
-          </p>
-          <Button className="mt-6" onClick={() => setStep('form')}>
-            Make Another Payment
-          </Button>
-        </CardContent>
-      </Card>
+      <div className="py-12 text-center">
+        <CheckCircle2 className="h-16 w-16 text-green-500 mx-auto" />
+        <h3 className="text-xl font-semibold mt-4">Payment Successful!</h3>
+        <p className="text-muted-foreground mt-2">
+          Your payment of {formatCurrency(parsedAmount)} has been initiated.
+        </p>
+        <p className="text-sm font-mono text-muted-foreground mt-1">
+          Reference: {result.reference}
+        </p>
+        <Button className="mt-6" onClick={() => setStep('form')}>
+          Make Another Payment
+        </Button>
+      </div>
     );
   }
 
   if (step === 'error') {
     return (
-      <Card>
-        <CardContent className="py-12 text-center">
-          <AlertCircle className="h-16 w-16 text-destructive mx-auto" />
-          <h3 className="text-xl font-semibold mt-4">Payment Failed</h3>
-          <p className="text-muted-foreground mt-2">{result.error || 'An error occurred processing your payment.'}</p>
-          <div className="flex gap-3 justify-center mt-6">
-            <Button variant="outline" onClick={onCancel}>Cancel</Button>
-            <Button onClick={() => setStep('form')}>Try Again</Button>
-          </div>
-        </CardContent>
-      </Card>
+      <div className="py-12 text-center">
+        <AlertCircle className="h-16 w-16 text-destructive mx-auto" />
+        <h3 className="text-xl font-semibold mt-4">Payment Failed</h3>
+        <p className="text-muted-foreground mt-2">{result.error || 'An error occurred processing your payment.'}</p>
+        <div className="flex gap-3 justify-center mt-6">
+          <Button variant="outline" onClick={onCancel}>Cancel</Button>
+          <Button onClick={() => setStep('form')}>Try Again</Button>
+        </div>
+      </div>
     );
   }
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>Make Payment</CardTitle>
-        <CardDescription>{purpose}</CardDescription>
-      </CardHeader>
-      <CardContent>
-        <form onSubmit={handleSubmit} className="space-y-6">
+    <div className="space-y-6">
+      <div>
+        <h3 className="text-lg font-semibold">{purpose}</h3>
+      </div>
+      <form onSubmit={handleSubmit} className="space-y-6">
           {/* Amount */}
           <div className="space-y-3">
             <Label>Amount (₦)</Label>
@@ -292,12 +283,11 @@ export const PaymentForm: React.FC<PaymentFormProps> = ({
                   Processing...
                 </>
               ) : (
-                `Pay ${formatCurrency(total)}`
+            `Pay ${formatCurrency(total)}`
               )}
             </Button>
           </div>
         </form>
-      </CardContent>
-    </Card>
+    </div>
   );
 };

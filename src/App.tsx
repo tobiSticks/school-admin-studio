@@ -383,6 +383,7 @@ const App = () => (
           <Route path="/wallet" element={<DashboardLayout><WalletPage /></DashboardLayout>} />
           <Route path="/wallet/admin" element={<DashboardLayout><AdminWalletManagement /></DashboardLayout>} />
           <Route path="/payment-gateway" element={<DashboardLayout><PaymentGatewayPage /></DashboardLayout>} />
+          <Route path="/payment-gateways" element={<DashboardLayout><PaymentGatewayPage /></DashboardLayout>} />
           
           {/* User Portals */}
           <Route path="/communication/parent-portal" element={

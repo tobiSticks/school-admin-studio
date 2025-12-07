@@ -13,7 +13,7 @@ import {
 import { Settings, Repeat, Calendar } from "lucide-react";
 import { useState } from "react";
 import { useWallet } from "../contexts/WalletContext";
-import { formatNaira, formatDate } from "../lib/utils";
+import { formatNaira, formatDate, getCurrencySymbol } from "../lib/utils";
 
 export const AutoSaveSettings = () => {
   const { autoSaveSettings, bankAccounts, updateAutoSave } = useWallet();
@@ -69,7 +69,7 @@ export const AutoSaveSettings = () => {
             {formData.enabled && (
               <>
                 <div className="space-y-2">
-                  <Label>Amount (₦)</Label>
+                  <Label>Amount ({getCurrencySymbol()})</Label>
                   <Input
                     type="number"
                     value={formData.amount}

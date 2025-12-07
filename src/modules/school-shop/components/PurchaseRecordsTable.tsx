@@ -12,6 +12,7 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { PurchaseRecord } from '../types';
+import { formatCurrency } from '@/lib/currency';
 
 interface PurchaseRecordsTableProps {
   records: PurchaseRecord[];
@@ -96,7 +97,7 @@ export const PurchaseRecordsTable = ({ records }: PurchaseRecordsTableProps) => 
                 </TableCell>
                 <TableCell>{record.items.length} item(s)</TableCell>
                 <TableCell className="font-medium">
-                  ₦{record.totalAmount.toLocaleString()}
+                  {formatCurrency(record.totalAmount)}
                 </TableCell>
                 <TableCell>
                   <Badge variant="outline">{record.paymentMethod}</Badge>

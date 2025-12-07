@@ -11,6 +11,7 @@ import {
   defaultGatewaySettings,
   PaymentStatus
 } from '../types';
+import { formatCurrency as globalFormatCurrency } from '@/lib/currency';
 
 interface PaymentGatewayContextType {
   providers: PaymentProviderConfig[];
@@ -150,12 +151,8 @@ export const PaymentGatewayProvider: React.FC<{ children: ReactNode }> = ({ chil
     return Math.round(fee);
   };
 
-  const formatCurrency = (amount: number, currency: string = 'NGN'): string => {
-    return new Intl.NumberFormat('en-NG', {
-      style: 'currency',
-      currency,
-      minimumFractionDigits: 0
-    }).format(amount);
+  const formatCurrency = (amount: number, _currency?: string): string => {
+    return globalFormatCurrency(amount);
   };
 
   const initiatePayment = async (request: PaymentRequest): Promise<PaymentResponse> => {

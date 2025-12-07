@@ -14,6 +14,7 @@ import {
 import { Badge } from '@/components/ui/badge';
 import { DollarSign, TrendingUp } from 'lucide-react';
 import { toast } from 'sonner';
+import { formatCurrency, getCurrencySymbol } from '@/lib/currency';
 
 export const DonationsPage = () => {
   const { donations, addPledge, currentUser } = useAlumni();
@@ -78,10 +79,10 @@ export const DonationsPage = () => {
                   <Progress value={progress} />
                   <div className="flex justify-between text-sm">
                     <span className="font-semibold">
-                      ₦{donation.currentAmount.toLocaleString()}
+                      {formatCurrency(donation.currentAmount)}
                     </span>
                     <span className="text-muted-foreground">
-                      of ₦{donation.targetAmount.toLocaleString()}
+                      of {formatCurrency(donation.targetAmount)}
                     </span>
                   </div>
                 </div>
@@ -121,7 +122,7 @@ export const DonationsPage = () => {
                             {pledge.alumniName}
                           </span>
                           <span className="font-medium">
-                            ₦{pledge.amount.toLocaleString()}
+                            {formatCurrency(pledge.amount)}
                           </span>
                         </div>
                       ))}
@@ -141,7 +142,7 @@ export const DonationsPage = () => {
           </DialogHeader>
           <form onSubmit={handlePledge} className="space-y-4">
             <div className="space-y-2">
-              <Label htmlFor="amount">Pledge Amount (₦) *</Label>
+              <Label htmlFor="amount">Pledge Amount ({getCurrencySymbol()}) *</Label>
               <Input
                 id="amount"
                 type="number"

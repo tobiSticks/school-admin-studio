@@ -6,6 +6,7 @@ import { Printer, Download, X, CheckCircle, XCircle } from 'lucide-react';
 import { Receipt } from '../types';
 import { useReceipt } from '../contexts/ReceiptContext';
 import { formatCurrency, formatDate, formatDateTime, getTermLabel, getPaymentMethodLabel, numberToWords, getStatusColor } from '../lib/utils';
+import { getCurrencySymbol } from '@/lib/currency';
 
 interface ReceiptPreviewProps {
   receipt: Receipt | null;
@@ -126,9 +127,9 @@ export function ReceiptPreview({ receipt, open, onClose }: ReceiptPreviewProps) 
               <tr className="bg-muted">
                 <th className="border p-3 text-left">S/N</th>
                 <th className="border p-3 text-left">Description</th>
-                <th className="border p-3 text-right">Amount (₦)</th>
+                <th className="border p-3 text-right">Amount ({getCurrencySymbol()})</th>
                 <th className="border p-3 text-center">Qty</th>
-                <th className="border p-3 text-right">Subtotal (₦)</th>
+                <th className="border p-3 text-right">Subtotal ({getCurrencySymbol()})</th>
               </tr>
             </thead>
             <tbody>

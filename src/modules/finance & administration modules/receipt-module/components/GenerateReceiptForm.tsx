@@ -9,6 +9,7 @@ import { Plus, Trash2, Receipt } from 'lucide-react';
 import { useReceipt } from '../contexts/ReceiptContext';
 import { FeeItem, PaymentMethod, AcademicTerm } from '../types';
 import { formatCurrency } from '../lib/utils';
+import { getCurrencySymbol } from '@/lib/currency';
 import { classOptions, sectionOptions, feeTypeOptions, paymentMethodOptions } from '../data/mockData';
 import { toast } from 'sonner';
 
@@ -253,7 +254,7 @@ export function GenerateReceiptForm({ onReceiptGenerated }: GenerateReceiptFormP
                     />
                   </div>
                   <div className="space-y-2">
-                    <Label>Amount (₦)</Label>
+                    <Label>Amount ({getCurrencySymbol()})</Label>
                     <Input
                       type="number"
                       value={item.amount || ''}
@@ -306,7 +307,7 @@ export function GenerateReceiptForm({ onReceiptGenerated }: GenerateReceiptFormP
                 </Select>
               </div>
               <div className="space-y-2">
-                <Label htmlFor="amountPaid">Amount Paid (₦)</Label>
+                <Label htmlFor="amountPaid">Amount Paid ({getCurrencySymbol()})</Label>
                 <Input
                   id="amountPaid"
                   type="number"

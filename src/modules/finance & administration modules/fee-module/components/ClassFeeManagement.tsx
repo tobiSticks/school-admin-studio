@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Card } from "@/components/ui/card";
+import { formatCurrency, getCurrencySymbol } from "@/lib/currency";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -108,14 +109,7 @@ const ClassFeeManagement = () => {
   // Admin status - in production, this would come from authentication
   const isAdmin = true;
 
-  /**
-   * Formats currency in Nigerian Naira
-   * @param amount - The amount to format
-   * @returns Formatted string with ₦ symbol
-   */
-  const formatCurrency = (amount: number) => {
-    return `₦${amount.toLocaleString("en-NG")}`;
-  };
+  // Use global currency formatting from settings
 
   /**
    * Handles adding a custom fee type
@@ -352,7 +346,7 @@ const ClassFeeManagement = () => {
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
               {feeTypes.map((feeType, index) => (
                 <div key={feeType} className="space-y-2 animate-fade-in" style={{ animationDelay: `${index * 30}ms` }}>
-                  <Label htmlFor={`fee-${feeType}`} className="text-xs sm:text-sm font-semibold">{feeType} (₦)</Label>
+                  <Label htmlFor={`fee-${feeType}`} className="text-xs sm:text-sm font-semibold">{feeType} ({getCurrencySymbol()})</Label>
                   <Input
                     id={`fee-${feeType}`}
                     type="number"

@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Card } from "@/components/ui/card";
 import { Calendar, Clock, DollarSign, TrendingUp } from "lucide-react";
+import { formatCurrency, getCurrencySymbol } from "@/lib/currency";
 import {
   Dialog,
   DialogContent,
@@ -226,14 +227,7 @@ const Dashboard = () => {
     "November 17, 2025": { collected: 155000, pending: 35000, students: 72, classes: 6 },
   };
 
-  /**
-   * Formats currency in Nigerian Naira
-   * @param amount - The amount to format
-   * @returns Formatted string with ₦ symbol
-   */
-  const formatCurrency = (amount: number) => {
-    return `₦${amount.toLocaleString("en-NG")}`;
-  };
+  // Use global currency formatting from settings
 
   return (
     <div className="mb-6 sm:mb-8 px-2 sm:px-0">

@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import { formatCurrency, getCurrencySymbol } from "@/lib/currency";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
@@ -198,7 +199,7 @@ const DiscountManagement = () => {
     if (discount.type === "percentage") {
       return `${discount.value}%`;
     }
-    return `₦${discount.value.toLocaleString("en-NG")}`;
+    return formatCurrency(discount.value);
   };
 
   /**
@@ -493,14 +494,14 @@ const DiscountManagement = () => {
               </SelectTrigger>
               <SelectContent className="bg-popover">
                 <SelectItem value="percentage">Percentage (%)</SelectItem>
-                <SelectItem value="fixed">Fixed Amount (₦)</SelectItem>
+                <SelectItem value="fixed">Fixed Amount ({getCurrencySymbol()})</SelectItem>
               </SelectContent>
             </Select>
           </div>
 
           <div>
             <Label htmlFor="discountValue">
-              Value {newDiscount.type === "percentage" ? "(%)" : "(₦)"} *
+              Value {newDiscount.type === "percentage" ? "(%)" : `(${getCurrencySymbol()})`} *
             </Label>
             <Input
               id="discountValue"
@@ -789,7 +790,7 @@ const DiscountManagement = () => {
                       <div>
                         <p className="text-xs text-muted-foreground font-medium mb-1">Value</p>
                         <p className="font-semibold text-foreground">
-                          {discount.type === "percentage" ? `${discount.value}%` : `₦${discount.value.toLocaleString()}`}
+                          {discount.type === "percentage" ? `${discount.value}%` : formatCurrency(discount.value)}
                         </p>
                       </div>
                       <div>

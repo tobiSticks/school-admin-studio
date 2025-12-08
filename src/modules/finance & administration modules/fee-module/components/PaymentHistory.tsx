@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Card } from "@/components/ui/card";
+import { formatCurrency } from "@/lib/currency";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -89,14 +90,7 @@ const PaymentHistory = () => {
   const [searchTerm, setSearchTerm] = useState("");
   const [filterStatus, setFilterStatus] = useState("all");
 
-  /**
-   * Formats currency in Nigerian Naira
-   * @param amount - The amount to format
-   * @returns Formatted string with ₦ symbol
-   */
-  const formatCurrency = (amount: number) => {
-    return `₦${amount.toLocaleString("en-NG")}`;
-  };
+  // Use global currency formatting from settings
 
   /**
    * Formats date to readable format

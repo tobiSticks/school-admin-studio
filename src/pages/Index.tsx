@@ -1,6 +1,7 @@
 import { Users, BookOpen, DollarSign, Calendar, TrendingUp, Clock } from "lucide-react";
 import { StatCard } from "@/components/StatCard";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { formatCurrency } from "@/lib/currency";
 
 const Index = () => {
   return (
@@ -29,7 +30,7 @@ const Index = () => {
         />
         <StatCard
           title="Revenue This Month"
-          value="$48,250"
+          value={formatCurrency(48250)}
           icon={DollarSign}
           description="Fee collection"
           trend="↑ 8% from last month"
@@ -59,7 +60,7 @@ const Index = () => {
                 },
                 {
                   title: "Fee payment received",
-                  description: "Payment of $500 from John Doe (Grade 9-B)",
+                  description: `Payment of ${formatCurrency(500)} from John Doe (Grade 9-B)`,
                   time: "4 hours ago",
                 },
                 {

@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { formatCurrency, getCurrencySymbol } from '@/lib/currency';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Button } from '@/components/ui/button';
 import {
@@ -82,7 +83,7 @@ const Analytics = () => {
     },
     {
       title: 'Total Revenue',
-      value: `₦${(analytics.overview.totalRevenue / 1000).toFixed(0)}K`,
+      value: formatCurrency(analytics.overview.totalRevenue),
       icon: DollarSign,
       color: COLORS.success,
       trend: '+18%',
@@ -366,19 +367,19 @@ const Analytics = () => {
                 <div className="flex justify-between items-center">
                   <span className="text-sm text-muted-foreground">Total Revenue</span>
                   <span className="text-2xl font-bold">
-                    ₦{(analytics.financial.totalRevenue / 1000).toFixed(0)}K
+                    {formatCurrency(analytics.financial.totalRevenue)}
                   </span>
                 </div>
                 <div className="flex justify-between items-center">
                   <span className="text-sm text-muted-foreground">Tuition Fees</span>
                   <span className="text-2xl font-bold">
-                    ₦{(analytics.financial.tuitionRevenue / 1000).toFixed(0)}K
+                    {formatCurrency(analytics.financial.tuitionRevenue)}
                   </span>
                 </div>
                 <div className="flex justify-between items-center">
                   <span className="text-sm text-muted-foreground">Shop Revenue</span>
                   <span className="text-2xl font-bold">
-                    ₦{(analytics.financial.shopRevenue / 1000).toFixed(0)}K
+                    {formatCurrency(analytics.financial.shopRevenue)}
                   </span>
                 </div>
               </CardContent>
@@ -688,7 +689,7 @@ const Analytics = () => {
                       cx="50%"
                       cy="50%"
                       labelLine={false}
-                      label={({ category, value }) => `${category}: ₦${(value / 1000).toFixed(0)}K`}
+                      label={({ category, value }) => `${category}: ${formatCurrency(value)}`}
                       outerRadius={80}
                       fill={COLORS.primary}
                       dataKey="value"
@@ -756,7 +757,7 @@ const Analytics = () => {
                   <div className="text-center space-y-2">
                     <DollarSign className="h-10 w-10 mx-auto" style={{ color: COLORS.success }} />
                     <div className="text-3xl font-bold">
-                      ₦{(analytics.inventory.totalInventoryValue / 1000).toFixed(0)}K
+                      {formatCurrency(analytics.inventory.totalInventoryValue)}
                     </div>
                     <div className="text-sm text-muted-foreground">Total Inventory Value</div>
                   </div>

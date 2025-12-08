@@ -5,6 +5,7 @@
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Calculator, FileText, PieChart, Receipt } from 'lucide-react';
+import { formatCurrency } from '@/lib/currency';
 
 export const AccountantDashboard = () => {
   return (
@@ -48,7 +49,7 @@ export const AccountantDashboard = () => {
             <PieChart className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">₦890,000</div>
+            <div className="text-2xl font-bold">{formatCurrency(890000)}</div>
             <p className="text-xs text-muted-foreground">Monthly</p>
           </CardContent>
         </Card>
@@ -59,7 +60,7 @@ export const AccountantDashboard = () => {
             <Calculator className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold text-primary">₦5.2M</div>
+            <div className="text-2xl font-bold text-primary">{formatCurrency(5200000)}</div>
             <p className="text-xs text-muted-foreground">Current</p>
           </CardContent>
         </Card>

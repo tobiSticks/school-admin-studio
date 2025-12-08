@@ -2,6 +2,7 @@ import { useAlumni } from '@/contexts/AlumniContext';
 import { StatsCard } from '@/components/alumni/StatsCard';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Users, GraduationCap, Calendar, Megaphone, TrendingUp } from 'lucide-react';
+import { formatCurrency } from '@/lib/currency';
 
 export const AlumniDashboard = () => {
   const { alumni, classSets, events, announcements, donations } = useAlumni();
@@ -43,7 +44,7 @@ export const AlumniDashboard = () => {
         />
         <StatsCard
           title="Total Donations"
-          value={`₦${totalDonations.toLocaleString()}`}
+          value={formatCurrency(totalDonations)}
           icon={TrendingUp}
           description="From alumni pledges"
         />

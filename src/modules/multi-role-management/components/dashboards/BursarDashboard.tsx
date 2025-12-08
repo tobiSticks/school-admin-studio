@@ -5,6 +5,7 @@
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Wallet, TrendingUp, DollarSign, CreditCard } from 'lucide-react';
+import { formatCurrency } from '@/lib/currency';
 
 export const BursarDashboard = () => {
   return (
@@ -26,7 +27,7 @@ export const BursarDashboard = () => {
             <DollarSign className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">₦12,450,000</div>
+            <div className="text-2xl font-bold">{formatCurrency(12450000)}</div>
             <p className="text-xs text-muted-foreground">This academic session</p>
           </CardContent>
         </Card>
@@ -37,7 +38,7 @@ export const BursarDashboard = () => {
             <CreditCard className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">₦2,150,000</div>
+            <div className="text-2xl font-bold">{formatCurrency(2150000)}</div>
             <p className="text-xs text-muted-foreground">Outstanding payments</p>
           </CardContent>
         </Card>
@@ -62,9 +63,9 @@ export const BursarDashboard = () => {
         <CardContent>
           <div className="space-y-4">
             {[
-              { desc: 'Student Fee Payment - SS3A', amount: '₦25,000', type: 'credit' },
-              { desc: 'Staff Salary - January', amount: '₦450,000', type: 'debit' },
-              { desc: 'Equipment Purchase', amount: '₦120,000', type: 'debit' },
+              { desc: 'Student Fee Payment - SS3A', amount: formatCurrency(25000), type: 'credit' },
+              { desc: 'Staff Salary - January', amount: formatCurrency(450000), type: 'debit' },
+              { desc: 'Equipment Purchase', amount: formatCurrency(120000), type: 'debit' },
             ].map((transaction, i) => (
               <div key={i} className="flex items-center justify-between p-3 border rounded-lg">
                 <span className="text-sm">{transaction.desc}</span>

@@ -8,17 +8,23 @@ import {
   RotateCw,
   AlertCircle,
   Radio,
-  ExternalLink
+  ExternalLink,
+  Settings,
+  Link
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import PTZControls from "./PTZControls";
 import {
   Dialog,
   DialogContent,
   DialogHeader,
   DialogTitle,
+  DialogFooter,
 } from "@/components/ui/dialog";
+import { toast } from "sonner";
 
 interface CameraFeedProps {
   cameraId: string;
@@ -27,12 +33,15 @@ interface CameraFeedProps {
   hasAlert?: boolean;
   isPTZ?: boolean;
   streamUrl?: string;
+  onUpdateStreamUrl?: (cameraId: string, streamUrl: string) => void;
 }
 
-const CameraFeed = ({ cameraId, location, isOnline, hasAlert, isPTZ, streamUrl }: CameraFeedProps) => {
+const CameraFeed = ({ cameraId, location, isOnline, hasAlert, isPTZ, streamUrl, onUpdateStreamUrl }: CameraFeedProps) => {
   const [isPlaying, setIsPlaying] = useState(true);
   const [showPTZ, setShowPTZ] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
+  const [isEditingUrl, setIsEditingUrl] = useState(false);
+  const [urlInput, setUrlInput] = useState(streamUrl || "");
 
   const hasExternalStream = !!streamUrl;
 
@@ -40,6 +49,14 @@ const CameraFeed = ({ cameraId, location, isOnline, hasAlert, isPTZ, streamUrl }
     if (streamUrl) {
       window.open(streamUrl, '_blank', 'noopener,noreferrer');
     }
+  };
+
+  const handleSaveUrl = () => {
+    if (onUpdateStreamUrl) {
+      onUpdateStreamUrl(cameraId, urlInput.trim());
+      toast.success(urlInput.trim() ? "Stream URL added" : "Stream URL removed");
+    }
+    setIsEditingUrl(false);
   };
 
   return (
@@ -60,8 +77,20 @@ const CameraFeed = ({ cameraId, location, isOnline, hasAlert, isPTZ, streamUrl }
                 />
               ) : (
                 <div className="w-full h-full bg-gradient-to-br from-slate-800 to-slate-900 flex items-center justify-center">
-                  <Video className="h-16 w-16 text-muted-foreground/30" />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent" />
+                  <div className="text-center">
+                    <Video className="h-12 w-12 text-muted-foreground/30 mx-auto mb-2" />
+                    <p className="text-xs text-muted-foreground">No stream configured</p>
+                    <Button 
+                      size="sm" 
+                      variant="outline" 
+                      className="mt-2 text-xs"
+                      onClick={() => setIsEditingUrl(true)}
+                    >
+                      <Link className="h-3 w-3 mr-1" />
+                      Add Stream URL
+                    </Button>
+                  </div>
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent pointer-events-none" />
                 </div>
               )
             ) : (
@@ -101,6 +130,16 @@ const CameraFeed = ({ cameraId, location, isOnline, hasAlert, isPTZ, streamUrl }
               </Badge>
             </div>
           )}
+
+          {/* Settings Button - Always visible on hover */}
+          <Button
+            size="sm"
+            variant="ghost"
+            onClick={() => setIsEditingUrl(true)}
+            className="absolute top-3 right-3 h-8 w-8 p-0 opacity-0 group-hover:opacity-100 transition-opacity z-10 bg-black/50 hover:bg-black/70 text-white"
+          >
+            <Settings className="h-4 w-4" />
+          </Button>
 
           {/* PTZ Controls Overlay */}
           {isPTZ && showPTZ && (
@@ -175,6 +214,33 @@ const CameraFeed = ({ cameraId, location, isOnline, hasAlert, isPTZ, streamUrl }
           </div>
         </div>
       </div>
+
+      {/* Edit Stream URL Dialog */}
+      <Dialog open={isEditingUrl} onOpenChange={setIsEditingUrl}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Configure Stream for {cameraId}</DialogTitle>
+          </DialogHeader>
+          <div className="py-4 space-y-4">
+            <div className="space-y-2">
+              <Label htmlFor="streamUrl">Live Stream URL</Label>
+              <Input
+                id="streamUrl"
+                placeholder="e.g., http://97.68.104.34/aca/index.html#view"
+                value={urlInput}
+                onChange={(e) => setUrlInput(e.target.value)}
+              />
+              <p className="text-xs text-muted-foreground">
+                Enter the URL of a live CCTV camera stream. Leave empty to remove the stream.
+              </p>
+            </div>
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setIsEditingUrl(false)}>Cancel</Button>
+            <Button onClick={handleSaveUrl}>Save</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
 
       {/* Fullscreen Dialog */}
       <Dialog open={isFullscreen} onOpenChange={setIsFullscreen}>

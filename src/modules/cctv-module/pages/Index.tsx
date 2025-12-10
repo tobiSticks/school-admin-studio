@@ -4,6 +4,7 @@ import ControlPanel from "../components/ControlPanel";
 import CameraFeed from "../components/CameraFeed";
 import PlaybackControls from "../components/PlaybackControls";
 import AlertsPanel from "../components/AlertsPanel";
+import CameraManagement from "../components/CameraManagement";
 
 interface Camera {
   id: string;
@@ -11,6 +12,7 @@ interface Camera {
   isOnline: boolean;
   hasAlert?: boolean;
   isPTZ?: boolean;
+  streamUrl?: string;
 }
 
 interface Alert {
@@ -21,9 +23,37 @@ interface Alert {
   message: string;
 }
 
+const STORAGE_KEY = "cctv_cameras";
+
+const defaultCameras: Camera[] = [
+  { id: "Classroom-1", location: "Building A, Floor 1", isOnline: true, hasAlert: true, isPTZ: true },
+  { id: "Classroom-2", location: "Building A, Floor 1", isOnline: true, isPTZ: false },
+  { id: "Hallway-1", location: "Building A, Main Corridor", isOnline: true, isPTZ: true },
+  { id: "Admin-1", location: "Administration Office", isOnline: true, isPTZ: false },
+  { id: "Entrance-1", location: "Main Entrance", isOnline: true, isPTZ: true },
+  { id: "Parking-1", location: "Parking Lot A", isOnline: false, isPTZ: false },
+  { id: "Library-1", location: "Library Main Hall", isOnline: true, isPTZ: true },
+  { id: "Cafeteria-1", location: "Student Cafeteria", isOnline: true, isPTZ: false },
+  { id: "Gym-1", location: "Sports Complex", isOnline: true, isPTZ: true },
+  { id: "Lab-1", location: "Science Laboratory", isOnline: true, isPTZ: false },
+  { id: "Admin-2", location: "Security Office", isOnline: true, isPTZ: true },
+  { id: "Exit-1", location: "Emergency Exit West", isOnline: true, isPTZ: false },
+];
+
 const Index = () => {
   const [activeRole, setActiveRole] = useState("Admin");
   const [gridLayout, setGridLayout] = useState("2x2");
+  const [cameras, setCameras] = useState<Camera[]>(() => {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    if (saved) {
+      try {
+        return JSON.parse(saved);
+      } catch {
+        return defaultCameras;
+      }
+    }
+    return defaultCameras;
+  });
   const [alerts, setAlerts] = useState<Alert[]>([
     {
       id: "1",
@@ -34,20 +64,10 @@ const Index = () => {
     },
   ]);
 
-  const cameras: Camera[] = [
-    { id: "Classroom-1", location: "Building A, Floor 1", isOnline: true, hasAlert: true, isPTZ: true },
-    { id: "Classroom-2", location: "Building A, Floor 1", isOnline: true, isPTZ: false },
-    { id: "Hallway-1", location: "Building A, Main Corridor", isOnline: true, isPTZ: true },
-    { id: "Admin-1", location: "Administration Office", isOnline: true, isPTZ: false },
-    { id: "Entrance-1", location: "Main Entrance", isOnline: true, isPTZ: true },
-    { id: "Parking-1", location: "Parking Lot A", isOnline: false, isPTZ: false },
-    { id: "Library-1", location: "Library Main Hall", isOnline: true, isPTZ: true },
-    { id: "Cafeteria-1", location: "Student Cafeteria", isOnline: true, isPTZ: false },
-    { id: "Gym-1", location: "Sports Complex", isOnline: true, isPTZ: true },
-    { id: "Lab-1", location: "Science Laboratory", isOnline: true, isPTZ: false },
-    { id: "Admin-2", location: "Security Office", isOnline: true, isPTZ: true },
-    { id: "Exit-1", location: "Emergency Exit West", isOnline: true, isPTZ: false },
-  ];
+  // Persist cameras to localStorage
+  useEffect(() => {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(cameras));
+  }, [cameras]);
 
   const activeCameras = cameras.filter(c => c.isOnline).length;
 
@@ -99,13 +119,16 @@ const Index = () => {
         alerts={alerts.length}
       />
 
-      {/* Control Panel */}
-      <ControlPanel
-        gridLayout={gridLayout}
-        onGridLayoutChange={setGridLayout}
-        activeRole={activeRole}
-        onRoleChange={setActiveRole}
-      />
+      {/* Control Panel with Camera Management */}
+      <div className="flex items-center justify-between px-6 py-2 border-b border-border">
+        <ControlPanel
+          gridLayout={gridLayout}
+          onGridLayoutChange={setGridLayout}
+          activeRole={activeRole}
+          onRoleChange={setActiveRole}
+        />
+        <CameraManagement cameras={cameras} onCamerasChange={setCameras} />
+      </div>
 
       {/* Camera Grid */}
       <div className="flex-1 p-6 overflow-auto">
@@ -118,6 +141,7 @@ const Index = () => {
               isOnline={camera.isOnline}
               hasAlert={camera.hasAlert}
               isPTZ={camera.isPTZ}
+              streamUrl={camera.streamUrl}
             />
           ))}
         </div>

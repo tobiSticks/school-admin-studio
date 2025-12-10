@@ -7,11 +7,18 @@ import {
   Pause, 
   RotateCw,
   AlertCircle,
-  Radio
+  Radio,
+  ExternalLink
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import PTZControls from "./PTZControls";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 
 interface CameraFeedProps {
   cameraId: string;
@@ -19,112 +26,187 @@ interface CameraFeedProps {
   isOnline: boolean;
   hasAlert?: boolean;
   isPTZ?: boolean;
+  streamUrl?: string;
 }
 
-const CameraFeed = ({ cameraId, location, isOnline, hasAlert, isPTZ }: CameraFeedProps) => {
+const CameraFeed = ({ cameraId, location, isOnline, hasAlert, isPTZ, streamUrl }: CameraFeedProps) => {
   const [isPlaying, setIsPlaying] = useState(true);
   const [showPTZ, setShowPTZ] = useState(false);
+  const [isFullscreen, setIsFullscreen] = useState(false);
+
+  const hasExternalStream = !!streamUrl;
+
+  const openInNewTab = () => {
+    if (streamUrl) {
+      window.open(streamUrl, '_blank', 'noopener,noreferrer');
+    }
+  };
 
   return (
-    <div className="group relative bg-camera-bg rounded-lg border border-camera-border overflow-hidden transition-all duration-300 hover:border-primary/50 hover:shadow-glow">
-      {/* Camera Feed Area */}
-      <div className="relative aspect-video bg-gradient-to-br from-camera-bg to-background">
-        {/* Simulated Video Feed */}
-        <div className="absolute inset-0 flex items-center justify-center">
-          {isOnline ? (
-            <div className="w-full h-full bg-gradient-to-br from-slate-800 to-slate-900 flex items-center justify-center">
-              <Video className="h-16 w-16 text-muted-foreground/30" />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent" />
-            </div>
-          ) : (
-            <div className="flex flex-col items-center gap-2 text-muted-foreground">
-              <VideoOff className="h-12 w-12" />
-              <span className="text-sm">Camera Offline</span>
+    <>
+      <div className="group relative bg-camera-bg rounded-lg border border-camera-border overflow-hidden transition-all duration-300 hover:border-primary/50 hover:shadow-glow">
+        {/* Camera Feed Area */}
+        <div className="relative aspect-video bg-gradient-to-br from-camera-bg to-background">
+          {/* Video Feed */}
+          <div className="absolute inset-0 flex items-center justify-center">
+            {isOnline ? (
+              hasExternalStream ? (
+                <iframe
+                  src={streamUrl}
+                  className="w-full h-full border-0"
+                  title={`${cameraId} Live Feed`}
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                  sandbox="allow-scripts allow-same-origin"
+                />
+              ) : (
+                <div className="w-full h-full bg-gradient-to-br from-slate-800 to-slate-900 flex items-center justify-center">
+                  <Video className="h-16 w-16 text-muted-foreground/30" />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent" />
+                </div>
+              )
+            ) : (
+              <div className="flex flex-col items-center gap-2 text-muted-foreground">
+                <VideoOff className="h-12 w-12" />
+                <span className="text-sm">Camera Offline</span>
+              </div>
+            )}
+          </div>
+
+          {/* Alert Indicator */}
+          {hasAlert && (
+            <div className="absolute top-3 right-3 animate-pulse z-10">
+              <Badge variant="destructive" className="flex items-center gap-1 shadow-alert">
+                <AlertCircle className="h-3 w-3" />
+                Motion Detected
+              </Badge>
             </div>
           )}
-        </div>
 
-        {/* Alert Indicator */}
-        {hasAlert && (
-          <div className="absolute top-3 right-3 animate-pulse">
-            <Badge variant="destructive" className="flex items-center gap-1 shadow-alert">
-              <AlertCircle className="h-3 w-3" />
-              Motion Detected
-            </Badge>
-          </div>
-        )}
+          {/* Live Indicator */}
+          {isOnline && (
+            <div className="absolute top-3 left-3 z-10">
+              <Badge variant="outline" className="flex items-center gap-1 bg-destructive/20 border-destructive text-destructive">
+                <Radio className="h-3 w-3 animate-pulse" />
+                LIVE
+              </Badge>
+            </div>
+          )}
 
-        {/* Live Indicator */}
-        {isOnline && (
-          <div className="absolute top-3 left-3">
-            <Badge variant="outline" className="flex items-center gap-1 bg-destructive/20 border-destructive text-destructive">
-              <Radio className="h-3 w-3 animate-pulse" />
-              LIVE
-            </Badge>
-          </div>
-        )}
+          {/* External Link Badge */}
+          {hasExternalStream && (
+            <div className="absolute top-3 left-20 z-10">
+              <Badge variant="outline" className="flex items-center gap-1 bg-primary/20 border-primary text-primary">
+                <ExternalLink className="h-3 w-3" />
+                External
+              </Badge>
+            </div>
+          )}
 
-        {/* PTZ Controls Overlay */}
-        {isPTZ && showPTZ && (
-          <div className="absolute inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center">
-            <PTZControls onClose={() => setShowPTZ(false)} />
-          </div>
-        )}
+          {/* PTZ Controls Overlay */}
+          {isPTZ && showPTZ && (
+            <div className="absolute inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-20">
+              <PTZControls onClose={() => setShowPTZ(false)} />
+            </div>
+          )}
 
-        {/* Quick Controls */}
-        <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/80 to-transparent p-3 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <Button
-                size="sm"
-                variant="ghost"
-                onClick={() => setIsPlaying(!isPlaying)}
-                className="h-8 w-8 p-0 hover:bg-control-hover text-foreground"
-              >
-                {isPlaying ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4" />}
-              </Button>
-              <Button
-                size="sm"
-                variant="ghost"
-                className="h-8 w-8 p-0 hover:bg-control-hover text-foreground"
-              >
-                <RotateCw className="h-4 w-4" />
-              </Button>
-              {isPTZ && (
+          {/* Quick Controls */}
+          <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/80 to-transparent p-3 opacity-0 group-hover:opacity-100 transition-opacity duration-300 z-10">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2">
                 <Button
                   size="sm"
                   variant="ghost"
-                  onClick={() => setShowPTZ(!showPTZ)}
-                  className="h-8 px-2 hover:bg-control-hover text-foreground"
+                  onClick={() => setIsPlaying(!isPlaying)}
+                  className="h-8 w-8 p-0 hover:bg-control-hover text-foreground"
                 >
-                  PTZ
+                  {isPlaying ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4" />}
                 </Button>
-              )}
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  className="h-8 w-8 p-0 hover:bg-control-hover text-foreground"
+                >
+                  <RotateCw className="h-4 w-4" />
+                </Button>
+                {isPTZ && (
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    onClick={() => setShowPTZ(!showPTZ)}
+                    className="h-8 px-2 hover:bg-control-hover text-foreground"
+                  >
+                    PTZ
+                  </Button>
+                )}
+                {hasExternalStream && (
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    onClick={openInNewTab}
+                    className="h-8 px-2 hover:bg-control-hover text-foreground"
+                  >
+                    <ExternalLink className="h-4 w-4 mr-1" />
+                    Open
+                  </Button>
+                )}
+              </div>
+              <Button
+                size="sm"
+                variant="ghost"
+                onClick={() => setIsFullscreen(true)}
+                className="h-8 w-8 p-0 hover:bg-control-hover text-foreground"
+              >
+                <Maximize2 className="h-4 w-4" />
+              </Button>
             </div>
-            <Button
-              size="sm"
-              variant="ghost"
-              className="h-8 w-8 p-0 hover:bg-control-hover text-foreground"
-            >
-              <Maximize2 className="h-4 w-4" />
-            </Button>
+          </div>
+        </div>
+
+        {/* Camera Info */}
+        <div className="p-3 bg-card border-t border-border">
+          <div className="flex items-center justify-between">
+            <div>
+              <h3 className="font-semibold text-sm text-foreground">{cameraId}</h3>
+              <p className="text-xs text-muted-foreground">{location}</p>
+            </div>
+            <Badge variant={isOnline ? "default" : "secondary"} className={isOnline ? "bg-success" : ""}>
+              {isOnline ? "Online" : "Offline"}
+            </Badge>
           </div>
         </div>
       </div>
 
-      {/* Camera Info */}
-      <div className="p-3 bg-card border-t border-border">
-        <div className="flex items-center justify-between">
-          <div>
-            <h3 className="font-semibold text-sm text-foreground">{cameraId}</h3>
-            <p className="text-xs text-muted-foreground">{location}</p>
+      {/* Fullscreen Dialog */}
+      <Dialog open={isFullscreen} onOpenChange={setIsFullscreen}>
+        <DialogContent className="max-w-6xl w-[95vw] h-[85vh] p-0">
+          <DialogHeader className="p-4 pb-0">
+            <DialogTitle className="flex items-center gap-2">
+              {cameraId} - {location}
+              {hasExternalStream && (
+                <Button size="sm" variant="outline" onClick={openInNewTab}>
+                  <ExternalLink className="h-4 w-4 mr-1" />
+                  Open in New Tab
+                </Button>
+              )}
+            </DialogTitle>
+          </DialogHeader>
+          <div className="flex-1 p-4 pt-2">
+            {hasExternalStream ? (
+              <iframe
+                src={streamUrl}
+                className="w-full h-full border-0 rounded-lg"
+                title={`${cameraId} Live Feed Fullscreen`}
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+              />
+            ) : (
+              <div className="w-full h-full bg-gradient-to-br from-slate-800 to-slate-900 flex items-center justify-center rounded-lg">
+                <Video className="h-32 w-32 text-muted-foreground/30" />
+              </div>
+            )}
           </div>
-          <Badge variant={isOnline ? "default" : "secondary"} className={isOnline ? "bg-success" : ""}>
-            {isOnline ? "Online" : "Offline"}
-          </Badge>
-        </div>
-      </div>
-    </div>
+        </DialogContent>
+      </Dialog>
+    </>
   );
 };
 

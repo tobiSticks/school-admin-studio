@@ -4,7 +4,6 @@ import ControlPanel from "../components/ControlPanel";
 import CameraFeed from "../components/CameraFeed";
 import PlaybackControls from "../components/PlaybackControls";
 import AlertsPanel from "../components/AlertsPanel";
-import CameraManagement from "../components/CameraManagement";
 
 interface Camera {
   id: string;
@@ -101,6 +100,14 @@ const Index = () => {
     setAlerts(alerts.filter(alert => alert.id !== id));
   };
 
+  const handleUpdateStreamUrl = (cameraId: string, streamUrl: string) => {
+    setCameras(cameras.map(camera => 
+      camera.id === cameraId 
+        ? { ...camera, streamUrl: streamUrl || undefined }
+        : camera
+    ));
+  };
+
   // Simulate time updates
   useEffect(() => {
     const timer = setInterval(() => {
@@ -119,16 +126,13 @@ const Index = () => {
         alerts={alerts.length}
       />
 
-      {/* Control Panel with Camera Management */}
-      <div className="flex items-center justify-between px-6 py-2 border-b border-border">
-        <ControlPanel
-          gridLayout={gridLayout}
-          onGridLayoutChange={setGridLayout}
-          activeRole={activeRole}
-          onRoleChange={setActiveRole}
-        />
-        <CameraManagement cameras={cameras} onCamerasChange={setCameras} />
-      </div>
+      {/* Control Panel */}
+      <ControlPanel
+        gridLayout={gridLayout}
+        onGridLayoutChange={setGridLayout}
+        activeRole={activeRole}
+        onRoleChange={setActiveRole}
+      />
 
       {/* Camera Grid */}
       <div className="flex-1 p-6 overflow-auto">
@@ -142,6 +146,7 @@ const Index = () => {
               hasAlert={camera.hasAlert}
               isPTZ={camera.isPTZ}
               streamUrl={camera.streamUrl}
+              onUpdateStreamUrl={handleUpdateStreamUrl}
             />
           ))}
         </div>

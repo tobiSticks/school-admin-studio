@@ -42,14 +42,9 @@ const CameraFeed = ({ cameraId, location, isOnline, hasAlert, isPTZ, streamUrl, 
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [isEditingUrl, setIsEditingUrl] = useState(false);
   const [urlInput, setUrlInput] = useState(streamUrl || "");
+  const [isExpanded, setIsExpanded] = useState(false);
 
   const hasExternalStream = !!streamUrl;
-
-  const openInNewTab = () => {
-    if (streamUrl) {
-      window.open(streamUrl, '_blank', 'noopener,noreferrer');
-    }
-  };
 
   const handleSaveUrl = () => {
     if (onUpdateStreamUrl) {
@@ -61,9 +56,9 @@ const CameraFeed = ({ cameraId, location, isOnline, hasAlert, isPTZ, streamUrl, 
 
   return (
     <>
-      <div className="group relative bg-camera-bg rounded-lg border border-camera-border overflow-hidden transition-all duration-300 hover:border-primary/50 hover:shadow-glow">
+      <div className={`group relative bg-camera-bg rounded-lg border border-camera-border overflow-hidden transition-all duration-300 hover:border-primary/50 hover:shadow-glow ${isExpanded ? "col-span-full row-span-2" : ""}`}>
         {/* Camera Feed Area */}
-        <div className="relative aspect-video bg-gradient-to-br from-camera-bg to-background">
+        <div className={`relative bg-gradient-to-br from-camera-bg to-background ${isExpanded ? "h-[500px]" : "aspect-video"}`}>
           {/* Video Feed */}
           <div className="absolute inset-0 flex items-center justify-center">
             {isOnline ? (
@@ -181,11 +176,11 @@ const CameraFeed = ({ cameraId, location, isOnline, hasAlert, isPTZ, streamUrl, 
                   <Button
                     size="sm"
                     variant="ghost"
-                    onClick={openInNewTab}
+                    onClick={() => setIsExpanded(!isExpanded)}
                     className="h-8 px-2 hover:bg-control-hover text-foreground"
                   >
-                    <ExternalLink className="h-4 w-4 mr-1" />
-                    Open
+                    <Play className="h-4 w-4 mr-1" />
+                    {isExpanded ? "Minimize" : "Open"}
                   </Button>
                 )}
               </div>
@@ -248,12 +243,6 @@ const CameraFeed = ({ cameraId, location, isOnline, hasAlert, isPTZ, streamUrl, 
           <DialogHeader className="p-4 pb-0">
             <DialogTitle className="flex items-center gap-2">
               {cameraId} - {location}
-              {hasExternalStream && (
-                <Button size="sm" variant="outline" onClick={openInNewTab}>
-                  <ExternalLink className="h-4 w-4 mr-1" />
-                  Open in New Tab
-                </Button>
-              )}
             </DialogTitle>
           </DialogHeader>
           <div className="flex-1 p-4 pt-2">

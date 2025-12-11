@@ -43,6 +43,7 @@ const CameraFeed = ({ cameraId, location, isOnline, hasAlert, isPTZ, streamUrl, 
   const [isEditingUrl, setIsEditingUrl] = useState(false);
   const [urlInput, setUrlInput] = useState(streamUrl || "");
   const [isExpanded, setIsExpanded] = useState(false);
+  const [iframeError, setIframeError] = useState(false);
 
   const hasExternalStream = !!streamUrl;
 
@@ -52,6 +53,13 @@ const CameraFeed = ({ cameraId, location, isOnline, hasAlert, isPTZ, streamUrl, 
       toast.success(urlInput.trim() ? "Stream URL added" : "Stream URL removed");
     }
     setIsEditingUrl(false);
+    setIframeError(false);
+  };
+
+  const openInNewTab = () => {
+    if (streamUrl) {
+      window.open(streamUrl, '_blank', 'noopener,noreferrer');
+    }
   };
 
   return (
@@ -60,29 +68,43 @@ const CameraFeed = ({ cameraId, location, isOnline, hasAlert, isPTZ, streamUrl, 
         {/* Camera Feed Area */}
         <div className={`relative bg-gradient-to-br from-camera-bg to-background ${isExpanded ? "h-[500px]" : "aspect-video"}`}>
           {/* Video Feed */}
-          <div 
-            className={`absolute inset-0 flex items-center justify-center ${hasExternalStream ? "cursor-pointer" : ""}`}
-            onClick={hasExternalStream ? () => setIsExpanded(!isExpanded) : undefined}
-          >
+          <div className="absolute inset-0 flex items-center justify-center">
             {isOnline ? (
               hasExternalStream ? (
-                <>
-                  <iframe
-                    src={streamUrl}
-                    className="w-full h-full border-0 pointer-events-none"
-                    title={`${cameraId} Live Feed`}
-                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen"
-                    allowFullScreen
-                  />
-                  {/* Play overlay for easy access */}
-                  {!isExpanded && (
-                    <div className="absolute inset-0 flex items-center justify-center bg-black/30 opacity-0 group-hover:opacity-100 transition-opacity">
-                      <div className="bg-primary/90 rounded-full p-4 shadow-lg">
-                        <Play className="h-8 w-8 text-primary-foreground" fill="currentColor" />
-                      </div>
+                iframeError ? (
+                  <div className="w-full h-full bg-gradient-to-br from-slate-800 to-slate-900 flex items-center justify-center">
+                    <div className="text-center p-4">
+                      <Video className="h-12 w-12 text-muted-foreground/50 mx-auto mb-3" />
+                      <p className="text-sm text-muted-foreground mb-3">Stream cannot be embedded</p>
+                      <Button onClick={openInNewTab} className="gap-2">
+                        <ExternalLink className="h-4 w-4" />
+                        Open Stream in New Tab
+                      </Button>
                     </div>
-                  )}
-                </>
+                  </div>
+                ) : (
+                  <>
+                    <iframe
+                      src={streamUrl}
+                      className="w-full h-full border-0"
+                      title={`${cameraId} Live Feed`}
+                      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen"
+                      allowFullScreen
+                      onError={() => setIframeError(true)}
+                    />
+                    {/* Play overlay for easy access */}
+                    {!isExpanded && (
+                      <div 
+                        className="absolute inset-0 flex items-center justify-center bg-black/30 opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer"
+                        onClick={() => setIsExpanded(true)}
+                      >
+                        <div className="bg-primary/90 rounded-full p-4 shadow-lg">
+                          <Play className="h-8 w-8 text-primary-foreground" fill="currentColor" />
+                        </div>
+                      </div>
+                    )}
+                  </>
+                )
               ) : (
                 <div className="w-full h-full bg-gradient-to-br from-slate-800 to-slate-900 flex items-center justify-center">
                   <div className="text-center">
@@ -186,15 +208,26 @@ const CameraFeed = ({ cameraId, location, isOnline, hasAlert, isPTZ, streamUrl, 
                   </Button>
                 )}
                 {hasExternalStream && (
-                  <Button
-                    size="sm"
-                    variant="ghost"
-                    onClick={() => setIsExpanded(!isExpanded)}
-                    className="h-8 px-2 hover:bg-control-hover text-foreground"
-                  >
-                    <Play className="h-4 w-4 mr-1" />
-                    {isExpanded ? "Minimize" : "Open"}
-                  </Button>
+                  <>
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      onClick={() => setIsExpanded(!isExpanded)}
+                      className="h-8 px-2 hover:bg-control-hover text-foreground"
+                    >
+                      <Play className="h-4 w-4 mr-1" />
+                      {isExpanded ? "Minimize" : "Expand"}
+                    </Button>
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      onClick={openInNewTab}
+                      className="h-8 px-2 hover:bg-control-hover text-foreground"
+                    >
+                      <ExternalLink className="h-4 w-4 mr-1" />
+                      New Tab
+                    </Button>
+                  </>
                 )}
               </div>
               <Button

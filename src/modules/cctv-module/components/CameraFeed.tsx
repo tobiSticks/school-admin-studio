@@ -60,16 +60,29 @@ const CameraFeed = ({ cameraId, location, isOnline, hasAlert, isPTZ, streamUrl, 
         {/* Camera Feed Area */}
         <div className={`relative bg-gradient-to-br from-camera-bg to-background ${isExpanded ? "h-[500px]" : "aspect-video"}`}>
           {/* Video Feed */}
-          <div className="absolute inset-0 flex items-center justify-center">
+          <div 
+            className={`absolute inset-0 flex items-center justify-center ${hasExternalStream ? "cursor-pointer" : ""}`}
+            onClick={hasExternalStream ? () => setIsExpanded(!isExpanded) : undefined}
+          >
             {isOnline ? (
               hasExternalStream ? (
-                <iframe
-                  src={streamUrl}
-                  className="w-full h-full border-0"
-                  title={`${cameraId} Live Feed`}
-                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                  sandbox="allow-scripts allow-same-origin"
-                />
+                <>
+                  <iframe
+                    src={streamUrl}
+                    className="w-full h-full border-0 pointer-events-none"
+                    title={`${cameraId} Live Feed`}
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen"
+                    allowFullScreen
+                  />
+                  {/* Play overlay for easy access */}
+                  {!isExpanded && (
+                    <div className="absolute inset-0 flex items-center justify-center bg-black/30 opacity-0 group-hover:opacity-100 transition-opacity">
+                      <div className="bg-primary/90 rounded-full p-4 shadow-lg">
+                        <Play className="h-8 w-8 text-primary-foreground" fill="currentColor" />
+                      </div>
+                    </div>
+                  )}
+                </>
               ) : (
                 <div className="w-full h-full bg-gradient-to-br from-slate-800 to-slate-900 flex items-center justify-center">
                   <div className="text-center">
@@ -79,7 +92,7 @@ const CameraFeed = ({ cameraId, location, isOnline, hasAlert, isPTZ, streamUrl, 
                       size="sm" 
                       variant="outline" 
                       className="mt-2 text-xs"
-                      onClick={() => setIsEditingUrl(true)}
+                      onClick={(e) => { e.stopPropagation(); setIsEditingUrl(true); }}
                     >
                       <Link className="h-3 w-3 mr-1" />
                       Add Stream URL

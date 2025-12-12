@@ -30,6 +30,7 @@ import {
   CreditCard,
   CalendarDays,
   Upload,
+  ArrowLeft,
 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 
@@ -82,8 +83,14 @@ export default function StudentPortalDashboard() {
               <Badge variant="outline">{studentProfile.class} - {studentProfile.section}</Badge>
               <Badge variant="outline">Roll No: {studentProfile.rollNumber}</Badge>
             </div>
-          </div>
         </div>
+        {activeTab !== 'overview' && (
+          <Button variant="outline" onClick={() => setActiveTab('overview')}>
+            <ArrowLeft className="h-4 w-4 mr-2" />
+            Back to Dashboard
+          </Button>
+        )}
+      </div>
       </div>
 
       {/* Stats Cards */}

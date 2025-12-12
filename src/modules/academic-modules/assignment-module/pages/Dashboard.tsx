@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { AssignmentProvider, useAssignment } from '../contexts/AssignmentContext';
 import { StudentAssignmentList } from '../components/StudentAssignmentList';
 import { AssignmentAttempt } from '../components/AssignmentAttempt';
@@ -11,6 +12,10 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Badge } from '@/components/ui/badge';
 import { Plus, BookOpen, Users, Clock, CheckCircle, Eye } from 'lucide-react';
 import { format } from 'date-fns';
+
+interface AssignmentDashboardProps {
+  role?: 'student' | 'teacher';
+}
 
 type ViewState = 
   | { type: 'list' }
@@ -119,6 +124,14 @@ function AssignmentDashboardContent() {
   );
 }
 
-export default function AssignmentDashboard() {
-  return <AssignmentProvider><AssignmentDashboardContent /></AssignmentProvider>;
+export default function AssignmentDashboard({ role }: AssignmentDashboardProps) {
+  const [searchParams] = useSearchParams();
+  const urlRole = searchParams.get('role') as 'student' | 'teacher' | null;
+  const effectiveRole = role || urlRole || 'teacher';
+  
+  return (
+    <AssignmentProvider userRole={effectiveRole}>
+      <AssignmentDashboardContent />
+    </AssignmentProvider>
+  );
 }

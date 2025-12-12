@@ -304,7 +304,7 @@ export default function StudentPortalDashboard() {
         <TabsContent value="assignments" className="space-y-4">
           <div className="flex items-center justify-between mb-4">
             <p className="text-sm text-muted-foreground">View and complete your assignments</p>
-            <Button onClick={() => window.location.href = '/academic/assignments'}>
+            <Button onClick={() => window.location.href = '/academic/assignments?role=student'}>
               <BookOpen className="h-4 w-4 mr-2" />
               Go to Assignments Module
             </Button>

@@ -1,6 +1,14 @@
 import React, { createContext, useContext, useState, ReactNode } from 'react';
 import { Assignment, Submission, StudentAnswer, AssignmentContextType } from '../types';
 
+interface AssignmentProviderProps {
+  children: ReactNode;
+  userRole?: 'student' | 'teacher';
+  userId?: string;
+  userName?: string;
+  userClass?: string;
+}
+
 const mockAssignments: Assignment[] = [
   {
     id: 'assign-1',
@@ -96,15 +104,21 @@ const mockSubmissions: Submission[] = [
 
 const AssignmentContext = createContext<AssignmentContextType | undefined>(undefined);
 
-export function AssignmentProvider({ children }: { children: ReactNode }) {
+export function AssignmentProvider({ 
+  children, 
+  userRole = 'teacher',
+  userId,
+  userName,
+  userClass = 'JSS 2A'
+}: AssignmentProviderProps) {
   const [assignments, setAssignments] = useState<Assignment[]>(mockAssignments);
   const [submissions, setSubmissions] = useState<Submission[]>(mockSubmissions);
   
-  // For demo: Toggle between 'student' and 'teacher' to test both views
-  const [currentUserRole] = useState<'student' | 'teacher'>('teacher');
-  const [currentUserId] = useState('teacher-1');
-  const [currentUserName] = useState('Mr. Johnson');
-  const [currentUserClass] = useState('JSS 2A');
+  // Use props or defaults based on role
+  const currentUserRole = userRole;
+  const currentUserId = userId || (userRole === 'student' ? 'student-1' : 'teacher-1');
+  const currentUserName = userName || (userRole === 'student' ? 'Current Student' : 'Mr. Johnson');
+  const currentUserClass = userClass;
   
   // Teacher-specific information
   const [teacherSubject] = useState('Mathematics'); // The subject this teacher teaches

@@ -290,125 +290,173 @@ const TeacherPortalDashboard = () => {
           </TabsContent>
 
           {/* Classes Tab */}
-          <TabsContent value="classes" className="space-y-6">
-            {/* Summary Stats */}
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-              <Card>
-                <CardContent className="pt-4 flex items-center gap-3">
-                  <div className="p-2 rounded-lg bg-primary/10 text-primary">
-                    <BookOpen className="h-5 w-5" />
+          <TabsContent value="classes" className="space-y-8">
+            {/* Hero Summary Section */}
+            <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-primary/10 via-primary/5 to-background border p-6 md:p-8">
+              <div className="absolute top-0 right-0 w-64 h-64 bg-primary/5 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2" />
+              <div className="relative">
+                <h2 className="text-2xl font-bold mb-2">My Classes Overview</h2>
+                <p className="text-muted-foreground mb-6">Track performance and manage your teaching assignments</p>
+                
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                  <div className="bg-background/80 backdrop-blur-sm rounded-xl p-4 border shadow-sm">
+                    <div className="flex items-center gap-3">
+                      <div className="p-2.5 rounded-xl bg-primary/10">
+                        <BookOpen className="h-5 w-5 text-primary" />
+                      </div>
+                      <div>
+                        <div className="text-2xl font-bold">{classes.length}</div>
+                        <div className="text-xs text-muted-foreground">Classes</div>
+                      </div>
+                    </div>
                   </div>
-                  <div>
-                    <div className="text-2xl font-bold">{classes.length}</div>
-                    <div className="text-xs text-muted-foreground">Total Classes</div>
+                  <div className="bg-background/80 backdrop-blur-sm rounded-xl p-4 border shadow-sm">
+                    <div className="flex items-center gap-3">
+                      <div className="p-2.5 rounded-xl bg-emerald-500/10">
+                        <Users className="h-5 w-5 text-emerald-600 dark:text-emerald-400" />
+                      </div>
+                      <div>
+                        <div className="text-2xl font-bold">{classes.reduce((acc, c) => acc + c.totalStudents, 0)}</div>
+                        <div className="text-xs text-muted-foreground">Students</div>
+                      </div>
+                    </div>
                   </div>
-                </CardContent>
-              </Card>
-              <Card>
-                <CardContent className="pt-4 flex items-center gap-3">
-                  <div className="p-2 rounded-lg bg-green-100 text-green-600 dark:bg-green-900/30 dark:text-green-400">
-                    <Users className="h-5 w-5" />
+                  <div className="bg-background/80 backdrop-blur-sm rounded-xl p-4 border shadow-sm">
+                    <div className="flex items-center gap-3">
+                      <div className="p-2.5 rounded-xl bg-blue-500/10">
+                        <TrendingUp className="h-5 w-5 text-blue-600 dark:text-blue-400" />
+                      </div>
+                      <div>
+                        <div className="text-2xl font-bold">{(classes.reduce((acc, c) => acc + c.averageScore, 0) / classes.length).toFixed(0)}%</div>
+                        <div className="text-xs text-muted-foreground">Avg Score</div>
+                      </div>
+                    </div>
                   </div>
-                  <div>
-                    <div className="text-2xl font-bold">{classes.reduce((acc, c) => acc + c.totalStudents, 0)}</div>
-                    <div className="text-xs text-muted-foreground">Total Students</div>
+                  <div className="bg-background/80 backdrop-blur-sm rounded-xl p-4 border shadow-sm">
+                    <div className="flex items-center gap-3">
+                      <div className="p-2.5 rounded-xl bg-violet-500/10">
+                        <GraduationCap className="h-5 w-5 text-violet-600 dark:text-violet-400" />
+                      </div>
+                      <div>
+                        <div className="text-2xl font-bold">{[...new Set(classes.map(c => c.subject))].length}</div>
+                        <div className="text-xs text-muted-foreground">Subjects</div>
+                      </div>
+                    </div>
                   </div>
-                </CardContent>
-              </Card>
-              <Card>
-                <CardContent className="pt-4 flex items-center gap-3">
-                  <div className="p-2 rounded-lg bg-blue-100 text-blue-600 dark:bg-blue-900/30 dark:text-blue-400">
-                    <TrendingUp className="h-5 w-5" />
-                  </div>
-                  <div>
-                    <div className="text-2xl font-bold">{(classes.reduce((acc, c) => acc + c.averageScore, 0) / classes.length).toFixed(1)}%</div>
-                    <div className="text-xs text-muted-foreground">Overall Avg</div>
-                  </div>
-                </CardContent>
-              </Card>
-              <Card>
-                <CardContent className="pt-4 flex items-center gap-3">
-                  <div className="p-2 rounded-lg bg-purple-100 text-purple-600 dark:bg-purple-900/30 dark:text-purple-400">
-                    <GraduationCap className="h-5 w-5" />
-                  </div>
-                  <div>
-                    <div className="text-2xl font-bold">{[...new Set(classes.map(c => c.subject))].length}</div>
-                    <div className="text-xs text-muted-foreground">Subjects</div>
-                  </div>
-                </CardContent>
-              </Card>
+                </div>
+              </div>
             </div>
 
-            {/* Group Classes by Subject */}
-            {(() => {
-              const subjects = [...new Set(classes.map(c => c.subject))];
-              return subjects.map(subject => {
-                const subjectClasses = classes.filter(c => c.subject === subject);
-                return (
-                  <Card key={subject}>
-                    <CardHeader className="pb-3">
+            {/* Classes by Subject */}
+            <div className="space-y-6">
+              {(() => {
+                const subjects = [...new Set(classes.map(c => c.subject))];
+                const subjectColors = [
+                  { bg: 'bg-blue-500/10', text: 'text-blue-600 dark:text-blue-400', border: 'border-blue-500/20' },
+                  { bg: 'bg-emerald-500/10', text: 'text-emerald-600 dark:text-emerald-400', border: 'border-emerald-500/20' },
+                  { bg: 'bg-violet-500/10', text: 'text-violet-600 dark:text-violet-400', border: 'border-violet-500/20' },
+                  { bg: 'bg-amber-500/10', text: 'text-amber-600 dark:text-amber-400', border: 'border-amber-500/20' },
+                  { bg: 'bg-rose-500/10', text: 'text-rose-600 dark:text-rose-400', border: 'border-rose-500/20' },
+                ];
+                
+                return subjects.map((subject, idx) => {
+                  const subjectClasses = classes.filter(c => c.subject === subject);
+                  const color = subjectColors[idx % subjectColors.length];
+                  const avgScore = subjectClasses.reduce((acc, c) => acc + c.averageScore, 0) / subjectClasses.length;
+                  
+                  return (
+                    <div key={subject} className="space-y-4">
                       <div className="flex items-center justify-between">
                         <div className="flex items-center gap-3">
-                          <div className="p-2.5 rounded-xl bg-primary/10">
-                            <BookOpen className="h-5 w-5 text-primary" />
+                          <div className={`p-2.5 rounded-xl ${color.bg}`}>
+                            <BookOpen className={`h-5 w-5 ${color.text}`} />
                           </div>
                           <div>
-                            <CardTitle className="text-lg">{subject}</CardTitle>
-                            <CardDescription>{subjectClasses.length} {subjectClasses.length === 1 ? 'class' : 'classes'} • {subjectClasses.reduce((acc, c) => acc + c.totalStudents, 0)} students</CardDescription>
+                            <h3 className="text-lg font-semibold">{subject}</h3>
+                            <p className="text-sm text-muted-foreground">
+                              {subjectClasses.length} {subjectClasses.length === 1 ? 'class' : 'classes'} • {subjectClasses.reduce((acc, c) => acc + c.totalStudents, 0)} students
+                            </p>
                           </div>
                         </div>
-                        <Badge variant="secondary" className="text-sm">
-                          Avg: {(subjectClasses.reduce((acc, c) => acc + c.averageScore, 0) / subjectClasses.length).toFixed(1)}%
-                        </Badge>
+                        <div className={`px-3 py-1.5 rounded-full text-sm font-medium ${color.bg} ${color.text}`}>
+                          {avgScore.toFixed(0)}% avg
+                        </div>
                       </div>
-                    </CardHeader>
-                    <CardContent>
+                      
                       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-                        {subjectClasses.map((classInfo) => (
-                          <div key={classInfo.id} className="border rounded-lg p-4 hover:bg-muted/50 transition-colors">
-                            <div className="flex items-start justify-between mb-3">
-                              <div>
-                                <h4 className="font-semibold">{classInfo.level} {classInfo.arm}</h4>
-                                <p className="text-sm text-muted-foreground">{classInfo.totalStudents} students</p>
-                              </div>
-                              <Badge 
-                                variant={classInfo.averageScore >= 70 ? 'default' : classInfo.averageScore >= 50 ? 'secondary' : 'destructive'}
-                              >
-                                {classInfo.averageScore.toFixed(1)}%
-                              </Badge>
-                            </div>
-                            
-                            <div className="space-y-2 mb-4">
-                              <div className="flex justify-between text-sm">
-                                <span className="text-muted-foreground">Performance</span>
-                                <span className="font-medium">{classInfo.averageScore >= 70 ? 'Excellent' : classInfo.averageScore >= 50 ? 'Good' : 'Needs Attention'}</span>
-                              </div>
-                              <Progress value={classInfo.averageScore} className="h-2" />
-                            </div>
+                        {subjectClasses.map((classInfo) => {
+                          const performanceLevel = classInfo.averageScore >= 70 ? 'excellent' : classInfo.averageScore >= 50 ? 'good' : 'attention';
+                          const performanceConfig = {
+                            excellent: { label: 'Excellent', color: 'text-emerald-600 dark:text-emerald-400', bg: 'bg-emerald-500/10', badge: 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20' },
+                            good: { label: 'Good', color: 'text-blue-600 dark:text-blue-400', bg: 'bg-blue-500/10', badge: 'bg-blue-500/10 text-blue-600 dark:text-blue-400 border-blue-500/20' },
+                            attention: { label: 'Needs Attention', color: 'text-amber-600 dark:text-amber-400', bg: 'bg-amber-500/10', badge: 'bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/20' }
+                          };
+                          const config = performanceConfig[performanceLevel];
+                          
+                          return (
+                            <Card key={classInfo.id} className="group overflow-hidden hover:shadow-lg transition-all duration-300 hover:-translate-y-1 border-muted/50">
+                              <CardContent className="p-0">
+                                <div className={`h-1.5 ${config.bg}`}>
+                                  <div 
+                                    className={`h-full transition-all duration-500 ${performanceLevel === 'excellent' ? 'bg-emerald-500' : performanceLevel === 'good' ? 'bg-blue-500' : 'bg-amber-500'}`}
+                                    style={{ width: `${classInfo.averageScore}%` }}
+                                  />
+                                </div>
+                                <div className="p-5">
+                                  <div className="flex items-start justify-between mb-4">
+                                    <div>
+                                      <h4 className="font-semibold text-lg group-hover:text-primary transition-colors">
+                                        {classInfo.level} {classInfo.arm}
+                                      </h4>
+                                      <div className="flex items-center gap-2 mt-1">
+                                        <Users className="h-3.5 w-3.5 text-muted-foreground" />
+                                        <span className="text-sm text-muted-foreground">{classInfo.totalStudents} students</span>
+                                      </div>
+                                    </div>
+                                    <div className={`px-2.5 py-1 rounded-lg text-sm font-semibold border ${config.badge}`}>
+                                      {classInfo.averageScore.toFixed(0)}%
+                                    </div>
+                                  </div>
+                                  
+                                  <div className="space-y-3 mb-4">
+                                    <div className="flex items-center justify-between">
+                                      <span className="text-sm text-muted-foreground">Performance</span>
+                                      <span className={`text-sm font-medium ${config.color}`}>{config.label}</span>
+                                    </div>
+                                    <div className={`h-2 rounded-full ${config.bg} overflow-hidden`}>
+                                      <div 
+                                        className={`h-full rounded-full transition-all duration-700 ${performanceLevel === 'excellent' ? 'bg-emerald-500' : performanceLevel === 'good' ? 'bg-blue-500' : 'bg-amber-500'}`}
+                                        style={{ width: `${classInfo.averageScore}%` }}
+                                      />
+                                    </div>
+                                  </div>
 
-                            <div className="flex items-center gap-2 text-sm text-muted-foreground mb-4">
-                              <Calendar className="h-4 w-4" />
-                              <span>Next: {formatDate(classInfo.nextLesson)}</span>
-                            </div>
+                                  <div className="flex items-center gap-2 text-sm text-muted-foreground mb-5 pb-4 border-b">
+                                    <Calendar className="h-4 w-4" />
+                                    <span>Next lesson: {formatDate(classInfo.nextLesson)}</span>
+                                  </div>
 
-                            <div className="flex gap-2">
-                              <Button variant="outline" size="sm" className="flex-1">
-                                <Eye className="h-4 w-4 mr-1" />
-                                View
-                              </Button>
-                              <Button variant="outline" size="sm" className="flex-1">
-                                <FileText className="h-4 w-4 mr-1" />
-                                Report
-                              </Button>
-                            </div>
-                          </div>
-                        ))}
+                                  <div className="flex gap-2">
+                                    <Button variant="default" size="sm" className="flex-1 shadow-sm">
+                                      <Eye className="h-4 w-4 mr-1.5" />
+                                      View Class
+                                    </Button>
+                                    <Button variant="outline" size="sm" className="flex-1">
+                                      <FileText className="h-4 w-4 mr-1.5" />
+                                      Report
+                                    </Button>
+                                  </div>
+                                </div>
+                              </CardContent>
+                            </Card>
+                          );
+                        })}
                       </div>
-                    </CardContent>
-                  </Card>
-                );
-              });
-            })()}
+                    </div>
+                  );
+                });
+              })()}
+            </div>
           </TabsContent>
 
           {/* Students Tab */}

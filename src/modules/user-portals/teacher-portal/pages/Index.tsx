@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { useTeacherPortal } from '../contexts/TeacherPortalContext';
 import { StatCard } from '../components/StatCard';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
@@ -19,9 +20,111 @@ import {
   TrendingUp,
   Plus,
   Download,
-  Eye
+  Eye,
+  ArrowLeft
 } from 'lucide-react';
 import { formatDate, getGradeFromScore, getAttendancePercentage, getSubmissionRate, getBehaviorColor, getStatusColor } from '../lib/utils';
+import { AssignmentProvider, useAssignment } from '@/modules/academic-modules/assignment-module/contexts/AssignmentContext';
+import { TeacherCreateAssignment } from '@/modules/academic-modules/assignment-module/components/TeacherCreateAssignment';
+import { TeacherSubmissionsList } from '@/modules/academic-modules/assignment-module/components/TeacherSubmissionsList';
+import { format } from 'date-fns';
+
+type AssignmentViewState = 
+  | { type: 'list' }
+  | { type: 'create' }
+  | { type: 'submissions'; assignmentId: string };
+
+function EmbeddedTeacherAssignments() {
+  const { assignments, submissions } = useAssignment();
+  const [view, setView] = useState<AssignmentViewState>({ type: 'list' });
+
+  if (view.type === 'create') {
+    return <TeacherCreateAssignment onBack={() => setView({ type: 'list' })} />;
+  }
+
+  if (view.type === 'submissions') {
+    const assignment = assignments.find(a => a.id === view.assignmentId);
+    if (assignment) {
+      return <TeacherSubmissionsList assignment={assignment} onBack={() => setView({ type: 'list' })} />;
+    }
+  }
+
+  const teacherAssignments = assignments.filter(a => a.teacherId === 'teacher-1');
+  
+  return (
+    <div className="space-y-4">
+      <div className="flex items-center justify-between">
+        <p className="text-sm text-muted-foreground">Create and manage assignments for your classes</p>
+        <Button onClick={() => setView({ type: 'create' })}>
+          <Plus className="h-4 w-4 mr-2" />
+          Create Assignment
+        </Button>
+      </div>
+      
+      <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+        {[
+          { icon: BookOpen, label: 'Total', value: teacherAssignments.length, color: 'bg-primary/10 text-primary' },
+          { icon: CheckCircle2, label: 'Published', value: teacherAssignments.filter(a => a.status === 'published').length, color: 'bg-green-100 text-green-600' },
+          { icon: Users, label: 'Submissions', value: submissions.filter(s => teacherAssignments.some(a => a.id === s.assignmentId)).length, color: 'bg-blue-100 text-blue-600' },
+          { icon: Clock, label: 'Pending Review', value: submissions.filter(s => s.status === 'submitted').length, color: 'bg-orange-100 text-orange-600' }
+        ].map(stat => (
+          <Card key={stat.label}>
+            <CardContent className="pt-4 flex items-center gap-3">
+              <div className={`p-2 rounded-lg ${stat.color}`}>
+                <stat.icon className="h-5 w-5" />
+              </div>
+              <div>
+                <div className="text-2xl font-bold">{stat.value}</div>
+                <div className="text-xs text-muted-foreground">{stat.label}</div>
+              </div>
+            </CardContent>
+          </Card>
+        ))}
+      </div>
+
+      <div className="grid gap-4">
+        {teacherAssignments.length === 0 ? (
+          <Card>
+            <CardContent className="py-8 text-center text-muted-foreground">
+              No assignments yet. Click "Create Assignment" to get started.
+            </CardContent>
+          </Card>
+        ) : (
+          teacherAssignments.map(a => (
+            <Card key={a.id} className="hover:shadow-md transition-shadow">
+              <CardHeader className="pb-2">
+                <div className="flex justify-between">
+                  <div>
+                    <CardTitle className="text-lg">{a.title}</CardTitle>
+                    <CardDescription>{a.subject} • {a.class}</CardDescription>
+                  </div>
+                  <Badge variant={a.status === 'published' ? 'default' : 'secondary'}>{a.status}</Badge>
+                </div>
+              </CardHeader>
+              <CardContent>
+                <div className="flex items-center gap-4 text-sm text-muted-foreground mb-4">
+                  <span className="flex items-center gap-1"><Clock className="h-4 w-4" />{a.duration}min</span>
+                  <span className="flex items-center gap-1"><BookOpen className="h-4 w-4" />{a.questions.length} questions</span>
+                  <span className="ml-auto">Due: {format(new Date(a.dueDate), 'MMM dd, yyyy')}</span>
+                </div>
+                <div className="text-xs text-muted-foreground mb-3 border-t pt-2">
+                  <div>Created by: <span className="font-medium">{a.createdByName}</span> on {format(new Date(a.createdAt), 'MMM dd, yyyy')}</div>
+                  {a.updatedAt && (
+                    <div>Last updated by: <span className="font-medium">{a.updatedByName}</span></div>
+                  )}
+                </div>
+                <Button variant="outline" size="sm" onClick={() => setView({ type: 'submissions', assignmentId: a.id })}>
+                  <Eye className="h-4 w-4 mr-1" />
+                  View Submissions
+                </Button>
+              </CardContent>
+            </Card>
+          ))
+        )}
+      </div>
+    </div>
+  );
+}
 
 const TeacherPortalDashboard = () => {
   const { 
@@ -264,62 +367,11 @@ const TeacherPortalDashboard = () => {
             </Card>
           </TabsContent>
 
-          {/* Assignments Tab */}
+          {/* Assignments Tab - Embedded Assignment Module */}
           <TabsContent value="assignments" className="space-y-4">
-            <div className="flex items-center justify-between mb-4">
-              <p className="text-sm text-muted-foreground">Manage your assignments and track submissions</p>
-              <Button onClick={() => window.location.href = '/academic/assignments?role=teacher'}>
-                <Plus className="h-4 w-4 mr-2" />
-                Go to Assignments Module
-              </Button>
-            </div>
-            <div className="grid gap-4">
-              {assignments.map((assignment) => {
-                const submissionRate = getSubmissionRate(assignment.totalSubmissions, assignment.totalStudents);
-                return (
-                  <Card key={assignment.id}>
-                    <CardHeader>
-                      <div className="flex items-start justify-between">
-                        <div>
-                          <CardTitle>{assignment.title}</CardTitle>
-                          <CardDescription>
-                            {assignment.class} - {assignment.subject}
-                          </CardDescription>
-                        </div>
-                        <Badge className={getStatusColor(assignment.status)}>
-                          {assignment.status}
-                        </Badge>
-                      </div>
-                    </CardHeader>
-                    <CardContent className="space-y-4">
-                      <div className="flex items-center justify-between">
-                        <span className="text-sm text-muted-foreground">Due Date</span>
-                        <span className="font-medium">{formatDate(assignment.dueDate)}</span>
-                      </div>
-                      <div className="space-y-2">
-                        <div className="flex items-center justify-between text-sm">
-                          <span className="text-muted-foreground">Submissions</span>
-                          <span className="font-medium">
-                            {assignment.totalSubmissions}/{assignment.totalStudents} ({submissionRate}%)
-                          </span>
-                        </div>
-                        <Progress value={submissionRate} className="h-2" />
-                      </div>
-                      <div className="flex gap-2">
-                        <Button variant="outline" size="sm">
-                          <Eye className="h-4 w-4 mr-1" />
-                          View Submissions
-                        </Button>
-                        <Button variant="outline" size="sm">
-                          <FileText className="h-4 w-4 mr-1" />
-                          Grade
-                        </Button>
-                      </div>
-                    </CardContent>
-                  </Card>
-                );
-              })}
-            </div>
+            <AssignmentProvider userRole="teacher">
+              <EmbeddedTeacherAssignments />
+            </AssignmentProvider>
           </TabsContent>
 
           {/* Lesson Plans Tab */}

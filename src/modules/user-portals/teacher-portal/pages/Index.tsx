@@ -127,6 +127,7 @@ function EmbeddedTeacherAssignments() {
 }
 
 const TeacherPortalDashboard = () => {
+  const [activeTab, setActiveTab] = useState('overview');
   const { 
     stats, 
     classes, 
@@ -183,7 +184,15 @@ const TeacherPortalDashboard = () => {
         </div>
 
         {/* Main Content Tabs */}
-        <Tabs defaultValue="overview" className="space-y-4">
+        <Tabs value={activeTab} defaultValue="overview" className="space-y-4" onValueChange={(value) => setActiveTab(value)}>
+          <div className="flex items-center gap-4">
+            {activeTab !== 'overview' && (
+              <Button variant="ghost" size="sm" onClick={() => setActiveTab('overview')}>
+                <ArrowLeft className="h-4 w-4 mr-2" />
+                Back to Dashboard
+              </Button>
+            )}
+          </div>
           <TabsList>
             <TabsTrigger value="overview">Overview</TabsTrigger>
             <TabsTrigger value="classes">Classes</TabsTrigger>

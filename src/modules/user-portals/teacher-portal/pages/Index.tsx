@@ -460,50 +460,170 @@ const TeacherPortalDashboard = () => {
           </TabsContent>
 
           {/* Students Tab */}
-          <TabsContent value="students" className="space-y-4">
-            <Card>
-              <CardHeader>
-                <CardTitle>Student List</CardTitle>
-                <CardDescription>View and manage student information</CardDescription>
-              </CardHeader>
-              <CardContent>
-                <div className="space-y-4">
-                  {students.map((student) => (
-                    <div key={student.id} className="flex items-center justify-between p-4 border rounded-lg">
-                      <div className="flex items-center gap-4">
-                        <div className="h-10 w-10 rounded-full bg-primary/10 flex items-center justify-center">
-                          <GraduationCap className="h-5 w-5 text-primary" />
-                        </div>
-                        <div>
-                          <p className="font-medium">{student.name}</p>
-                          <p className="text-sm text-muted-foreground">{student.admissionNo} - {student.class}</p>
-                        </div>
+          <TabsContent value="students" className="space-y-8">
+            {/* Hero Summary */}
+            <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-emerald-500/10 via-emerald-500/5 to-background border p-6 md:p-8">
+              <div className="absolute top-0 right-0 w-64 h-64 bg-emerald-500/5 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2" />
+              <div className="relative">
+                <h2 className="text-2xl font-bold mb-2">My Students</h2>
+                <p className="text-muted-foreground mb-6">View students organized by the classes you teach</p>
+                
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                  <div className="bg-background/80 backdrop-blur-sm rounded-xl p-4 border shadow-sm">
+                    <div className="flex items-center gap-3">
+                      <div className="p-2.5 rounded-xl bg-emerald-500/10">
+                        <Users className="h-5 w-5 text-emerald-600 dark:text-emerald-400" />
                       </div>
-                      <div className="flex items-center gap-6">
-                        <div className="text-center">
-                          <p className="text-sm text-muted-foreground">Avg. Score</p>
-                          <p className="font-bold">{student.averageScore.toFixed(1)}%</p>
-                        </div>
-                        <div className="text-center">
-                          <p className="text-sm text-muted-foreground">Attendance</p>
-                          <p className="font-bold">{student.attendance}%</p>
-                        </div>
-                        <div className="text-center">
-                          <p className="text-sm text-muted-foreground">Behavior</p>
-                          <p className={`font-bold capitalize ${getBehaviorColor(student.behavior)}`}>
-                            {student.behavior}
-                          </p>
-                        </div>
-                        <Button variant="outline" size="sm">
-                          <Eye className="h-4 w-4 mr-1" />
-                          View
-                        </Button>
+                      <div>
+                        <div className="text-2xl font-bold">{students.length}</div>
+                        <div className="text-xs text-muted-foreground">Total Students</div>
                       </div>
                     </div>
-                  ))}
+                  </div>
+                  <div className="bg-background/80 backdrop-blur-sm rounded-xl p-4 border shadow-sm">
+                    <div className="flex items-center gap-3">
+                      <div className="p-2.5 rounded-xl bg-blue-500/10">
+                        <BookOpen className="h-5 w-5 text-blue-600 dark:text-blue-400" />
+                      </div>
+                      <div>
+                        <div className="text-2xl font-bold">{classes.length}</div>
+                        <div className="text-xs text-muted-foreground">Classes</div>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="bg-background/80 backdrop-blur-sm rounded-xl p-4 border shadow-sm">
+                    <div className="flex items-center gap-3">
+                      <div className="p-2.5 rounded-xl bg-violet-500/10">
+                        <TrendingUp className="h-5 w-5 text-violet-600 dark:text-violet-400" />
+                      </div>
+                      <div>
+                        <div className="text-2xl font-bold">{(students.reduce((acc, s) => acc + s.averageScore, 0) / students.length).toFixed(0)}%</div>
+                        <div className="text-xs text-muted-foreground">Avg Score</div>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="bg-background/80 backdrop-blur-sm rounded-xl p-4 border shadow-sm">
+                    <div className="flex items-center gap-3">
+                      <div className="p-2.5 rounded-xl bg-amber-500/10">
+                        <CheckCircle2 className="h-5 w-5 text-amber-600 dark:text-amber-400" />
+                      </div>
+                      <div>
+                        <div className="text-2xl font-bold">{(students.reduce((acc, s) => acc + s.attendance, 0) / students.length).toFixed(0)}%</div>
+                        <div className="text-xs text-muted-foreground">Avg Attendance</div>
+                      </div>
+                    </div>
+                  </div>
                 </div>
-              </CardContent>
-            </Card>
+              </div>
+            </div>
+
+            {/* Classes with Students */}
+            <div className="space-y-6">
+              {(() => {
+                const subjectColors = [
+                  { bg: 'bg-blue-500/10', text: 'text-blue-600 dark:text-blue-400', border: 'border-blue-500/20', cardBg: 'hover:bg-blue-500/5' },
+                  { bg: 'bg-emerald-500/10', text: 'text-emerald-600 dark:text-emerald-400', border: 'border-emerald-500/20', cardBg: 'hover:bg-emerald-500/5' },
+                  { bg: 'bg-violet-500/10', text: 'text-violet-600 dark:text-violet-400', border: 'border-violet-500/20', cardBg: 'hover:bg-violet-500/5' },
+                  { bg: 'bg-amber-500/10', text: 'text-amber-600 dark:text-amber-400', border: 'border-amber-500/20', cardBg: 'hover:bg-amber-500/5' },
+                  { bg: 'bg-rose-500/10', text: 'text-rose-600 dark:text-rose-400', border: 'border-rose-500/20', cardBg: 'hover:bg-rose-500/5' },
+                ];
+
+                return classes.map((classInfo, idx) => {
+                  const color = subjectColors[idx % subjectColors.length];
+                  const classStudents = students.filter(s => s.class === classInfo.name);
+                  const classAvgScore = classStudents.length > 0 
+                    ? classStudents.reduce((acc, s) => acc + s.averageScore, 0) / classStudents.length 
+                    : 0;
+
+                  return (
+                    <Card key={classInfo.id} className={`overflow-hidden transition-all duration-300 ${color.cardBg}`}>
+                      <CardHeader className={`${color.bg} border-b ${color.border}`}>
+                        <div className="flex items-center justify-between">
+                          <div className="flex items-center gap-3">
+                            <div className={`p-2.5 rounded-xl bg-background/80`}>
+                              <BookOpen className={`h-5 w-5 ${color.text}`} />
+                            </div>
+                            <div>
+                              <CardTitle className="text-lg">{classInfo.name}</CardTitle>
+                              <CardDescription className="flex items-center gap-2">
+                                <span>{classInfo.subject}</span>
+                                <span>•</span>
+                                <span>{classInfo.level} {classInfo.arm}</span>
+                              </CardDescription>
+                            </div>
+                          </div>
+                          <div className="flex items-center gap-4">
+                            <div className="text-right">
+                              <div className="text-sm text-muted-foreground">Students</div>
+                              <div className="text-xl font-bold">{classStudents.length}</div>
+                            </div>
+                            <div className="text-right">
+                              <div className="text-sm text-muted-foreground">Avg Score</div>
+                              <div className={`text-xl font-bold ${classAvgScore >= 70 ? 'text-emerald-600' : classAvgScore >= 50 ? 'text-amber-600' : 'text-red-600'}`}>
+                                {classAvgScore.toFixed(0)}%
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      </CardHeader>
+                      <CardContent className="p-4">
+                        {classStudents.length === 0 ? (
+                          <div className="py-8 text-center text-muted-foreground">
+                            <Users className="h-10 w-10 mx-auto mb-2 opacity-30" />
+                            <p>No students in this class</p>
+                          </div>
+                        ) : (
+                          <div className="grid gap-3">
+                            {classStudents.map((student) => (
+                              <div 
+                                key={student.id} 
+                                className="flex items-center justify-between p-4 rounded-xl border bg-background/50 hover:bg-background hover:shadow-md transition-all duration-200"
+                              >
+                                <div className="flex items-center gap-4">
+                                  <div className={`h-11 w-11 rounded-full ${color.bg} flex items-center justify-center`}>
+                                    <GraduationCap className={`h-5 w-5 ${color.text}`} />
+                                  </div>
+                                  <div>
+                                    <p className="font-semibold">{student.name}</p>
+                                    <p className="text-sm text-muted-foreground">{student.admissionNo}</p>
+                                  </div>
+                                </div>
+                                <div className="flex items-center gap-6">
+                                  <div className="text-center hidden sm:block">
+                                    <p className="text-xs text-muted-foreground mb-0.5">Score</p>
+                                    <div className="flex items-center gap-1.5">
+                                      <Progress value={student.averageScore} className="w-16 h-1.5" />
+                                      <span className="font-semibold text-sm">{student.averageScore.toFixed(0)}%</span>
+                                    </div>
+                                  </div>
+                                  <div className="text-center hidden md:block">
+                                    <p className="text-xs text-muted-foreground mb-0.5">Attendance</p>
+                                    <p className="font-semibold text-sm">{student.attendance}%</p>
+                                  </div>
+                                  <div className="text-center hidden lg:block">
+                                    <p className="text-xs text-muted-foreground mb-0.5">Behavior</p>
+                                    <Badge 
+                                      variant="outline" 
+                                      className={`capitalize ${getBehaviorColor(student.behavior)}`}
+                                    >
+                                      {student.behavior}
+                                    </Badge>
+                                  </div>
+                                  <Button variant="outline" size="sm" className="gap-1.5">
+                                    <Eye className="h-4 w-4" />
+                                    <span className="hidden sm:inline">View</span>
+                                  </Button>
+                                </div>
+                              </div>
+                            ))}
+                          </div>
+                        )}
+                      </CardContent>
+                    </Card>
+                  );
+                });
+              })()}
+            </div>
           </TabsContent>
 
           {/* Assignments Tab - Embedded Assignment Module */}

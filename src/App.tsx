@@ -25,6 +25,7 @@ import { ConferenceProvider } from "./modules/video conference/contexts/Conferen
 import { CyberSentinelDashboard } from "./modules/cyber-sentinel";
 import { CCTVPage } from "./modules/cctv-module";
 import { AnnouncementPage } from "@/modules/announcements";
+import { SMSModule } from "@/modules/sms-module";
 import Analytics from "@/pages/Analytics";
 
 // --- video conference --- 
@@ -376,6 +377,7 @@ const App = () => (
           <Route path="/cybersentinel" element={<DashboardLayout><CyberSentinelDashboard /></DashboardLayout>} />
           <Route path="/cctv-monitoring/*" element={<DashboardLayout><CCTVPage /></DashboardLayout>} />
           <Route path="/announcement" element={<DashboardLayout><AnnouncementPage /></DashboardLayout>} />
+          <Route path="/sms" element={<DashboardLayout><SMSModule /></DashboardLayout>} />
           <Route path="/multi-roles" element={<DashboardLayout><MultiRoleIndex /></DashboardLayout>} />
           <Route path="/promotion" element={<DashboardLayout><PromotionIndex /></DashboardLayout>} />
           <Route path="/grades" element={<DashboardLayout><GradesView /></DashboardLayout>} />

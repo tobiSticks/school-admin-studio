@@ -26,6 +26,7 @@ import { CyberSentinelDashboard } from "./modules/cyber-sentinel";
 import { CCTVPage } from "./modules/cctv-module";
 import { AnnouncementPage } from "@/modules/announcements";
 import { SMSModule } from "@/modules/sms-module";
+import { GoogleClassroomModule } from "@/modules/google-classroom";
 import Analytics from "@/pages/Analytics";
 
 // --- video conference --- 

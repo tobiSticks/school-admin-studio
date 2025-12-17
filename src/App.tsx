@@ -379,6 +379,7 @@ const App = () => (
           <Route path="/cctv-monitoring/*" element={<DashboardLayout><CCTVPage /></DashboardLayout>} />
           <Route path="/announcement" element={<DashboardLayout><AnnouncementPage /></DashboardLayout>} />
           <Route path="/sms" element={<DashboardLayout><SMSModule /></DashboardLayout>} />
+          <Route path="/google-classroom" element={<DashboardLayout><GoogleClassroomModule /></DashboardLayout>} />
           <Route path="/multi-roles" element={<DashboardLayout><MultiRoleIndex /></DashboardLayout>} />
           <Route path="/promotion" element={<DashboardLayout><PromotionIndex /></DashboardLayout>} />
           <Route path="/grades" element={<DashboardLayout><GradesView /></DashboardLayout>} />

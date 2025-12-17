@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { MessageSquareText, Send, History, FileText, Settings } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { MessageSquareText, Send, History, FileText, Settings, ArrowLeft } from 'lucide-react';
 import { toast } from 'sonner';
 import { SMSStats } from '../components/SMSStats';
 import { ComposeMessage } from '../components/ComposeMessage';
@@ -169,28 +170,58 @@ const SMSModule = () => {
         </TabsContent>
 
         <TabsContent value="history">
-          <MessageHistory messages={messages} onResend={handleResendMessage} />
+          <div className="space-y-4">
+            <Button
+              variant="ghost"
+              onClick={() => setActiveTab('compose')}
+              className="flex items-center gap-2"
+            >
+              <ArrowLeft className="h-4 w-4" />
+              Back to SMS Dashboard
+            </Button>
+            <MessageHistory messages={messages} onResend={handleResendMessage} />
+          </div>
         </TabsContent>
 
         <TabsContent value="templates">
-          <TemplateManager
-            templates={templates}
-            onAdd={handleAddTemplate}
-            onEdit={handleEditTemplate}
-            onDelete={handleDeleteTemplate}
-            onUseTemplate={handleUseTemplate}
-          />
+          <div className="space-y-4">
+            <Button
+              variant="ghost"
+              onClick={() => setActiveTab('compose')}
+              className="flex items-center gap-2"
+            >
+              <ArrowLeft className="h-4 w-4" />
+              Back to SMS Dashboard
+            </Button>
+            <TemplateManager
+              templates={templates}
+              onAdd={handleAddTemplate}
+              onEdit={handleEditTemplate}
+              onDelete={handleDeleteTemplate}
+              onUseTemplate={handleUseTemplate}
+            />
+          </div>
         </TabsContent>
 
         <TabsContent value="settings">
-          <GatewaySettings
-            gateways={gateways}
-            onAdd={handleAddGateway}
-            onEdit={handleEditGateway}
-            onDelete={handleDeleteGateway}
-            onSetDefault={handleSetDefaultGateway}
-            onToggleActive={handleToggleGatewayActive}
-          />
+          <div className="space-y-4">
+            <Button
+              variant="ghost"
+              onClick={() => setActiveTab('compose')}
+              className="flex items-center gap-2"
+            >
+              <ArrowLeft className="h-4 w-4" />
+              Back to SMS Dashboard
+            </Button>
+            <GatewaySettings
+              gateways={gateways}
+              onAdd={handleAddGateway}
+              onEdit={handleEditGateway}
+              onDelete={handleDeleteGateway}
+              onSetDefault={handleSetDefaultGateway}
+              onToggleActive={handleToggleGatewayActive}
+            />
+          </div>
         </TabsContent>
       </Tabs>
     </div>

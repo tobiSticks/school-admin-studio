@@ -24,7 +24,7 @@ export interface SMSTemplate {
 export interface SMSGateway {
   id: string;
   name: string;
-  provider: 'twilio' | 'africas_talking' | 'termii' | 'infobip' | 'custom';
+  provider: 'twilio' | 'africas_talking' | 'termii' | 'infobip' | 'mtn_nigeria' | 'custom';
   isActive: boolean;
   isDefault: boolean;
   apiKey?: string;

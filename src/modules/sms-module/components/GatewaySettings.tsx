@@ -40,6 +40,7 @@ export const GatewaySettings = ({ gateways, onAdd, onEdit, onDelete, onSetDefaul
     africas_talking: '🌍',
     twilio: '📱',
     infobip: '💬',
+    mtn_nigeria: '🟡',
     custom: '⚙️',
   };
 
@@ -136,6 +137,7 @@ export const GatewaySettings = ({ gateways, onAdd, onEdit, onDelete, onSetDefaul
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
+                    <SelectItem value="mtn_nigeria">🟡 MTN Nigeria</SelectItem>
                     <SelectItem value="termii">🇳🇬 Termii (Nigeria)</SelectItem>
                     <SelectItem value="africas_talking">🌍 Africa's Talking</SelectItem>
                     <SelectItem value="twilio">📱 Twilio</SelectItem>

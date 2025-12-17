@@ -33,6 +33,11 @@ export const GatewaySettings = ({ gateways, onAdd, onEdit, onDelete, onSetDefaul
     webhookUrl: '',
     isActive: true,
     isDefault: false,
+    // MTN Nigeria specific fields
+    mtnApiUrl: '',
+    mtnAppId: '',
+    mtnUsername: '',
+    mtnPassword: '',
   });
 
   const providerLogos: Record<SMSGateway['provider'], string> = {
@@ -75,6 +80,10 @@ export const GatewaySettings = ({ gateways, onAdd, onEdit, onDelete, onSetDefaul
       webhookUrl: '',
       isActive: true,
       isDefault: false,
+      mtnApiUrl: '',
+      mtnAppId: '',
+      mtnUsername: '',
+      mtnPassword: '',
     });
     setEditingGateway(null);
   };
@@ -90,6 +99,10 @@ export const GatewaySettings = ({ gateways, onAdd, onEdit, onDelete, onSetDefaul
       webhookUrl: gateway.webhookUrl || '',
       isActive: gateway.isActive,
       isDefault: gateway.isDefault,
+      mtnApiUrl: (gateway as any).mtnApiUrl || '',
+      mtnAppId: (gateway as any).mtnAppId || '',
+      mtnUsername: (gateway as any).mtnUsername || '',
+      mtnPassword: (gateway as any).mtnPassword || '',
     });
     setShowAddDialog(true);
   };
@@ -182,6 +195,51 @@ export const GatewaySettings = ({ gateways, onAdd, onEdit, onDelete, onSetDefaul
                 />
                 <p className="text-xs text-muted-foreground">For receiving delivery reports</p>
               </div>
+              
+              {/* MTN Nigeria Specific Fields */}
+              {formData.provider === 'mtn_nigeria' && (
+                <div className="space-y-4 p-4 rounded-lg bg-yellow-500/10 border border-yellow-500/20">
+                  <div className="flex items-center gap-2 text-yellow-600 dark:text-yellow-400">
+                    <span className="text-lg">🟡</span>
+                    <span className="font-medium">MTN Nigeria API Configuration</span>
+                  </div>
+                  <div className="space-y-2">
+                    <Label>MTN API URL *</Label>
+                    <Input
+                      value={formData.mtnApiUrl}
+                      onChange={(e) => setFormData({ ...formData, mtnApiUrl: e.target.value })}
+                      placeholder="https://api.mtn.com/sms/v1"
+                    />
+                    <p className="text-xs text-muted-foreground">MTN Nigeria SMS API endpoint</p>
+                  </div>
+                  <div className="space-y-2">
+                    <Label>Application ID *</Label>
+                    <Input
+                      value={formData.mtnAppId}
+                      onChange={(e) => setFormData({ ...formData, mtnAppId: e.target.value })}
+                      placeholder="Enter your MTN Application ID"
+                    />
+                    <p className="text-xs text-muted-foreground">Your registered MTN developer application ID</p>
+                  </div>
+                  <div className="space-y-2">
+                    <Label>API Username *</Label>
+                    <Input
+                      value={formData.mtnUsername}
+                      onChange={(e) => setFormData({ ...formData, mtnUsername: e.target.value })}
+                      placeholder="Enter MTN API username"
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label>API Password *</Label>
+                    <Input
+                      type="password"
+                      value={formData.mtnPassword}
+                      onChange={(e) => setFormData({ ...formData, mtnPassword: e.target.value })}
+                      placeholder="Enter MTN API password"
+                    />
+                  </div>
+                </div>
+              )}
               <div className="flex items-center justify-between py-2">
                 <Label>Active</Label>
                 <Switch

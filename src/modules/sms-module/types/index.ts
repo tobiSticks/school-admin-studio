@@ -33,6 +33,11 @@ export interface SMSGateway {
   webhookUrl?: string;
   balance?: number;
   currency?: string;
+  // MTN Nigeria specific fields
+  mtnApiUrl?: string;
+  mtnAppId?: string;
+  mtnUsername?: string;
+  mtnPassword?: string;
 }
 
 export interface SMSRecipient {

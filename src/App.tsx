@@ -27,6 +27,7 @@ import { CCTVPage } from "./modules/cctv-module";
 import { AnnouncementPage } from "@/modules/announcements";
 import { SMSModule } from "@/modules/sms-module";
 import { GoogleClassroomModule } from "@/modules/google-classroom";
+import { CBTModule } from "@/modules/cbt-module";
 import Analytics from "@/pages/Analytics";
 
 // --- video conference --- 
@@ -379,6 +380,7 @@ const App = () => (
           <Route path="/cctv-monitoring/*" element={<DashboardLayout><CCTVPage /></DashboardLayout>} />
           <Route path="/announcement" element={<DashboardLayout><AnnouncementPage /></DashboardLayout>} />
           <Route path="/sms" element={<DashboardLayout><SMSModule /></DashboardLayout>} />
+          <Route path="/cbt" element={<DashboardLayout><CBTModule /></DashboardLayout>} />
           <Route path="/google-classroom" element={<DashboardLayout><GoogleClassroomModule /></DashboardLayout>} />
           <Route path="/multi-roles" element={<DashboardLayout><MultiRoleIndex /></DashboardLayout>} />
           <Route path="/promotion" element={<DashboardLayout><PromotionIndex /></DashboardLayout>} />

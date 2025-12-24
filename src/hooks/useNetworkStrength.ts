@@ -1,4 +1,5 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
+import { toast } from '@/hooks/use-toast';
 
 export type NetworkStrength = 'offline' | 'slow' | 'medium' | 'fast';
 
@@ -66,7 +67,37 @@ const determineStrength = (connection: NavigatorConnection | null, isOnline: boo
   return 'slow';
 };
 
+const showNetworkToast = (newStrength: NetworkStrength, prevStrength: NetworkStrength) => {
+  // Don't show toast on initial load or if strength improved
+  if (prevStrength === newStrength) return;
+
+  if (newStrength === 'offline') {
+    toast({
+      title: "You're offline",
+      description: "Check your internet connection. Changes will sync when you're back online.",
+      variant: "destructive",
+    });
+  } else if (newStrength === 'slow') {
+    toast({
+      title: "Slow connection detected",
+      description: "Your internet connection is slow. Some features may take longer to load.",
+      variant: "destructive",
+    });
+  } else if (prevStrength === 'offline') {
+    toast({
+      title: "You're back online",
+      description: "Your internet connection has been restored.",
+    });
+  } else if (prevStrength === 'slow' && (newStrength === 'medium' || newStrength === 'fast')) {
+    toast({
+      title: "Connection improved",
+      description: "Your internet connection is now stable.",
+    });
+  }
+};
+
 export const useNetworkStrength = () => {
+  const prevStrengthRef = useRef<NetworkStrength | null>(null);
   const [networkInfo, setNetworkInfo] = useState<NetworkInfo>(() => {
     const connection = getConnection();
     const isOnline = navigator.onLine;
@@ -82,13 +113,20 @@ export const useNetworkStrength = () => {
   const updateNetworkInfo = useCallback(() => {
     const connection = getConnection();
     const isOnline = navigator.onLine;
+    const newStrength = determineStrength(connection, isOnline);
     
-    setNetworkInfo({
-      strength: determineStrength(connection, isOnline),
-      effectiveType: connection?.effectiveType || 'unknown',
-      downlink: connection?.downlink || 0,
-      rtt: connection?.rtt || 0,
-      isOnline,
+    setNetworkInfo(prev => {
+      if (prevStrengthRef.current !== null && prevStrengthRef.current !== newStrength) {
+        showNetworkToast(newStrength, prevStrengthRef.current);
+      }
+      prevStrengthRef.current = newStrength;
+      return {
+        strength: newStrength,
+        effectiveType: connection?.effectiveType || 'unknown',
+        downlink: connection?.downlink || 0,
+        rtt: connection?.rtt || 0,
+        isOnline,
+      };
     });
   }, []);
 
@@ -118,19 +156,31 @@ export const useNetworkStrength = () => {
         strength = 'slow';
       }
 
-      setNetworkInfo(prev => ({
-        ...prev,
-        strength,
-        rtt: Math.round(latency),
-        isOnline: true,
-      }));
+      setNetworkInfo(prev => {
+        if (prevStrengthRef.current !== null) {
+          showNetworkToast(strength, prevStrengthRef.current);
+        }
+        prevStrengthRef.current = strength;
+        return {
+          ...prev,
+          strength,
+          rtt: Math.round(latency),
+          isOnline: true,
+        };
+      });
     } catch {
-      // If fetch fails, connection might be very slow or offline
-      setNetworkInfo(prev => ({
-        ...prev,
-        strength: navigator.onLine ? 'slow' : 'offline',
-        isOnline: navigator.onLine,
-      }));
+      const strength = navigator.onLine ? 'slow' : 'offline';
+      setNetworkInfo(prev => {
+        if (prevStrengthRef.current !== null) {
+          showNetworkToast(strength, prevStrengthRef.current);
+        }
+        prevStrengthRef.current = strength;
+        return {
+          ...prev,
+          strength,
+          isOnline: navigator.onLine,
+        };
+      });
     }
   }, []);
 

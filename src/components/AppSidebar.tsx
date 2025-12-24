@@ -44,6 +44,7 @@ import {
   useSidebar,
 } from "@/components/ui/sidebar";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
+import { useSettings } from "@/modules/settings/contexts/SettingsContext";
 import { ChevronDown } from "lucide-react";
 
 const menuItems = [
@@ -142,6 +143,8 @@ const menuItems = [
 
 export function AppSidebar() {
   const { open } = useSidebar();
+  const { settings } = useSettings();
+  const { schoolName, schoolMotto, schoolLogo } = settings.school;
 
   return (
     <Sidebar collapsible="icon" className="border-r border-sidebar-border/50">
@@ -149,14 +152,24 @@ export function AppSidebar() {
         {/* Header Section */}
         <div className="px-4 pb-6 pt-2">
           <div className="flex items-center gap-3">
-            <div className="relative flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-sidebar-primary to-accent shadow-lg">
-              <GraduationCap className="h-5 w-5 text-white" />
-              <div className="absolute inset-0 rounded-xl bg-gradient-to-br from-sidebar-primary/20 to-accent/20 blur-md" />
-            </div>
+            {schoolLogo ? (
+              <div className="relative flex h-10 w-10 items-center justify-center rounded-xl overflow-hidden shadow-lg">
+                <img 
+                  src={schoolLogo} 
+                  alt={schoolName || "School Logo"} 
+                  className="h-full w-full object-cover"
+                />
+              </div>
+            ) : (
+              <div className="relative flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-sidebar-primary to-accent shadow-lg">
+                <GraduationCap className="h-5 w-5 text-white" />
+                <div className="absolute inset-0 rounded-xl bg-gradient-to-br from-sidebar-primary/20 to-accent/20 blur-md" />
+              </div>
+            )}
             {open && (
               <div className="flex flex-col">
-                <h2 className="text-sm font-bold text-sidebar-foreground">EduManage Pro</h2>
-                <p className="text-xs text-sidebar-foreground/60">School Management</p>
+                <h2 className="text-sm font-bold text-sidebar-foreground">{schoolName || "My School"}</h2>
+                <p className="text-xs text-sidebar-foreground/60">{schoolMotto || "School Management"}</p>
               </div>
             )}
           </div>

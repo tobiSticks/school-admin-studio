@@ -5,6 +5,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route, Outlet } from "react-router-dom";
 import { DashboardLayout } from "./components/DashboardLayout";
 import { OfflineIndicator, PWAUpdatePrompt, PWAInstallPrompt } from "@/components/pwa";
+import { OfflineProvider } from "@/contexts/OfflineContext";
 import Index from "./pages/Index";
 import NotFound from "./pages/NotFound";
 import Alumni from "./pages/Alumni";
@@ -313,6 +314,7 @@ const MultiRole = () => {
 // --- MAIN APP ---
 const App = () => (
   <QueryClientProvider client={queryClient}>
+    <OfflineProvider>
     <SettingsProvider>
       <BackupProvider>
         <PaymentGatewayProvider>
@@ -510,6 +512,7 @@ const App = () => (
         </PaymentGatewayProvider>
       </BackupProvider>
     </SettingsProvider>
+    </OfflineProvider>
   </QueryClientProvider>
 );
 

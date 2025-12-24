@@ -38,11 +38,12 @@ const getConnection = (): NavigatorConnection | null => {
 const determineStrength = (downloadSpeed: number, uploadSpeed: number, isOnline: boolean): NetworkStrength => {
   if (!isOnline) return 'offline';
   
-  const avgSpeed = (downloadSpeed + uploadSpeed) / 2;
+  // Use download speed as primary indicator (more important for most users)
+  if (downloadSpeed >= 25) return 'fast';
+  if (downloadSpeed >= 5) return 'medium';
+  if (downloadSpeed > 0) return 'slow';
   
-  if (avgSpeed >= 10) return 'fast';
-  if (avgSpeed >= 2) return 'medium';
-  return 'slow';
+  return 'medium'; // Default if test hasn't run yet
 };
 
 const showNetworkToast = (newStrength: NetworkStrength, prevStrength: NetworkStrength) => {
@@ -76,14 +77,13 @@ const showNetworkToast = (newStrength: NetworkStrength, prevStrength: NetworkStr
 // Generate random data for upload test
 const generateTestData = (sizeInBytes: number): Blob => {
   const data = new Uint8Array(sizeInBytes);
-  for (let i = 0; i < sizeInBytes; i++) {
-    data[i] = Math.floor(Math.random() * 256);
-  }
+  crypto.getRandomValues(data);
   return new Blob([data]);
 };
 
 export const useNetworkStrength = () => {
   const prevStrengthRef = useRef<NetworkStrength | null>(null);
+  const isTestingRef = useRef(false);
   const [networkInfo, setNetworkInfo] = useState<NetworkInfo>({
     strength: navigator.onLine ? 'medium' : 'offline',
     effectiveType: getConnection()?.effectiveType || 'unknown',
@@ -95,54 +95,100 @@ export const useNetworkStrength = () => {
     lastTestedAt: null,
   });
 
-  // Measure download speed by fetching a resource
+  // Measure download speed using Cloudflare's speed test endpoint
   const measureDownloadSpeed = useCallback(async (): Promise<{ speed: number; latency: number }> => {
-    const testUrls = [
-      'https://www.cloudflare.com/cdn-cgi/trace', // ~1KB, fast response
-      'https://www.google.com/generate_204', // Zero content, for latency
-    ];
-
     try {
-      // First measure latency with a small request
+      // First, measure latency with a tiny request
       const latencyStart = performance.now();
-      await fetch(testUrls[1], { mode: 'no-cors', cache: 'no-store' });
+      await fetch('https://www.cloudflare.com/cdn-cgi/trace', { 
+        cache: 'no-store',
+        mode: 'cors',
+      });
       const latency = performance.now() - latencyStart;
 
-      // Now measure download speed with multiple requests for accuracy
-      const testSizes: number[] = [];
-      const testTimes: number[] = [];
+      // Download test using Cloudflare's speed test endpoint
+      // Use multiple chunk sizes for more accurate measurement
+      const testSizes = [100000, 500000, 1000000]; // 100KB, 500KB, 1MB
+      let totalBytes = 0;
+      let totalTimeMs = 0;
 
-      // Perform multiple download tests
-      for (let i = 0; i < 3; i++) {
+      for (const size of testSizes) {
         const startTime = performance.now();
-        const response = await fetch(`${testUrls[0]}?t=${Date.now()}-${i}`, { 
-          cache: 'no-store',
-          mode: 'cors',
-        });
-        const data = await response.text();
-        const endTime = performance.now();
         
-        testSizes.push(new Blob([data]).size);
-        testTimes.push(endTime - startTime);
+        try {
+          const response = await fetch(
+            `https://speed.cloudflare.com/__down?bytes=${size}&_=${Date.now()}`,
+            { 
+              cache: 'no-store',
+              mode: 'cors',
+            }
+          );
+          
+          if (response.ok) {
+            const blob = await response.blob();
+            const endTime = performance.now();
+            
+            totalBytes += blob.size;
+            totalTimeMs += (endTime - startTime);
+          }
+        } catch {
+          // If Cloudflare speed test fails, use fallback
+          console.log('[SpeedTest] Cloudflare endpoint failed, using fallback');
+        }
       }
 
-      // Calculate average speed in Mbps
-      const totalBytes = testSizes.reduce((a, b) => a + b, 0);
-      const totalTimeMs = testTimes.reduce((a, b) => a + b, 0);
-      const totalTimeSec = totalTimeMs / 1000;
-      const speedBps = (totalBytes * 8) / totalTimeSec;
-      const speedMbps = speedBps / 1000000;
+      // If Cloudflare didn't work, use fallback method
+      if (totalBytes === 0) {
+        // Fallback: Download a series of images from known CDNs
+        const fallbackUrls = [
+          'https://www.google.com/images/branding/googlelogo/2x/googlelogo_color_272x92dp.png',
+          'https://www.cloudflare.com/img/logo-web-badges/cf-logo-on-white-bg.svg',
+        ];
 
-      // Adjust for typical real-world overhead (multiply by factor based on test size)
-      // Small test files underestimate actual speed, so we apply a correction
-      const adjustedSpeed = Math.min(speedMbps * 15, 1000); // Cap at 1Gbps
+        for (const url of fallbackUrls) {
+          try {
+            const startTime = performance.now();
+            const response = await fetch(url + `?_=${Date.now()}`, { 
+              cache: 'no-store',
+              mode: 'no-cors', // These may not give us size, but we can estimate
+            });
+            const endTime = performance.now();
+            
+            // Estimate ~50KB per request for these images
+            totalBytes += 50000;
+            totalTimeMs += (endTime - startTime);
+          } catch {
+            continue;
+          }
+        }
+      }
+
+      if (totalTimeMs === 0 || totalBytes === 0) {
+        // Use Navigator Connection API as last resort
+        const connection = getConnection();
+        if (connection?.downlink) {
+          return { speed: connection.downlink, latency: connection.rtt || latency };
+        }
+        return { speed: 0, latency };
+      }
+
+      // Calculate speed: bytes -> bits -> megabits, time: ms -> seconds
+      const totalTimeSec = totalTimeMs / 1000;
+      const speedBits = (totalBytes * 8) / totalTimeSec;
+      const speedMbps = speedBits / 1000000;
 
       return { 
-        speed: Math.round(adjustedSpeed * 100) / 100,
+        speed: Math.round(speedMbps * 100) / 100,
         latency: Math.round(latency)
       };
     } catch (error) {
       console.error('[SpeedTest] Download test failed:', error);
+      
+      // Fallback to Navigator Connection API
+      const connection = getConnection();
+      if (connection?.downlink) {
+        return { speed: connection.downlink, latency: connection.rtt || 0 };
+      }
       return { speed: 0, latency: 0 };
     }
   }, []);
@@ -150,40 +196,70 @@ export const useNetworkStrength = () => {
   // Measure upload speed by posting data
   const measureUploadSpeed = useCallback(async (): Promise<number> => {
     try {
-      // Use a public endpoint that accepts POST requests
-      // We'll use httpbin.org which echoes back the data
-      const testSizeBytes = 50000; // 50KB test payload
-      const testData = generateTestData(testSizeBytes);
+      // Use Cloudflare's upload speed test endpoint
+      const testSizes = [50000, 100000]; // 50KB, 100KB
+      let totalBytes = 0;
+      let totalTimeMs = 0;
 
-      const speeds: number[] = [];
-
-      // Perform multiple upload tests for accuracy
-      for (let i = 0; i < 2; i++) {
-        const startTime = performance.now();
+      for (const size of testSizes) {
+        const testData = generateTestData(size);
         
-        await fetch('https://httpbin.org/post', {
-          method: 'POST',
-          body: testData,
-          mode: 'cors',
-        });
-        
-        const endTime = performance.now();
-        const timeSec = (endTime - startTime) / 1000;
-        const speedBps = (testSizeBytes * 8) / timeSec;
-        const speedMbps = speedBps / 1000000;
-        speeds.push(speedMbps);
+        try {
+          const startTime = performance.now();
+          
+          const response = await fetch('https://speed.cloudflare.com/__up', {
+            method: 'POST',
+            body: testData,
+            mode: 'cors',
+          });
+          
+          if (response.ok) {
+            const endTime = performance.now();
+            totalBytes += size;
+            totalTimeMs += (endTime - startTime);
+          }
+        } catch {
+          // Fallback to httpbin
+          try {
+            const startTime = performance.now();
+            
+            await fetch('https://httpbin.org/post', {
+              method: 'POST',
+              body: testData,
+              mode: 'cors',
+            });
+            
+            const endTime = performance.now();
+            totalBytes += size;
+            totalTimeMs += (endTime - startTime);
+          } catch {
+            continue;
+          }
+        }
       }
 
-      // Return average speed
-      const avgSpeed = speeds.reduce((a, b) => a + b, 0) / speeds.length;
-      return Math.round(avgSpeed * 100) / 100;
+      if (totalTimeMs === 0 || totalBytes === 0) {
+        // Estimate based on download speed (typically 10-50% of download)
+        const connection = getConnection();
+        if (connection?.downlink) {
+          return Math.round(connection.downlink * 0.3 * 100) / 100;
+        }
+        return 0;
+      }
+
+      // Calculate speed
+      const totalTimeSec = totalTimeMs / 1000;
+      const speedBits = (totalBytes * 8) / totalTimeSec;
+      const speedMbps = speedBits / 1000000;
+
+      return Math.round(speedMbps * 100) / 100;
     } catch (error) {
       console.error('[SpeedTest] Upload test failed:', error);
       
-      // Fallback: estimate based on download speed (typically upload is 10-30% of download)
+      // Estimate based on connection API
       const connection = getConnection();
       if (connection?.downlink) {
-        return Math.round(connection.downlink * 0.2 * 100) / 100;
+        return Math.round(connection.downlink * 0.3 * 100) / 100;
       }
       return 0;
     }
@@ -191,6 +267,9 @@ export const useNetworkStrength = () => {
 
   // Perform full speed test
   const performSpeedTest = useCallback(async () => {
+    // Prevent concurrent tests
+    if (isTestingRef.current) return;
+    
     if (!navigator.onLine) {
       setNetworkInfo(prev => ({
         ...prev,
@@ -204,14 +283,15 @@ export const useNetworkStrength = () => {
       return;
     }
 
+    isTestingRef.current = true;
     setNetworkInfo(prev => ({ ...prev, isTesting: true }));
 
     try {
-      // Run download and upload tests in parallel
-      const [downloadResult, uploadSpeed] = await Promise.all([
-        measureDownloadSpeed(),
-        measureUploadSpeed(),
-      ]);
+      // Run download test first
+      const downloadResult = await measureDownloadSpeed();
+      
+      // Then run upload test
+      const uploadSpeed = await measureUploadSpeed();
 
       const { speed: downloadSpeed, latency } = downloadResult;
       const newStrength = determineStrength(downloadSpeed, uploadSpeed, true);
@@ -240,6 +320,8 @@ export const useNetworkStrength = () => {
         isTesting: false,
         strength: navigator.onLine ? 'slow' : 'offline',
       }));
+    } finally {
+      isTestingRef.current = false;
     }
   }, [measureDownloadSpeed, measureUploadSpeed]);
 
@@ -247,7 +329,8 @@ export const useNetworkStrength = () => {
   useEffect(() => {
     const handleOnline = () => {
       setNetworkInfo(prev => ({ ...prev, isOnline: true }));
-      performSpeedTest();
+      // Delay speed test slightly to allow connection to stabilize
+      setTimeout(() => performSpeedTest(), 1000);
     };
 
     const handleOffline = () => {
@@ -276,17 +359,17 @@ export const useNetworkStrength = () => {
       connection.addEventListener('change', performSpeedTest);
     }
 
-    // Initial speed test
+    // Initial speed test (delayed to not block page load)
     if (navigator.onLine) {
-      performSpeedTest();
+      setTimeout(() => performSpeedTest(), 2000);
     }
 
-    // Periodic speed check every 60 seconds
+    // Periodic speed check every 2 minutes
     const interval = setInterval(() => {
-      if (navigator.onLine) {
+      if (navigator.onLine && !isTestingRef.current) {
         performSpeedTest();
       }
-    }, 60000);
+    }, 120000);
 
     return () => {
       window.removeEventListener('online', handleOnline);

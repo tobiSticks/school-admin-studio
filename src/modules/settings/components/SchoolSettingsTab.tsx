@@ -118,25 +118,23 @@ export const SchoolSettingsTab = () => {
             </div>
           </div>
 
-          <div className="grid gap-4 md:grid-cols-2">
-            <div className="space-y-2">
-              <Label htmlFor="schoolName">School Name</Label>
-              <Input
-                id="schoolName"
-                value={school.schoolName}
-                onChange={(e) => updateSettings('school', { schoolName: e.target.value })}
-                placeholder="Enter school name"
-              />
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="schoolMotto">School Motto</Label>
-              <Input
-                id="schoolMotto"
-                value={school.schoolMotto}
-                onChange={(e) => updateSettings('school', { schoolMotto: e.target.value })}
-                placeholder="Enter school motto"
-              />
-            </div>
+          <div className="space-y-2">
+            <Label htmlFor="schoolName">School Name</Label>
+            <Input
+              id="schoolName"
+              value={school.schoolName}
+              onChange={(e) => updateSettings('school', { schoolName: e.target.value })}
+              placeholder="Enter full school name"
+            />
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="schoolMotto">School Motto</Label>
+            <Input
+              id="schoolMotto"
+              value={school.schoolMotto}
+              onChange={(e) => updateSettings('school', { schoolMotto: e.target.value })}
+              placeholder="Enter school motto"
+            />
           </div>
           
           <div className="space-y-2">

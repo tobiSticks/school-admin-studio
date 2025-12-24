@@ -127,15 +127,6 @@ export const SchoolSettingsTab = () => {
               placeholder="Enter full school name"
             />
           </div>
-          <div className="space-y-2">
-            <Label htmlFor="schoolMotto">School Motto</Label>
-            <Input
-              id="schoolMotto"
-              value={school.schoolMotto}
-              onChange={(e) => updateSettings('school', { schoolMotto: e.target.value })}
-              placeholder="Enter school motto"
-            />
-          </div>
           
           <div className="space-y-2">
             <Label htmlFor="schoolAddress" className="flex items-center gap-2">

@@ -83,7 +83,7 @@ export function OfflineIndicator() {
       <button
         onClick={handleMinimize}
         className={cn(
-          'fixed bottom-4 right-4 z-50 p-3 rounded-full shadow-lg transition-all duration-300',
+          'fixed top-4 right-4 z-50 p-3 rounded-full shadow-lg transition-all duration-300',
           !isOnline
             ? 'bg-yellow-500 text-white'
             : syncStatus.isSyncing
@@ -110,7 +110,7 @@ export function OfflineIndicator() {
   return (
     <div
       className={cn(
-        'fixed bottom-4 left-4 right-4 md:left-auto md:right-4 md:w-80 z-50',
+        'fixed top-4 left-4 right-4 md:left-auto md:right-4 md:w-80 z-50',
         'rounded-lg shadow-lg border p-3 transition-all duration-300',
         !isOnline
           ? 'bg-yellow-500/10 border-yellow-500/30 text-yellow-600 dark:text-yellow-400'

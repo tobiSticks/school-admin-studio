@@ -4,6 +4,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route, Outlet } from "react-router-dom";
 import { DashboardLayout } from "./components/DashboardLayout";
+import { OfflineIndicator, PWAUpdatePrompt, PWAInstallPrompt } from "@/components/pwa";
 import Index from "./pages/Index";
 import NotFound from "./pages/NotFound";
 import Alumni from "./pages/Alumni";
@@ -502,6 +503,9 @@ const App = () => (
         
         </Routes>
       </BrowserRouter>
+      <OfflineIndicator />
+      <PWAUpdatePrompt />
+      <PWAInstallPrompt />
       </TooltipProvider>
         </PaymentGatewayProvider>
       </BackupProvider>

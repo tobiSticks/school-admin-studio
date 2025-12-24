@@ -1,5 +1,5 @@
 import { useNetworkStrength, NetworkStrength } from '@/hooks/useNetworkStrength';
-import { Wifi, WifiOff, WifiLow, WifiHigh } from 'lucide-react';
+import { Wifi, WifiOff, WifiLow, WifiHigh, RefreshCw, Download, Upload, Clock } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import {
   Tooltip,
@@ -7,6 +7,7 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from '@/components/ui/tooltip';
+import { Button } from '@/components/ui/button';
 
 const strengthConfig: Record<NetworkStrength, {
   icon: typeof Wifi;
@@ -61,7 +62,16 @@ export const NetworkStrengthIndicator = ({
   size = 'md',
   className 
 }: NetworkStrengthIndicatorProps) => {
-  const { strength, effectiveType, downlink, rtt } = useNetworkStrength();
+  const { 
+    strength, 
+    downloadSpeed, 
+    uploadSpeed, 
+    latency, 
+    isTesting,
+    lastTestedAt,
+    refreshSpeedTest 
+  } = useNetworkStrength();
+  
   const config = strengthConfig[strength];
   const Icon = config.icon;
 
@@ -77,21 +87,44 @@ export const NetworkStrengthIndicator = ({
     lg: 'px-4 py-2 text-base gap-2.5',
   };
 
+  const formatSpeed = (speed: number): string => {
+    if (speed === 0) return '—';
+    if (speed >= 100) return `${Math.round(speed)} Mbps`;
+    if (speed >= 10) return `${speed.toFixed(1)} Mbps`;
+    return `${speed.toFixed(2)} Mbps`;
+  };
+
+  const formatTime = (date: Date | null): string => {
+    if (!date) return 'Never';
+    const now = new Date();
+    const diffMs = now.getTime() - date.getTime();
+    const diffSec = Math.floor(diffMs / 1000);
+    
+    if (diffSec < 5) return 'Just now';
+    if (diffSec < 60) return `${diffSec}s ago`;
+    const diffMin = Math.floor(diffSec / 60);
+    return `${diffMin}m ago`;
+  };
+
   return (
     <TooltipProvider>
       <Tooltip>
         <TooltipTrigger asChild>
           <div 
             className={cn(
-              'flex items-center rounded-full border transition-all duration-300',
+              'flex items-center rounded-full border transition-all duration-300 cursor-pointer',
               config.bgColor,
               containerSizeClasses[size],
               className
             )}
           >
             <div className="relative">
-              <Icon className={cn(sizeClasses[size], config.color)} />
-              {strength !== 'offline' && (
+              {isTesting ? (
+                <RefreshCw className={cn(sizeClasses[size], config.color, 'animate-spin')} />
+              ) : (
+                <Icon className={cn(sizeClasses[size], config.color)} />
+              )}
+              {strength !== 'offline' && !isTesting && (
                 <span 
                   className={cn(
                     'absolute -top-0.5 -right-0.5 h-2 w-2 rounded-full animate-pulse',
@@ -102,25 +135,69 @@ export const NetworkStrengthIndicator = ({
             </div>
             {showLabel && (
               <span className={cn('font-medium', config.color)}>
-                {config.label}
+                {isTesting ? 'Testing...' : config.label}
               </span>
             )}
           </div>
         </TooltipTrigger>
-        <TooltipContent side="bottom" className="max-w-xs">
-          <div className="space-y-1">
-            <p className="font-semibold">{config.description}</p>
+        <TooltipContent side="bottom" className="w-64 p-0" sideOffset={8}>
+          <div className="p-3 space-y-3">
+            <div className="flex items-center justify-between">
+              <span className="font-semibold">{config.description}</span>
+              <Button 
+                variant="ghost" 
+                size="sm" 
+                className="h-7 px-2"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  refreshSpeedTest();
+                }}
+                disabled={isTesting}
+              >
+                <RefreshCw className={cn('h-3.5 w-3.5 mr-1', isTesting && 'animate-spin')} />
+                Test
+              </Button>
+            </div>
+            
             {strength !== 'offline' && (
-              <div className="text-xs text-muted-foreground space-y-0.5">
-                {effectiveType !== 'unknown' && (
-                  <p>Network type: {effectiveType.toUpperCase()}</p>
-                )}
-                {downlink > 0 && (
-                  <p>Download speed: ~{downlink} Mbps</p>
-                )}
-                {rtt > 0 && (
-                  <p>Latency: {rtt}ms</p>
-                )}
+              <div className="space-y-2">
+                {/* Download Speed */}
+                <div className="flex items-center justify-between text-sm">
+                  <div className="flex items-center gap-2 text-muted-foreground">
+                    <Download className="h-4 w-4 text-green-500" />
+                    <span>Download</span>
+                  </div>
+                  <span className="font-mono font-medium">
+                    {isTesting ? '...' : formatSpeed(downloadSpeed)}
+                  </span>
+                </div>
+
+                {/* Upload Speed */}
+                <div className="flex items-center justify-between text-sm">
+                  <div className="flex items-center gap-2 text-muted-foreground">
+                    <Upload className="h-4 w-4 text-blue-500" />
+                    <span>Upload</span>
+                  </div>
+                  <span className="font-mono font-medium">
+                    {isTesting ? '...' : formatSpeed(uploadSpeed)}
+                  </span>
+                </div>
+
+                {/* Latency */}
+                <div className="flex items-center justify-between text-sm">
+                  <div className="flex items-center gap-2 text-muted-foreground">
+                    <Clock className="h-4 w-4 text-yellow-500" />
+                    <span>Latency</span>
+                  </div>
+                  <span className="font-mono font-medium">
+                    {isTesting ? '...' : latency > 0 ? `${latency}ms` : '—'}
+                  </span>
+                </div>
+
+                {/* Last tested */}
+                <div className="pt-2 border-t text-xs text-muted-foreground text-center">
+                  Last tested: {formatTime(lastTestedAt)}
+                </div>
               </div>
             )}
           </div>

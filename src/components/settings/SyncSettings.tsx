@@ -15,7 +15,8 @@ import {
   RotateCcw,
   Database,
   HardDrive,
-  Activity
+  Activity,
+  AlertTriangle
 } from 'lucide-react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -34,6 +35,7 @@ import {
   AlertDialogTrigger,
 } from '@/components/ui/alert-dialog';
 import { useOffline } from '@/contexts/OfflineContext';
+import { ConflictResolutionDialog, useConflicts } from '@/components/sync';
 import { toast } from '@/hooks/use-toast';
 
 export function SyncSettings() {
@@ -48,13 +50,16 @@ export function SyncSettings() {
     resetSyncErrors 
   } = useOffline();
   
+  const { conflictCount, hasConflicts, isDialogOpen, setIsDialogOpen, refreshCount } = useConflicts();
+  
   const [isSyncing, setIsSyncing] = useState(false);
   const [isClearing, setIsClearing] = useState(false);
 
   // Refresh stats when component mounts
   useEffect(() => {
     refreshStorageStats();
-  }, [refreshStorageStats]);
+    refreshCount();
+  }, [refreshStorageStats, refreshCount]);
 
   const handleManualSync = async () => {
     if (!isOnline) {
@@ -305,7 +310,43 @@ export function SyncSettings() {
         </Card>
       )}
 
-      {/* Actions Card */}
+      {/* Conflict Resolution Card */}
+      {hasConflicts && (
+        <Card className="border-yellow-200 dark:border-yellow-800 bg-yellow-50/50 dark:bg-yellow-900/10">
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2 text-yellow-700 dark:text-yellow-400">
+              <AlertTriangle className="h-5 w-5" />
+              Sync Conflicts
+            </CardTitle>
+            <CardDescription>
+              Some data was modified both offline and on the server
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+              <div>
+                <p className="text-2xl font-bold text-yellow-600">{conflictCount.unresolved}</p>
+                <p className="text-sm text-muted-foreground">Unresolved conflict(s)</p>
+              </div>
+              <Button
+                variant="outline"
+                className="border-yellow-300 text-yellow-700 hover:bg-yellow-100 dark:border-yellow-700 dark:text-yellow-400 dark:hover:bg-yellow-900/30"
+                onClick={() => setIsDialogOpen(true)}
+              >
+                <AlertTriangle className="mr-2 h-4 w-4" />
+                Resolve Conflicts
+              </Button>
+            </div>
+          </CardContent>
+        </Card>
+      )}
+
+      {/* Conflict Resolution Dialog */}
+      <ConflictResolutionDialog
+        open={isDialogOpen}
+        onOpenChange={setIsDialogOpen}
+        onResolved={refreshCount}
+      />
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2">

@@ -1,5 +1,5 @@
 /**
- * Enhanced Sync Manager
+ * Enhanced Sync Manager with Background Sync Integration
  * Robust automatic and manual synchronization with error recovery
  */
 
@@ -16,6 +16,13 @@ import {
   clearExpiredCache,
   clearSyncedChanges,
 } from './offline-storage';
+import {
+  registerAutoSync,
+  registerManualSync,
+  triggerManualSync as triggerBgManualSync,
+  isBackgroundSyncSupported,
+  queueSyncRequest,
+} from './background-sync';
 
 type SyncCallback = (status: SyncStatus) => void;
 
@@ -83,9 +90,17 @@ class SyncManager {
         if (online) {
           console.log('[SyncManager] Network restored, initiating sync...');
           this.consecutiveFailures = 0;
+          // Register background sync for automatic syncing
+          if (isBackgroundSyncSupported()) {
+            await registerAutoSync();
+          }
           await this.syncAll();
         } else {
-          console.log('[SyncManager] Network lost, stopping sync operations...');
+          console.log('[SyncManager] Network lost, registering background sync...');
+          // Queue for background sync when offline
+          if (isBackgroundSyncSupported()) {
+            await registerAutoSync();
+          }
           this.stopPeriodicSync();
           this.cancelRetry();
         }

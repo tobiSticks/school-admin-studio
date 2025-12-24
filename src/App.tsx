@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -6,6 +7,7 @@ import { BrowserRouter, Routes, Route, Outlet } from "react-router-dom";
 import { DashboardLayout } from "./components/DashboardLayout";
 import { OfflineIndicator, PWAUpdatePrompt, PWAInstallPrompt } from "@/components/pwa";
 import { OfflineProvider } from "@/contexts/OfflineContext";
+import { initBackgroundSync, onSyncEvent } from "@/lib/background-sync";
 import Index from "./pages/Index";
 import NotFound from "./pages/NotFound";
 import Alumni from "./pages/Alumni";
@@ -312,7 +314,24 @@ const MultiRole = () => {
 // );
 
 // --- MAIN APP ---
-const App = () => (
+const App = () => {
+  // Initialize background sync on app load
+  useEffect(() => {
+    initBackgroundSync().then((success) => {
+      if (success) {
+        console.log('[App] Background sync initialized');
+        
+        // Listen for sync events from service worker
+        const unsubscribe = onSyncEvent((event) => {
+          console.log('[App] Sync event received:', event);
+        });
+        
+        return () => unsubscribe();
+      }
+    });
+  }, []);
+
+  return (
   <QueryClientProvider client={queryClient}>
     <OfflineProvider>
     <SettingsProvider>
@@ -514,6 +533,7 @@ const App = () => (
     </SettingsProvider>
     </OfflineProvider>
   </QueryClientProvider>
-);
+  );
+};
 
 export default App;

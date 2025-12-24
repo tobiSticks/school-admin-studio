@@ -2,12 +2,61 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Button } from "@/components/ui/button";
 import { useSettings } from "../contexts/SettingsContext";
-import { School, Mail, Phone, MapPin, Calendar } from "lucide-react";
+import { School, Mail, Phone, MapPin, Calendar, Upload, X, GraduationCap } from "lucide-react";
+import { useRef } from "react";
+import { useToast } from "@/hooks/use-toast";
 
 export const SchoolSettingsTab = () => {
   const { settings, updateSettings } = useSettings();
   const { school } = settings;
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const { toast } = useToast();
+
+  const handleLogoUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    if (!file.type.startsWith('image/')) {
+      toast({
+        title: "Invalid file type",
+        description: "Please upload an image file (PNG, JPG, etc.)",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    if (file.size > 2 * 1024 * 1024) {
+      toast({
+        title: "File too large",
+        description: "Please upload an image smaller than 2MB",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    const reader = new FileReader();
+    reader.onloadend = () => {
+      updateSettings('school', { schoolLogo: reader.result as string });
+      toast({
+        title: "Logo updated",
+        description: "Your school logo has been updated successfully",
+      });
+    };
+    reader.readAsDataURL(file);
+  };
+
+  const handleRemoveLogo = () => {
+    updateSettings('school', { schoolLogo: undefined });
+    if (fileInputRef.current) {
+      fileInputRef.current.value = '';
+    }
+    toast({
+      title: "Logo removed",
+      description: "School logo has been removed",
+    });
+  };
 
   return (
     <div className="space-y-6">
@@ -20,6 +69,55 @@ export const SchoolSettingsTab = () => {
           <CardDescription>Basic school details and branding</CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
+          {/* Logo Upload Section */}
+          <div className="space-y-3">
+            <Label>School Logo</Label>
+            <div className="flex items-center gap-4">
+              <div className="relative h-20 w-20 rounded-xl border-2 border-dashed border-muted-foreground/25 flex items-center justify-center overflow-hidden bg-muted/50">
+                {school.schoolLogo ? (
+                  <>
+                    <img 
+                      src={school.schoolLogo} 
+                      alt="School Logo" 
+                      className="h-full w-full object-cover"
+                    />
+                    <Button
+                      variant="destructive"
+                      size="icon"
+                      className="absolute -top-2 -right-2 h-6 w-6 rounded-full"
+                      onClick={handleRemoveLogo}
+                    >
+                      <X className="h-3 w-3" />
+                    </Button>
+                  </>
+                ) : (
+                  <GraduationCap className="h-8 w-8 text-muted-foreground/50" />
+                )}
+              </div>
+              <div className="space-y-2">
+                <input
+                  ref={fileInputRef}
+                  type="file"
+                  accept="image/*"
+                  onChange={handleLogoUpload}
+                  className="hidden"
+                  id="logo-upload"
+                />
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => fileInputRef.current?.click()}
+                >
+                  <Upload className="h-4 w-4 mr-2" />
+                  Upload Logo
+                </Button>
+                <p className="text-xs text-muted-foreground">
+                  PNG, JPG up to 2MB. Recommended: 200x200px
+                </p>
+              </div>
+            </div>
+          </div>
+
           <div className="grid gap-4 md:grid-cols-2">
             <div className="space-y-2">
               <Label htmlFor="schoolName">School Name</Label>

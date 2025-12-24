@@ -144,7 +144,7 @@ const menuItems = [
 export function AppSidebar() {
   const { open } = useSidebar();
   const { settings } = useSettings();
-  const { schoolName, schoolMotto, schoolLogo } = settings.school;
+  const { schoolName, schoolLogo } = settings.school;
 
   return (
     <Sidebar collapsible="icon" className="border-r border-sidebar-border/50">
@@ -168,8 +168,7 @@ export function AppSidebar() {
             )}
             {open && (
               <div className="flex flex-col">
-                <h2 className="text-sm font-bold text-sidebar-foreground">{schoolName || "My School"}</h2>
-                <p className="text-xs text-sidebar-foreground/60">{schoolMotto || "School Management"}</p>
+                <h2 className="text-sm font-bold text-sidebar-foreground leading-tight">{schoolName || "My School"}</h2>
               </div>
             )}
           </div>

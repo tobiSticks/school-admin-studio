@@ -16,7 +16,7 @@ export { default as ExamDashboard } from "./exam-module/pages/Index";
 export { default as LibraryDashboard } from "./library-module/pages/Index";
 
 // --- Results Module ---
-export { default as ResultsDashboard } from "./report-result-generation/pages/Index";
+export { default as ResultsDashboard } from "./report-result-generation/pages/ResultsPortal";
 
 // export { default as SectionDashboard } from "./section-module/pages/Index"; 
 export { default as SectionManagement } from "./section-module/pages/Sections";

@@ -337,6 +337,7 @@ const App = () => {
     <OfflineProvider>
     <SettingsProvider>
       <BackupProvider>
+        <CustomizationProvider>
         <PaymentGatewayProvider>
         <TooltipProvider>
         <Toaster />
@@ -522,6 +523,9 @@ const App = () => {
           
           {/* Backups */}
           <Route path="/backups" element={<DashboardLayout><BackupsPage /></DashboardLayout>} />
+          
+          {/* Customization */}
+          <Route path="/customize" element={<DashboardLayout><CustomizationPage /></DashboardLayout>} />
         
         </Routes>
       </BrowserRouter>
@@ -530,6 +534,7 @@ const App = () => {
       <PWAInstallPrompt />
       </TooltipProvider>
         </PaymentGatewayProvider>
+        </CustomizationProvider>
       </BackupProvider>
     </SettingsProvider>
     </OfflineProvider>

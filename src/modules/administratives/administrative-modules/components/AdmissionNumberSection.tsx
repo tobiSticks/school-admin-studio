@@ -143,23 +143,12 @@ const AdmissionNumberSection = ({
           <Label htmlFor="autoAdmissionNumber" className="font-medium">
             Auto-Generated Admission Number
           </Label>
-          <div className="flex gap-2">
-            <Input
-              id="autoAdmissionNumber"
-              value={autoAdmissionNumber}
-              readOnly
-              className="bg-muted font-mono"
-            />
-            <Button
-              type="button"
-              variant="outline"
-              size="icon"
-              onClick={handleRegenerateNumber}
-              title="Regenerate"
-            >
-              <RefreshCw className="h-4 w-4" />
-            </Button>
-          </div>
+          <Input
+            id="autoAdmissionNumber"
+            value={autoAdmissionNumber}
+            readOnly
+            className="bg-muted font-mono"
+          />
           <p className="text-xs text-muted-foreground">
             Automatically generated based on your format settings
           </p>

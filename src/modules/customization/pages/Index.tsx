@@ -9,9 +9,16 @@ import { AdministrativeCustomizationTab } from "../components/AdministrativeCust
 import { FinanceCustomizationTab } from "../components/FinanceCustomizationTab";
 import { CommunicationCustomizationTab } from "../components/CommunicationCustomizationTab";
 import { SecurityCustomizationTab } from "../components/SecurityCustomizationTab";
+import { CBTCustomizationTab } from "../components/CBTCustomizationTab";
+import { TransportCustomizationTab } from "../components/TransportCustomizationTab";
+import { HostelCustomizationTab } from "../components/HostelCustomizationTab";
+import { BackupCustomizationTab } from "../components/BackupCustomizationTab";
+import { VideoConferenceCustomizationTab } from "../components/VideoConferenceCustomizationTab";
+import { ShopCustomizationTab } from "../components/ShopCustomizationTab";
 import { 
   Palette, LayoutDashboard, GraduationCap, Users, Wallet, 
-  MessageSquare, Shield, Save, RotateCcw, Download, Upload
+  MessageSquare, Shield, Save, RotateCcw, Download, Upload,
+  Monitor, Bus, Building2, HardDrive, Video, ShoppingBag
 } from "lucide-react";
 import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
@@ -111,24 +118,42 @@ const CustomizationPage = () => {
       </div>
 
       <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
-        <TabsList className="grid w-full grid-cols-3 md:grid-cols-6 h-auto gap-1 bg-muted/50 p-1">
-          <TabsTrigger value="dashboard" className="flex flex-col sm:flex-row items-center gap-1 py-2 text-xs sm:text-sm">
+        <TabsList className="grid w-full grid-cols-4 md:grid-cols-6 lg:grid-cols-12 h-auto gap-1 bg-muted/50 p-1">
+          <TabsTrigger value="dashboard" className="flex flex-col items-center gap-1 py-2 text-xs">
             <LayoutDashboard className="h-4 w-4" /><span className="truncate">Dashboard</span>
           </TabsTrigger>
-          <TabsTrigger value="academic" className="flex flex-col sm:flex-row items-center gap-1 py-2 text-xs sm:text-sm">
+          <TabsTrigger value="academic" className="flex flex-col items-center gap-1 py-2 text-xs">
             <GraduationCap className="h-4 w-4" /><span className="truncate">Academic</span>
           </TabsTrigger>
-          <TabsTrigger value="admin" className="flex flex-col sm:flex-row items-center gap-1 py-2 text-xs sm:text-sm">
+          <TabsTrigger value="admin" className="flex flex-col items-center gap-1 py-2 text-xs">
             <Users className="h-4 w-4" /><span className="truncate">Admin</span>
           </TabsTrigger>
-          <TabsTrigger value="finance" className="flex flex-col sm:flex-row items-center gap-1 py-2 text-xs sm:text-sm">
+          <TabsTrigger value="finance" className="flex flex-col items-center gap-1 py-2 text-xs">
             <Wallet className="h-4 w-4" /><span className="truncate">Finance</span>
           </TabsTrigger>
-          <TabsTrigger value="communication" className="flex flex-col sm:flex-row items-center gap-1 py-2 text-xs sm:text-sm">
+          <TabsTrigger value="communication" className="flex flex-col items-center gap-1 py-2 text-xs">
             <MessageSquare className="h-4 w-4" /><span className="truncate">Comms</span>
           </TabsTrigger>
-          <TabsTrigger value="security" className="flex flex-col sm:flex-row items-center gap-1 py-2 text-xs sm:text-sm">
+          <TabsTrigger value="security" className="flex flex-col items-center gap-1 py-2 text-xs">
             <Shield className="h-4 w-4" /><span className="truncate">Security</span>
+          </TabsTrigger>
+          <TabsTrigger value="cbt" className="flex flex-col items-center gap-1 py-2 text-xs">
+            <Monitor className="h-4 w-4" /><span className="truncate">CBT</span>
+          </TabsTrigger>
+          <TabsTrigger value="transport" className="flex flex-col items-center gap-1 py-2 text-xs">
+            <Bus className="h-4 w-4" /><span className="truncate">Transport</span>
+          </TabsTrigger>
+          <TabsTrigger value="hostel" className="flex flex-col items-center gap-1 py-2 text-xs">
+            <Building2 className="h-4 w-4" /><span className="truncate">Hostel</span>
+          </TabsTrigger>
+          <TabsTrigger value="backup" className="flex flex-col items-center gap-1 py-2 text-xs">
+            <HardDrive className="h-4 w-4" /><span className="truncate">Backup</span>
+          </TabsTrigger>
+          <TabsTrigger value="video" className="flex flex-col items-center gap-1 py-2 text-xs">
+            <Video className="h-4 w-4" /><span className="truncate">Video</span>
+          </TabsTrigger>
+          <TabsTrigger value="shop" className="flex flex-col items-center gap-1 py-2 text-xs">
+            <ShoppingBag className="h-4 w-4" /><span className="truncate">Shop</span>
           </TabsTrigger>
         </TabsList>
 
@@ -138,6 +163,12 @@ const CustomizationPage = () => {
         <TabsContent value="finance"><FinanceCustomizationTab /></TabsContent>
         <TabsContent value="communication"><CommunicationCustomizationTab /></TabsContent>
         <TabsContent value="security"><SecurityCustomizationTab /></TabsContent>
+        <TabsContent value="cbt"><CBTCustomizationTab /></TabsContent>
+        <TabsContent value="transport"><TransportCustomizationTab /></TabsContent>
+        <TabsContent value="hostel"><HostelCustomizationTab /></TabsContent>
+        <TabsContent value="backup"><BackupCustomizationTab /></TabsContent>
+        <TabsContent value="video"><VideoConferenceCustomizationTab /></TabsContent>
+        <TabsContent value="shop"><ShopCustomizationTab /></TabsContent>
       </Tabs>
     </div>
   );

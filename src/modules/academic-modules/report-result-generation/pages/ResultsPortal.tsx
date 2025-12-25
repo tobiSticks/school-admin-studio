@@ -6,14 +6,16 @@ import { ClassSelector } from '../components/ClassSelector';
 import { ClassResultView } from '../components/ClassResultView';
 import { StudentResultEditor } from '../components/StudentResultEditor';
 import { TeacherDashboard } from '../components/TeacherDashboard';
+import { TeacherScoreEntry } from '../components/TeacherScoreEntry';
 import { mockClasses } from '../data/mockData';
 
-type View = 'portal-home' | 'classes' | 'class-results' | 'student-result';
+type View = 'portal-home' | 'classes' | 'class-results' | 'student-result' | 'score-entry';
 type UserRole = 'admin' | 'teacher';
 
 const ResultsPortal = () => {
   const [currentView, setCurrentView] = useState<View>('portal-home');
   const [selectedClassId, setSelectedClassId] = useState<string | null>(null);
+  const [selectedSubjectId, setSelectedSubjectId] = useState<string | null>(null);
   const [selectedStudentResultId, setSelectedStudentResultId] = useState<string | null>(null);
   const [userRole, setUserRole] = useState<UserRole>('teacher');
 
@@ -29,6 +31,7 @@ const ResultsPortal = () => {
 
   const handleBackToPortal = () => {
     setSelectedClassId(null);
+    setSelectedSubjectId(null);
     setSelectedStudentResultId(null);
     setCurrentView('portal-home');
   };
@@ -46,6 +49,12 @@ const ResultsPortal = () => {
   const handleSelectClassForComputation = (classId: string) => {
     setSelectedClassId(classId);
     setCurrentView('class-results');
+  };
+
+  const handleSelectClassSubject = (classId: string, subjectId: string) => {
+    setSelectedClassId(classId);
+    setSelectedSubjectId(subjectId);
+    setCurrentView('score-entry');
   };
 
   // Stats
@@ -106,6 +115,16 @@ const ResultsPortal = () => {
         {userRole === 'teacher' && currentView === 'portal-home' && (
           <TeacherDashboard 
             onSelectClassForComputation={handleSelectClassForComputation}
+            onSelectClassSubject={handleSelectClassSubject}
+          />
+        )}
+
+        {/* Teacher View - Score Entry */}
+        {userRole === 'teacher' && currentView === 'score-entry' && selectedClassId && selectedSubjectId && (
+          <TeacherScoreEntry 
+            classId={selectedClassId}
+            subjectId={selectedSubjectId}
+            onBack={handleBackToPortal}
           />
         )}
 

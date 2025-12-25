@@ -227,8 +227,8 @@ const AdmissionNumberSection = ({
               <div className="space-y-2">
                 <Label htmlFor="separator">Separator</Label>
                 <Select
-                  value={config.separator}
-                  onValueChange={(value) => handleConfigChange('separator', value)}
+                  value={config.separator === '' ? 'none' : config.separator}
+                  onValueChange={(value) => handleConfigChange('separator', value === 'none' ? '' : value)}
                 >
                   <SelectTrigger id="separator">
                     <SelectValue />
@@ -237,7 +237,7 @@ const AdmissionNumberSection = ({
                     <SelectItem value="/">/</SelectItem>
                     <SelectItem value="-">-</SelectItem>
                     <SelectItem value="_">_</SelectItem>
-                    <SelectItem value="">None</SelectItem>
+                    <SelectItem value="none">None</SelectItem>
                   </SelectContent>
                 </Select>
               </div>

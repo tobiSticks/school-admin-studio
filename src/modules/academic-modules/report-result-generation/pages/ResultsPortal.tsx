@@ -2,18 +2,24 @@ import { useState } from 'react';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { GraduationCap, BarChart3, Users, Settings, FileText } from 'lucide-react';
+import { GraduationCap, BarChart3, Users, Settings, FileText, UserCog, BookOpen } from 'lucide-react';
 import { ClassSelector } from '../components/ClassSelector';
 import { ClassResultView } from '../components/ClassResultView';
 import { StudentResultEditor } from '../components/StudentResultEditor';
+import { TeacherDashboard } from '../components/TeacherDashboard';
+import { TeacherScoreEntry } from '../components/TeacherScoreEntry';
 import { mockClasses, mockStudentResults } from '../data/mockData';
+import { currentTeacher } from '../data/teacherData';
 
-type View = 'classes' | 'class-results' | 'student-result';
+type View = 'portal-home' | 'classes' | 'class-results' | 'student-result' | 'teacher-score-entry';
+type UserRole = 'admin' | 'teacher';
 
 const ResultsPortal = () => {
-  const [currentView, setCurrentView] = useState<View>('classes');
+  const [currentView, setCurrentView] = useState<View>('portal-home');
   const [selectedClassId, setSelectedClassId] = useState<string | null>(null);
+  const [selectedSubjectId, setSelectedSubjectId] = useState<string | null>(null);
   const [selectedStudentResultId, setSelectedStudentResultId] = useState<string | null>(null);
+  const [userRole, setUserRole] = useState<UserRole>('teacher');
 
   const handleSelectClass = (classId: string) => {
     setSelectedClassId(classId);
@@ -25,6 +31,13 @@ const ResultsPortal = () => {
     setCurrentView('student-result');
   };
 
+  const handleBackToPortal = () => {
+    setSelectedClassId(null);
+    setSelectedSubjectId(null);
+    setSelectedStudentResultId(null);
+    setCurrentView('portal-home');
+  };
+
   const handleBackToClasses = () => {
     setSelectedClassId(null);
     setCurrentView('classes');
@@ -32,6 +45,17 @@ const ResultsPortal = () => {
 
   const handleBackToClass = () => {
     setSelectedStudentResultId(null);
+    setCurrentView('class-results');
+  };
+
+  const handleSelectClassSubject = (classId: string, subjectId: string) => {
+    setSelectedClassId(classId);
+    setSelectedSubjectId(subjectId);
+    setCurrentView('teacher-score-entry');
+  };
+
+  const handleSelectClassForComputation = (classId: string) => {
+    setSelectedClassId(classId);
     setCurrentView('class-results');
   };
 
@@ -56,19 +80,58 @@ const ResultsPortal = () => {
                 <p className="text-xs text-muted-foreground">First Term 2024/2025</p>
               </div>
             </div>
-            <nav className="flex gap-2">
+            <div className="flex items-center gap-2">
+              {/* Role Switcher for demo */}
+              <div className="flex items-center gap-2 mr-4 border rounded-lg p-1">
+                <Button 
+                  variant={userRole === 'teacher' ? 'default' : 'ghost'} 
+                  size="sm"
+                  onClick={() => { setUserRole('teacher'); handleBackToPortal(); }}
+                  className="gap-1"
+                >
+                  <BookOpen className="h-4 w-4" />
+                  Teacher
+                </Button>
+                <Button 
+                  variant={userRole === 'admin' ? 'default' : 'ghost'} 
+                  size="sm"
+                  onClick={() => { setUserRole('admin'); setCurrentView('classes'); }}
+                  className="gap-1"
+                >
+                  <UserCog className="h-4 w-4" />
+                  Admin
+                </Button>
+              </div>
               <Button variant="ghost" size="sm" className="gap-2">
                 <Settings className="h-4 w-4" />
                 Settings
               </Button>
-            </nav>
+            </div>
           </div>
         </div>
       </header>
 
       {/* Main Content */}
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        {currentView === 'classes' && (
+        {/* Teacher View - Portal Home */}
+        {userRole === 'teacher' && currentView === 'portal-home' && (
+          <TeacherDashboard 
+            onSelectClassSubject={handleSelectClassSubject}
+            onSelectClassForComputation={handleSelectClassForComputation}
+          />
+        )}
+
+        {/* Teacher Score Entry View */}
+        {currentView === 'teacher-score-entry' && selectedClassId && selectedSubjectId && (
+          <TeacherScoreEntry 
+            classId={selectedClassId}
+            subjectId={selectedSubjectId}
+            onBack={handleBackToPortal}
+          />
+        )}
+
+        {/* Admin View - Class Selection */}
+        {userRole === 'admin' && currentView === 'classes' && (
           <div className="space-y-6">
             {/* Stats Overview */}
             <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
@@ -127,14 +190,16 @@ const ResultsPortal = () => {
           </div>
         )}
 
+        {/* Class Results View (shared by both roles) */}
         {currentView === 'class-results' && selectedClassId && (
           <ClassResultView 
             classId={selectedClassId} 
-            onBack={handleBackToClasses}
+            onBack={userRole === 'admin' ? handleBackToClasses : handleBackToPortal}
             onViewStudent={handleViewStudent}
           />
         )}
 
+        {/* Student Result Editor (shared by both roles) */}
         {currentView === 'student-result' && selectedClassId && selectedStudentResultId && (
           <StudentResultEditor 
             studentResultId={selectedStudentResultId}

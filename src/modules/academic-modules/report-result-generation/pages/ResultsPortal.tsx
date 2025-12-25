@@ -1,23 +1,19 @@
 import { useState } from 'react';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { GraduationCap, BarChart3, Users, Settings, FileText, UserCog, BookOpen } from 'lucide-react';
 import { ClassSelector } from '../components/ClassSelector';
 import { ClassResultView } from '../components/ClassResultView';
 import { StudentResultEditor } from '../components/StudentResultEditor';
 import { TeacherDashboard } from '../components/TeacherDashboard';
-import { TeacherScoreEntry } from '../components/TeacherScoreEntry';
-import { mockClasses, mockStudentResults } from '../data/mockData';
-import { currentTeacher } from '../data/teacherData';
+import { mockClasses } from '../data/mockData';
 
-type View = 'portal-home' | 'classes' | 'class-results' | 'student-result' | 'teacher-score-entry';
+type View = 'portal-home' | 'classes' | 'class-results' | 'student-result';
 type UserRole = 'admin' | 'teacher';
 
 const ResultsPortal = () => {
   const [currentView, setCurrentView] = useState<View>('portal-home');
   const [selectedClassId, setSelectedClassId] = useState<string | null>(null);
-  const [selectedSubjectId, setSelectedSubjectId] = useState<string | null>(null);
   const [selectedStudentResultId, setSelectedStudentResultId] = useState<string | null>(null);
   const [userRole, setUserRole] = useState<UserRole>('teacher');
 
@@ -33,7 +29,6 @@ const ResultsPortal = () => {
 
   const handleBackToPortal = () => {
     setSelectedClassId(null);
-    setSelectedSubjectId(null);
     setSelectedStudentResultId(null);
     setCurrentView('portal-home');
   };
@@ -46,12 +41,6 @@ const ResultsPortal = () => {
   const handleBackToClass = () => {
     setSelectedStudentResultId(null);
     setCurrentView('class-results');
-  };
-
-  const handleSelectClassSubject = (classId: string, subjectId: string) => {
-    setSelectedClassId(classId);
-    setSelectedSubjectId(subjectId);
-    setCurrentView('teacher-score-entry');
   };
 
   const handleSelectClassForComputation = (classId: string) => {
@@ -116,17 +105,7 @@ const ResultsPortal = () => {
         {/* Teacher View - Portal Home */}
         {userRole === 'teacher' && currentView === 'portal-home' && (
           <TeacherDashboard 
-            onSelectClassSubject={handleSelectClassSubject}
             onSelectClassForComputation={handleSelectClassForComputation}
-          />
-        )}
-
-        {/* Teacher Score Entry View */}
-        {currentView === 'teacher-score-entry' && selectedClassId && selectedSubjectId && (
-          <TeacherScoreEntry 
-            classId={selectedClassId}
-            subjectId={selectedSubjectId}
-            onBack={handleBackToPortal}
           />
         )}
 

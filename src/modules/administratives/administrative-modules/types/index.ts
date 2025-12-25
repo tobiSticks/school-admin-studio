@@ -13,8 +13,21 @@ export interface Parent {
   addedDate: string;
 }
 
+export interface AdmissionNumberConfig {
+  prefix: string;
+  yearFormat: 'full' | 'short' | 'none';
+  separator: string;
+  digitCount: number;
+  suffix: string;
+  startingNumber: number;
+  includeClassCode: boolean;
+  classCodePosition: 'before' | 'after';
+}
+
 export interface EnrolledStudent {
   id: string;
+  admissionNumber: string;
+  admissionNumberType: 'manual' | 'auto';
   // Student Information
   surname: string;
   firstName: string;

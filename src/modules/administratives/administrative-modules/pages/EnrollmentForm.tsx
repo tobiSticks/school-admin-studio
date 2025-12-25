@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import AdmissionHeader from '../components/AdmissionHeader';
 import PictureUpload from '../components/PictureUpload';
+import AdmissionNumberSection from '../components/AdmissionNumberSection';
 import { Card } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -17,6 +18,8 @@ import { EnrolledStudent } from '../types';
 const EnrollmentForm = () => {
   const { addStudent } = useEnrollment();
   const [picture, setPicture] = useState<string | null>(null);
+  const [admissionNumberType, setAdmissionNumberType] = useState<'manual' | 'auto'>('auto');
+  const [admissionNumber, setAdmissionNumber] = useState('');
   const [formData, setFormData] = useState({
     surname: '',
     firstName: '',
@@ -63,8 +66,15 @@ const EnrollmentForm = () => {
       return;
     }
 
+    if (!admissionNumber) {
+      toast.error('Please provide an admission number');
+      return;
+    }
+
     const newStudent: EnrolledStudent = {
       id: `STU-${Date.now()}`,
+      admissionNumber,
+      admissionNumberType,
       surname: formData.surname,
       firstName: formData.firstName,
       middleName: formData.middleName,
@@ -102,8 +112,15 @@ const EnrollmentForm = () => {
       enrolledBy: 'Admin',
     };
 
+    // Save last admission number for auto-generation
+    if (admissionNumberType === 'auto') {
+      const lastNumber = localStorage.getItem('admissionLastNumber');
+      const currentNumber = lastNumber ? parseInt(lastNumber, 10) : 0;
+      localStorage.setItem('admissionLastNumber', (currentNumber + 1).toString());
+    }
+
     addStudent(newStudent);
-    toast.success(`Student ${formData.firstName} ${formData.surname} enrolled successfully!`);
+    toast.success(`Student ${formData.firstName} ${formData.surname} enrolled successfully with admission number: ${admissionNumber}`);
     
     // Reset form
     setFormData({
@@ -141,6 +158,8 @@ const EnrollmentForm = () => {
       hasLearningDisability: 'no',
     });
     setPicture(null);
+    setAdmissionNumber('');
+    setAdmissionNumberType('auto');
   };
 
   return (
@@ -150,6 +169,15 @@ const EnrollmentForm = () => {
           <AdmissionHeader />
           
           <div className="p-8 space-y-6">
+            {/* Admission Number Section */}
+            <AdmissionNumberSection
+              admissionNumberType={admissionNumberType}
+              admissionNumber={admissionNumber}
+              classSought={formData.classSought}
+              onTypeChange={setAdmissionNumberType}
+              onNumberChange={setAdmissionNumber}
+            />
+
             {/* Picture Upload */}
             <PictureUpload onImageChange={setPicture} />
 

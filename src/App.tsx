@@ -14,6 +14,7 @@ import Alumni from "./pages/Alumni";
 import ChatPage from "./pages/Chat";
 import { SettingsProvider, SettingsPage } from "./modules/settings";
 import { BackupProvider, BackupsPage } from "./modules/backups";
+import { CustomizationProvider, CustomizationPage } from "./modules/customization";
 import { PaymentGatewayProvider, PaymentGatewayPage } from "./modules/payment-gateway";
 import { NotificationProvider, NotificationPage } from "./modules/notifications";
 import AssignmentDashboard from "@/modules/academic-modules/assignment-module/pages/Dashboard";

@@ -122,6 +122,8 @@ import {
 } from "./modules/administratives";
 import StudentListPage from "./modules/administratives/administrative-modules/pages/StudentListPage";
 import ParentDatabasePage from "./modules/administratives/administrative-modules/pages/ParentDatabasePage";
+import AdmissionNumberManualPage from "./modules/administratives/administrative-modules/pages/AdmissionNumberManualPage";
+import AdmissionNumberAutoPage from "./modules/administratives/administrative-modules/pages/AdmissionNumberAutoPage";
 import { EnrollmentProvider } from "./modules/administratives/administrative-modules/context/EnrollmentContext";
 import { ParentProvider } from "./modules/administratives/administrative-modules/context/ParentContext";
 
@@ -175,6 +177,8 @@ const AdminRoutes = () => (
         {/* Enrollment & Attendance */}
         <Route index element={<AdmissionEnrollmentPage />} />
         <Route path="admission" element={<AdmissionEnrollmentPage />} />
+        <Route path="admission-number-manual" element={<AdmissionNumberManualPage />} />
+        <Route path="admission-number-auto" element={<AdmissionNumberAutoPage />} />
         <Route path="student-list" element={<StudentListPage />} />
         <Route path="parent-database" element={<ParentDatabasePage />} />
         <Route path="attendance" element={<StudentAttendancePage />} />

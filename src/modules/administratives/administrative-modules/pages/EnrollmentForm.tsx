@@ -18,8 +18,8 @@ import { EnrolledStudent } from '../types';
 const EnrollmentForm = () => {
   const { addStudent } = useEnrollment();
   const [picture, setPicture] = useState<string | null>(null);
-  const [admissionNumberType, setAdmissionNumberType] = useState<'manual' | 'auto'>('auto');
-  const [admissionNumber, setAdmissionNumber] = useState('');
+  const [manualAdmissionNumber, setManualAdmissionNumber] = useState('');
+  const [autoAdmissionNumber, setAutoAdmissionNumber] = useState('');
   const [formData, setFormData] = useState({
     surname: '',
     firstName: '',
@@ -66,15 +66,18 @@ const EnrollmentForm = () => {
       return;
     }
 
-    if (!admissionNumber) {
-      toast.error('Please provide an admission number');
+    if (!manualAdmissionNumber && !autoAdmissionNumber) {
+      toast.error('Please provide an admission number (manual or auto-generated)');
       return;
     }
 
+    // Use manual number if provided, otherwise use auto-generated
+    const finalAdmissionNumber = manualAdmissionNumber || autoAdmissionNumber;
+
     const newStudent: EnrolledStudent = {
       id: `STU-${Date.now()}`,
-      admissionNumber,
-      admissionNumberType,
+      admissionNumber: finalAdmissionNumber,
+      admissionNumberType: manualAdmissionNumber ? 'manual' : 'auto',
       surname: formData.surname,
       firstName: formData.firstName,
       middleName: formData.middleName,
@@ -112,15 +115,15 @@ const EnrollmentForm = () => {
       enrolledBy: 'Admin',
     };
 
-    // Save last admission number for auto-generation
-    if (admissionNumberType === 'auto') {
+    // Save last admission number for auto-generation if using auto
+    if (!manualAdmissionNumber) {
       const lastNumber = localStorage.getItem('admissionLastNumber');
       const currentNumber = lastNumber ? parseInt(lastNumber, 10) : 0;
       localStorage.setItem('admissionLastNumber', (currentNumber + 1).toString());
     }
 
     addStudent(newStudent);
-    toast.success(`Student ${formData.firstName} ${formData.surname} enrolled successfully with admission number: ${admissionNumber}`);
+    toast.success(`Student ${formData.firstName} ${formData.surname} enrolled successfully with admission number: ${finalAdmissionNumber}`);
     
     // Reset form
     setFormData({
@@ -158,8 +161,8 @@ const EnrollmentForm = () => {
       hasLearningDisability: 'no',
     });
     setPicture(null);
-    setAdmissionNumber('');
-    setAdmissionNumberType('auto');
+    setManualAdmissionNumber('');
+    setAutoAdmissionNumber('');
   };
 
   return (
@@ -171,11 +174,11 @@ const EnrollmentForm = () => {
           <div className="p-8 space-y-6">
             {/* Admission Number Section */}
             <AdmissionNumberSection
-              admissionNumberType={admissionNumberType}
-              admissionNumber={admissionNumber}
+              manualAdmissionNumber={manualAdmissionNumber}
+              autoAdmissionNumber={autoAdmissionNumber}
               classSought={formData.classSought}
-              onTypeChange={setAdmissionNumberType}
-              onNumberChange={setAdmissionNumber}
+              onManualNumberChange={setManualAdmissionNumber}
+              onAutoNumberChange={setAutoAdmissionNumber}
             />
 
             {/* Picture Upload */}

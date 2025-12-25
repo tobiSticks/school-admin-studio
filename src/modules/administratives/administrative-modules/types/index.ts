@@ -26,8 +26,8 @@ export interface AdmissionNumberConfig {
 
 export interface EnrolledStudent {
   id: string;
-  admissionNumber: string;
-  admissionNumberType: 'manual' | 'auto';
+  manualAdmissionNumber: string;
+  autoAdmissionNumber: string;
   // Student Information
   surname: string;
   firstName: string;

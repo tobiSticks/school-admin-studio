@@ -14,8 +14,8 @@ const EnrollmentContext = createContext<EnrollmentContextType | undefined>(undef
 const PLACEHOLDER_STUDENTS: EnrolledStudent[] = [
   {
     id: 'STD001',
-    admissionNumber: 'SCH/25/0001',
-    admissionNumberType: 'auto',
+    manualAdmissionNumber: '',
+    autoAdmissionNumber: 'SCH/25/0001',
     surname: 'Johnson',
     firstName: 'Michael',
     middleName: 'David',
@@ -54,8 +54,8 @@ const PLACEHOLDER_STUDENTS: EnrolledStudent[] = [
   },
   {
     id: 'STD002',
-    admissionNumber: 'SCH/25/0002',
-    admissionNumberType: 'auto',
+    manualAdmissionNumber: '',
+    autoAdmissionNumber: 'SCH/25/0002',
     surname: 'Okafor',
     firstName: 'Chioma',
     middleName: 'Grace',
@@ -94,8 +94,8 @@ const PLACEHOLDER_STUDENTS: EnrolledStudent[] = [
   },
   {
     id: 'STD003',
-    admissionNumber: 'SCH/25/0003',
-    admissionNumberType: 'auto',
+    manualAdmissionNumber: '',
+    autoAdmissionNumber: 'SCH/25/0003',
     surname: 'Williams',
     firstName: 'Samuel',
     middleName: 'Ade',
@@ -134,8 +134,8 @@ const PLACEHOLDER_STUDENTS: EnrolledStudent[] = [
   },
   {
     id: 'STD004',
-    admissionNumber: 'ADM-2024-004',
-    admissionNumberType: 'manual',
+    manualAdmissionNumber: 'ADM-2024-004',
+    autoAdmissionNumber: '',
     surname: 'Ibrahim',
     firstName: 'Fatima',
     middleName: 'Aisha',
@@ -174,8 +174,8 @@ const PLACEHOLDER_STUDENTS: EnrolledStudent[] = [
   },
   {
     id: 'STD005',
-    admissionNumber: 'SCH/25/0005',
-    admissionNumberType: 'auto',
+    manualAdmissionNumber: '',
+    autoAdmissionNumber: 'SCH/25/0005',
     surname: 'Eze',
     firstName: 'Emmanuel',
     middleName: 'Chinedu',

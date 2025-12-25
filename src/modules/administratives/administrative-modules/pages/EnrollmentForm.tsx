@@ -67,17 +67,14 @@ const EnrollmentForm = () => {
     }
 
     if (!manualAdmissionNumber && !autoAdmissionNumber) {
-      toast.error('Please provide an admission number (manual or auto-generated)');
+      toast.error('Please provide at least one admission number (manual or auto-generated)');
       return;
     }
 
-    // Use manual number if provided, otherwise use auto-generated
-    const finalAdmissionNumber = manualAdmissionNumber || autoAdmissionNumber;
-
     const newStudent: EnrolledStudent = {
       id: `STU-${Date.now()}`,
-      admissionNumber: finalAdmissionNumber,
-      admissionNumberType: manualAdmissionNumber ? 'manual' : 'auto',
+      manualAdmissionNumber: manualAdmissionNumber,
+      autoAdmissionNumber: autoAdmissionNumber,
       surname: formData.surname,
       firstName: formData.firstName,
       middleName: formData.middleName,
@@ -115,15 +112,18 @@ const EnrollmentForm = () => {
       enrolledBy: 'Admin',
     };
 
-    // Save last admission number for auto-generation if using auto
-    if (!manualAdmissionNumber) {
+    // Save last admission number for auto-generation if auto number is being used
+    if (autoAdmissionNumber) {
       const lastNumber = localStorage.getItem('admissionLastNumber');
       const currentNumber = lastNumber ? parseInt(lastNumber, 10) : 0;
       localStorage.setItem('admissionLastNumber', (currentNumber + 1).toString());
     }
 
     addStudent(newStudent);
-    toast.success(`Student ${formData.firstName} ${formData.surname} enrolled successfully with admission number: ${finalAdmissionNumber}`);
+    const displayNumber = manualAdmissionNumber && autoAdmissionNumber 
+      ? `Manual: ${manualAdmissionNumber}, Auto: ${autoAdmissionNumber}`
+      : manualAdmissionNumber || autoAdmissionNumber;
+    toast.success(`Student ${formData.firstName} ${formData.surname} enrolled successfully with admission number: ${displayNumber}`);
     
     // Reset form
     setFormData({

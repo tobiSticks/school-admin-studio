@@ -172,7 +172,11 @@ const AdmissionNumberSection = ({
           type="button"
           variant="ghost" 
           className="flex items-center gap-2 text-sm"
-          onClick={() => setShowSettings(!showSettings)}
+          onClick={(e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            setShowSettings(prev => !prev);
+          }}
         >
           <Settings2 className="h-4 w-4" />
           Customize Auto-Generation Format

@@ -1,4 +1,5 @@
-import { Shield } from 'lucide-react';
+import { Shield, LogOut } from 'lucide-react';
+import { Button } from '@/components/ui/button';
 
 export const Navigation = () => {
   return (
@@ -43,7 +44,7 @@ export const Navigation = () => {
         </div>
       </div>
 
-      <div className="p-4 border-t border-border">
+      <div className="p-4 border-t border-border space-y-3">
         <div className="flex items-center gap-3 px-4 py-3">
           <div className="w-8 h-8 bg-secondary rounded-full flex items-center justify-center">
             <span className="text-sm font-semibold text-foreground">AD</span>
@@ -53,6 +54,17 @@ export const Navigation = () => {
             <p className="text-xs text-muted-foreground truncate">admin@school.edu</p>
           </div>
         </div>
+        <Button 
+          variant="outline" 
+          className="w-full justify-start gap-2 text-destructive hover:text-destructive hover:bg-destructive/10"
+          onClick={() => {
+            // Handle logout logic here
+            console.log('Logout clicked');
+          }}
+        >
+          <LogOut className="w-4 h-4" />
+          Logout
+        </Button>
       </div>
     </nav>
   );

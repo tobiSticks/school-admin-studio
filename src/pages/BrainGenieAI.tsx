@@ -10,6 +10,7 @@
  * - Save generated questions for specific classes
  * - Preview and edit questions before saving
  * - Question bank management
+ * - Question pattern learning from sample submissions
  */
 
 import { useState, useEffect } from "react";
@@ -21,9 +22,17 @@ import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Brain, Upload, FileText, Sparkles, Save, Trash2, Eye, Download } from "lucide-react";
+import { Brain, Upload, FileText, Sparkles, Save, Trash2, Eye, Download, Lightbulb, Plus, BookOpen, Check } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import * as pdfjsLib from "pdfjs-dist";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
 
 // Configure PDF.js worker
 if (typeof window !== 'undefined') {
@@ -228,6 +237,20 @@ interface QuestionSet {
   createdAt: string;
 }
 
+interface QuestionPattern {
+  id: string;
+  subject: string;
+  questionType: "multiple-choice" | "true-false" | "short-answer" | "essay";
+  difficulty: "easy" | "medium" | "hard";
+  sampleQuestion: string;
+  sampleOptions?: string[];
+  sampleAnswer?: string;
+  patternNotes: string;
+  createdAt: string;
+}
+
+const QUESTION_PATTERNS_KEY = "braingenie_question_patterns";
+
 export default function BrainGenieAI() {
   const { toast } = useToast();
   
@@ -240,6 +263,33 @@ export default function BrainGenieAI() {
   const [generatedQuestions, setGeneratedQuestions] = useState<GeneratedQuestion[]>([]);
   const [questionSets, setQuestionSets] = useState<QuestionSet[]>([]);
   const [activeTab, setActiveTab] = useState<string>("upload");
+  
+  // Question Pattern Learning State
+  const [questionPatterns, setQuestionPatterns] = useState<QuestionPattern[]>([]);
+  const [patternDialogOpen, setPatternDialogOpen] = useState(false);
+  const [newPattern, setNewPattern] = useState<Partial<QuestionPattern>>({
+    subject: "",
+    questionType: "multiple-choice",
+    difficulty: "medium",
+    sampleQuestion: "",
+    sampleOptions: ["", "", "", ""],
+    sampleAnswer: "",
+    patternNotes: "",
+  });
+
+  // Load question patterns from localStorage
+  useEffect(() => {
+    const savedPatterns = localStorage.getItem(QUESTION_PATTERNS_KEY);
+    if (savedPatterns) {
+      setQuestionPatterns(JSON.parse(savedPatterns));
+    }
+  }, []);
+
+  // Save question patterns to localStorage
+  const savePatterns = (patterns: QuestionPattern[]) => {
+    localStorage.setItem(QUESTION_PATTERNS_KEY, JSON.stringify(patterns));
+    setQuestionPatterns(patterns);
+  };
 
   /**
    * Handle file upload from user
@@ -279,10 +329,17 @@ export default function BrainGenieAI() {
   };
 
   /**
+   * Get relevant patterns for the selected subject
+   */
+  const getRelevantPatterns = (subject: string): QuestionPattern[] => {
+    return questionPatterns.filter(p => p.subject === subject || p.subject === "General");
+  };
+
+  /**
    * AI-powered question generation algorithm
    * Extracts content from uploaded document and generates relevant questions
-   * Uses actual document content for question generation
-   * Timestamp: 2025-11-09 3:00 PM
+   * Uses actual document content AND learned patterns for question generation
+   * Timestamp: 2025-12-31
    */
   const generateQuestions = async () => {
     if (!uploadedFile || !selectedClass || !selectedSubject) {
@@ -328,9 +385,13 @@ export default function BrainGenieAI() {
         return;
       }
       
+      // Get learned patterns for this subject
+      const relevantPatterns = getRelevantPatterns(selectedSubject);
+      const hasPatterns = relevantPatterns.length > 0;
+      
       toast({
         title: "Analyzing Content",
-        description: `Generating ${questionCount} questions from extracted content...`,
+        description: `Generating ${questionCount} questions${hasPatterns ? ` using ${relevantPatterns.length} learned patterns` : ""}...`,
       });
       
       // Extract topics from actual document content
@@ -343,7 +404,7 @@ export default function BrainGenieAI() {
       await new Promise(resolve => setTimeout(resolve, 1500));
 
       // AI-powered question generation logic
-      // Generate questions based on subject topics and class level
+      // Generate questions based on subject topics, class level, AND learned patterns
       const questionTypes: Array<"multiple-choice" | "true-false" | "short-answer" | "essay"> = [
         "multiple-choice",
         "true-false",
@@ -354,21 +415,38 @@ export default function BrainGenieAI() {
       const difficulties: Array<"easy" | "medium" | "hard"> = ["easy", "medium", "hard"];
 
       const questions: GeneratedQuestion[] = Array.from({ length: questionCount }, (_, index) => {
-        const type = questionTypes[Math.floor(Math.random() * questionTypes.length)];
-        const difficulty = difficulties[Math.floor(Math.random() * difficulties.length)];
+        // Check if we have a pattern to use for this question
+        const usePattern = hasPatterns && index < relevantPatterns.length;
+        const pattern = usePattern ? relevantPatterns[index % relevantPatterns.length] : null;
+        
+        const type = pattern?.questionType || questionTypes[Math.floor(Math.random() * questionTypes.length)];
+        const difficulty = pattern?.difficulty || difficulties[Math.floor(Math.random() * difficulties.length)];
         const topic = topics[index % topics.length];
         
         // Get a relevant sentence from the document for context
         const relevantSentence = sentences[index % sentences.length] || "";
         const sentenceSnippet = relevantSentence.slice(0, 150);
         
-        // Generate question based on type and actual document content
+        // Generate question based on type, actual document content, and patterns
         let question = "";
         let options: string[] | undefined;
         let correctAnswer: string | undefined;
         
         if (type === "multiple-choice") {
-          question = `Based on the study material about ${topic}, which statement is most accurate?`;
+          if (pattern && pattern.sampleQuestion) {
+            // Use pattern structure with document content
+            question = pattern.sampleQuestion
+              .replace(/\[topic\]/gi, topic)
+              .replace(/\[subject\]/gi, selectedSubject)
+              .replace(/\[content\]/gi, sentenceSnippet.slice(0, 50));
+            
+            if (question === pattern.sampleQuestion) {
+              // Pattern didn't have placeholders, create variation
+              question = `Based on the study material about ${topic}, ${pattern.sampleQuestion.toLowerCase().replace(/^(what|which|how|why)/i, '')}`;
+            }
+          } else {
+            question = `Based on the study material about ${topic}, which statement is most accurate?`;
+          }
           options = [
             `${sentenceSnippet.slice(0, 80)}...`,
             `This concept directly relates to ${topics[(index + 1) % topics.length]}`,
@@ -377,12 +455,28 @@ export default function BrainGenieAI() {
           ];
           correctAnswer = options[0];
         } else if (type === "true-false") {
-          question = `True or False: According to the study material, ${sentenceSnippet.slice(0, 100)}`;
+          if (pattern && pattern.sampleQuestion) {
+            question = `True or False: ${pattern.sampleQuestion.replace(/\[topic\]/gi, topic).replace(/\[content\]/gi, sentenceSnippet.slice(0, 80))}`;
+          } else {
+            question = `True or False: According to the study material, ${sentenceSnippet.slice(0, 100)}`;
+          }
           correctAnswer = "True";
         } else if (type === "short-answer") {
-          question = `Based on the document, explain the concept of ${topic} and its significance in ${selectedSubject}.`;
+          if (pattern && pattern.sampleQuestion) {
+            question = pattern.sampleQuestion
+              .replace(/\[topic\]/gi, topic)
+              .replace(/\[subject\]/gi, selectedSubject);
+          } else {
+            question = `Based on the document, explain the concept of ${topic} and its significance in ${selectedSubject}.`;
+          }
         } else {
-          question = `Write a detailed essay discussing ${topic} as presented in the study material. Reference key points from the text in your answer.`;
+          if (pattern && pattern.sampleQuestion) {
+            question = pattern.sampleQuestion
+              .replace(/\[topic\]/gi, topic)
+              .replace(/\[subject\]/gi, selectedSubject);
+          } else {
+            question = `Write a detailed essay discussing ${topic} as presented in the study material. Reference key points from the text in your answer.`;
+          }
         }
         
         return {
@@ -403,7 +497,7 @@ export default function BrainGenieAI() {
       
       toast({
         title: "Questions Generated Successfully",
-        description: `Created ${questionCount} curriculum-aligned questions for ${selectedClass}.`,
+        description: `Created ${questionCount} curriculum-aligned questions for ${selectedClass}${hasPatterns ? " using learned patterns" : ""}.`,
       });
     } catch (error) {
       console.error("Error generating questions:", error);
@@ -468,6 +562,60 @@ export default function BrainGenieAI() {
   };
 
   /**
+   * Add a new question pattern
+   */
+  const addQuestionPattern = () => {
+    if (!newPattern.subject || !newPattern.sampleQuestion) {
+      toast({
+        title: "Missing Information",
+        description: "Please fill in subject and sample question.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    const pattern: QuestionPattern = {
+      id: `pattern-${Date.now()}`,
+      subject: newPattern.subject!,
+      questionType: newPattern.questionType as "multiple-choice" | "true-false" | "short-answer" | "essay",
+      difficulty: newPattern.difficulty as "easy" | "medium" | "hard",
+      sampleQuestion: newPattern.sampleQuestion!,
+      sampleOptions: newPattern.questionType === "multiple-choice" ? newPattern.sampleOptions?.filter(o => o.trim()) : undefined,
+      sampleAnswer: newPattern.sampleAnswer,
+      patternNotes: newPattern.patternNotes || "",
+      createdAt: new Date().toISOString(),
+    };
+
+    savePatterns([pattern, ...questionPatterns]);
+    setPatternDialogOpen(false);
+    setNewPattern({
+      subject: "",
+      questionType: "multiple-choice",
+      difficulty: "medium",
+      sampleQuestion: "",
+      sampleOptions: ["", "", "", ""],
+      sampleAnswer: "",
+      patternNotes: "",
+    });
+
+    toast({
+      title: "Pattern Added",
+      description: "BrainGenie will use this pattern to generate similar questions.",
+    });
+  };
+
+  /**
+   * Delete a question pattern
+   */
+  const deletePattern = (patternId: string) => {
+    savePatterns(questionPatterns.filter(p => p.id !== patternId));
+    toast({
+      title: "Pattern Deleted",
+      description: "The question pattern has been removed.",
+    });
+  };
+
+  /**
    * Get difficulty badge color
    * Returns appropriate Tailwind classes for difficulty levels
    */
@@ -479,6 +627,21 @@ export default function BrainGenieAI() {
         return "bg-yellow-100 text-yellow-800";
       case "hard":
         return "bg-red-100 text-red-800";
+      default:
+        return "bg-gray-100 text-gray-800";
+    }
+  };
+
+  const getTypeColor = (type: string) => {
+    switch (type) {
+      case "multiple-choice":
+        return "bg-blue-100 text-blue-800";
+      case "true-false":
+        return "bg-purple-100 text-purple-800";
+      case "short-answer":
+        return "bg-orange-100 text-orange-800";
+      case "essay":
+        return "bg-teal-100 text-teal-800";
       default:
         return "bg-gray-100 text-gray-800";
     }
@@ -498,17 +661,29 @@ export default function BrainGenieAI() {
               <p className="text-muted-foreground">AI-Powered Test & Exam Question Generator</p>
             </div>
           </div>
-          <Badge variant="secondary" className="text-sm">
-            <Sparkles className="h-3 w-3 mr-1" />
-            AI Powered
-          </Badge>
+          <div className="flex items-center gap-2">
+            {questionPatterns.length > 0 && (
+              <Badge variant="outline" className="text-sm">
+                <Lightbulb className="h-3 w-3 mr-1" />
+                {questionPatterns.length} Learned Patterns
+              </Badge>
+            )}
+            <Badge variant="secondary" className="text-sm">
+              <Sparkles className="h-3 w-3 mr-1" />
+              AI Powered
+            </Badge>
+          </div>
         </div>
 
         {/* Main Content Tabs */}
         <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
-          <TabsList className="grid w-full grid-cols-3">
+          <TabsList className="grid w-full grid-cols-4">
             <TabsTrigger value="upload">Upload & Generate</TabsTrigger>
             <TabsTrigger value="review">Review Questions</TabsTrigger>
+            <TabsTrigger value="patterns">
+              <Lightbulb className="h-4 w-4 mr-1" />
+              Question Patterns
+            </TabsTrigger>
             <TabsTrigger value="library">Question Library</TabsTrigger>
           </TabsList>
 
@@ -589,6 +764,12 @@ export default function BrainGenieAI() {
                       <SelectItem value="Computer Science">Computer Science</SelectItem>
                     </SelectContent>
                   </Select>
+                  {selectedSubject && getRelevantPatterns(selectedSubject).length > 0 && (
+                    <p className="text-xs text-green-600 flex items-center gap-1">
+                      <Check className="h-3 w-3" />
+                      {getRelevantPatterns(selectedSubject).length} learned patterns will be used
+                    </p>
+                  )}
                 </div>
 
                 {/* Number of Questions */}
@@ -708,6 +889,220 @@ export default function BrainGenieAI() {
                       ))}
                     </div>
                   </>
+                )}
+              </CardContent>
+            </Card>
+          </TabsContent>
+
+          {/* Question Patterns Tab */}
+          <TabsContent value="patterns" className="space-y-6">
+            <Card>
+              <CardHeader>
+                <div className="flex items-center justify-between">
+                  <div>
+                    <CardTitle className="flex items-center gap-2">
+                      <Lightbulb className="h-5 w-5 text-yellow-500" />
+                      Question Pattern Learning
+                    </CardTitle>
+                    <CardDescription>
+                      Teach BrainGenie how to generate questions by submitting sample question patterns. 
+                      Use placeholders like [topic], [subject], [content] for dynamic content.
+                    </CardDescription>
+                  </div>
+                  <Dialog open={patternDialogOpen} onOpenChange={setPatternDialogOpen}>
+                    <DialogTrigger asChild>
+                      <Button>
+                        <Plus className="mr-2 h-4 w-4" />
+                        Add Pattern
+                      </Button>
+                    </DialogTrigger>
+                    <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+                      <DialogHeader>
+                        <DialogTitle>Add Question Pattern</DialogTitle>
+                        <DialogDescription>
+                          Submit a sample question that BrainGenie can learn from. Use placeholders for dynamic content:
+                          [topic], [subject], [content]
+                        </DialogDescription>
+                      </DialogHeader>
+                      <div className="space-y-4 py-4">
+                        {/* Subject Selection */}
+                        <div className="space-y-2">
+                          <Label>Subject</Label>
+                          <Select 
+                            value={newPattern.subject} 
+                            onValueChange={(v) => setNewPattern({ ...newPattern, subject: v })}
+                          >
+                            <SelectTrigger>
+                              <SelectValue placeholder="Select subject" />
+                            </SelectTrigger>
+                            <SelectContent>
+                              <SelectItem value="General">General (All Subjects)</SelectItem>
+                              <SelectItem value="Mathematics">Mathematics</SelectItem>
+                              <SelectItem value="English Language">English Language</SelectItem>
+                              <SelectItem value="Biology">Biology</SelectItem>
+                              <SelectItem value="Chemistry">Chemistry</SelectItem>
+                              <SelectItem value="Physics">Physics</SelectItem>
+                              <SelectItem value="Geography">Geography</SelectItem>
+                              <SelectItem value="History">History</SelectItem>
+                              <SelectItem value="Civic Education">Civic Education</SelectItem>
+                              <SelectItem value="Computer Science">Computer Science</SelectItem>
+                            </SelectContent>
+                          </Select>
+                        </div>
+
+                        {/* Question Type */}
+                        <div className="space-y-2">
+                          <Label>Question Type</Label>
+                          <Select 
+                            value={newPattern.questionType} 
+                            onValueChange={(v) => setNewPattern({ ...newPattern, questionType: v as any })}
+                          >
+                            <SelectTrigger>
+                              <SelectValue />
+                            </SelectTrigger>
+                            <SelectContent>
+                              <SelectItem value="multiple-choice">Multiple Choice</SelectItem>
+                              <SelectItem value="true-false">True/False</SelectItem>
+                              <SelectItem value="short-answer">Short Answer</SelectItem>
+                              <SelectItem value="essay">Essay</SelectItem>
+                            </SelectContent>
+                          </Select>
+                        </div>
+
+                        {/* Difficulty */}
+                        <div className="space-y-2">
+                          <Label>Difficulty Level</Label>
+                          <Select 
+                            value={newPattern.difficulty} 
+                            onValueChange={(v) => setNewPattern({ ...newPattern, difficulty: v as any })}
+                          >
+                            <SelectTrigger>
+                              <SelectValue />
+                            </SelectTrigger>
+                            <SelectContent>
+                              <SelectItem value="easy">Easy</SelectItem>
+                              <SelectItem value="medium">Medium</SelectItem>
+                              <SelectItem value="hard">Hard</SelectItem>
+                            </SelectContent>
+                          </Select>
+                        </div>
+
+                        {/* Sample Question */}
+                        <div className="space-y-2">
+                          <Label>Sample Question</Label>
+                          <Textarea
+                            value={newPattern.sampleQuestion}
+                            onChange={(e) => setNewPattern({ ...newPattern, sampleQuestion: e.target.value })}
+                            placeholder="Enter your sample question. Use [topic] where you want the topic inserted, [subject] for subject name, [content] for document content."
+                            rows={3}
+                          />
+                          <p className="text-xs text-muted-foreground">
+                            Example: "What is the main characteristic of [topic] in [subject]?"
+                          </p>
+                        </div>
+
+                        {/* Options for Multiple Choice */}
+                        {newPattern.questionType === "multiple-choice" && (
+                          <div className="space-y-2">
+                            <Label>Sample Options (Optional)</Label>
+                            {newPattern.sampleOptions?.map((opt, i) => (
+                              <Input
+                                key={i}
+                                value={opt}
+                                onChange={(e) => {
+                                  const newOptions = [...(newPattern.sampleOptions || [])];
+                                  newOptions[i] = e.target.value;
+                                  setNewPattern({ ...newPattern, sampleOptions: newOptions });
+                                }}
+                                placeholder={`Option ${i + 1}`}
+                              />
+                            ))}
+                          </div>
+                        )}
+
+                        {/* Sample Answer */}
+                        <div className="space-y-2">
+                          <Label>Sample Answer (Optional)</Label>
+                          <Input
+                            value={newPattern.sampleAnswer}
+                            onChange={(e) => setNewPattern({ ...newPattern, sampleAnswer: e.target.value })}
+                            placeholder="Enter the expected answer format"
+                          />
+                        </div>
+
+                        {/* Pattern Notes */}
+                        <div className="space-y-2">
+                          <Label>Notes (Optional)</Label>
+                          <Textarea
+                            value={newPattern.patternNotes}
+                            onChange={(e) => setNewPattern({ ...newPattern, patternNotes: e.target.value })}
+                            placeholder="Add any notes about when to use this pattern"
+                            rows={2}
+                          />
+                        </div>
+
+                        <Button onClick={addQuestionPattern} className="w-full">
+                          <Lightbulb className="mr-2 h-4 w-4" />
+                          Save Pattern
+                        </Button>
+                      </div>
+                    </DialogContent>
+                  </Dialog>
+                </div>
+              </CardHeader>
+              <CardContent>
+                {questionPatterns.length === 0 ? (
+                  <div className="text-center py-12 text-muted-foreground">
+                    <Lightbulb className="h-12 w-12 mx-auto mb-4 opacity-50" />
+                    <p className="mb-2">No question patterns learned yet.</p>
+                    <p className="text-sm">Add sample questions to teach BrainGenie your preferred question styles.</p>
+                  </div>
+                ) : (
+                  <div className="space-y-4">
+                    {questionPatterns.map((pattern) => (
+                      <Card key={pattern.id} className="border-l-4 border-l-yellow-500">
+                        <CardContent className="pt-6">
+                          <div className="flex items-start justify-between">
+                            <div className="flex-1 space-y-2">
+                              <div className="flex items-center gap-2 flex-wrap">
+                                <Badge variant="outline">{pattern.subject}</Badge>
+                                <Badge className={getTypeColor(pattern.questionType)}>
+                                  {pattern.questionType}
+                                </Badge>
+                                <Badge className={getDifficultyColor(pattern.difficulty)}>
+                                  {pattern.difficulty}
+                                </Badge>
+                              </div>
+                              <p className="text-foreground font-medium">{pattern.sampleQuestion}</p>
+                              {pattern.sampleOptions && pattern.sampleOptions.length > 0 && (
+                                <div className="pl-4 space-y-1">
+                                  {pattern.sampleOptions.map((opt, i) => (
+                                    <p key={i} className="text-sm text-muted-foreground">• {opt}</p>
+                                  ))}
+                                </div>
+                              )}
+                              {pattern.patternNotes && (
+                                <p className="text-xs text-muted-foreground italic">
+                                  Note: {pattern.patternNotes}
+                                </p>
+                              )}
+                              <p className="text-xs text-muted-foreground">
+                                Added: {new Date(pattern.createdAt).toLocaleDateString()}
+                              </p>
+                            </div>
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              onClick={() => deletePattern(pattern.id)}
+                              className="hover:bg-destructive/10 hover:text-destructive"
+                            >
+                              <Trash2 className="h-4 w-4" />
+                            </Button>
+                          </div>
+                        </CardContent>
+                      </Card>
+                    ))}
+                  </div>
                 )}
               </CardContent>
             </Card>

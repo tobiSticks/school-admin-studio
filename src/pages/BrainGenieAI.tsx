@@ -902,11 +902,12 @@ export default function BrainGenieAI() {
                   <div>
                     <CardTitle className="flex items-center gap-2">
                       <Lightbulb className="h-5 w-5 text-yellow-500" />
-                      Question Pattern Learning
+                      Question Structure Templates
                     </CardTitle>
                     <CardDescription>
-                      Teach BrainGenie how to generate questions by submitting sample question patterns. 
-                      Use placeholders like [topic], [subject], [content] for dynamic content.
+                      Teach BrainGenie how to <strong>structure and format</strong> questions by submitting sample question templates. 
+                      These patterns define the style and structure of generated questions, NOT answers.
+                      Use placeholders: [topic], [subject], [content] for dynamic content.
                     </CardDescription>
                   </div>
                   <Dialog open={patternDialogOpen} onOpenChange={setPatternDialogOpen}>
@@ -918,10 +919,11 @@ export default function BrainGenieAI() {
                     </DialogTrigger>
                     <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
                       <DialogHeader>
-                        <DialogTitle>Add Question Pattern</DialogTitle>
+                        <DialogTitle>Add Question Structure Template</DialogTitle>
                         <DialogDescription>
-                          Submit a sample question that BrainGenie can learn from. Use placeholders for dynamic content:
-                          [topic], [subject], [content]
+                          Submit a sample question <strong>structure</strong> that BrainGenie will use as a template when generating new questions. 
+                          This teaches the AI your preferred question format and phrasing style.
+                          Use placeholders: [topic], [subject], [content]
                         </DialogDescription>
                       </DialogHeader>
                       <div className="space-y-4 py-4">
@@ -987,18 +989,21 @@ export default function BrainGenieAI() {
                           </Select>
                         </div>
 
-                        {/* Sample Question */}
+                        {/* Sample Question Structure */}
                         <div className="space-y-2">
-                          <Label>Sample Question</Label>
+                          <Label>Question Structure Template</Label>
                           <Textarea
                             value={newPattern.sampleQuestion}
                             onChange={(e) => setNewPattern({ ...newPattern, sampleQuestion: e.target.value })}
-                            placeholder="Enter your sample question. Use [topic] where you want the topic inserted, [subject] for subject name, [content] for document content."
+                            placeholder="Enter your question template. Use [topic], [subject], [content] as placeholders that will be replaced with actual content."
                             rows={3}
                           />
-                          <p className="text-xs text-muted-foreground">
-                            Example: "What is the main characteristic of [topic] in [subject]?"
-                          </p>
+                          <div className="text-xs text-muted-foreground space-y-1">
+                            <p><strong>Examples:</strong></p>
+                            <p>• "What is the main characteristic of [topic] in [subject]?"</p>
+                            <p>• "Explain how [topic] relates to [content] in detail."</p>
+                            <p>• "Compare and contrast [topic] with other concepts in [subject]."</p>
+                          </div>
                         </div>
 
                         {/* Options for Multiple Choice */}
@@ -1054,8 +1059,9 @@ export default function BrainGenieAI() {
                 {questionPatterns.length === 0 ? (
                   <div className="text-center py-12 text-muted-foreground">
                     <Lightbulb className="h-12 w-12 mx-auto mb-4 opacity-50" />
-                    <p className="mb-2">No question patterns learned yet.</p>
-                    <p className="text-sm">Add sample questions to teach BrainGenie your preferred question styles.</p>
+                    <p className="mb-2">No question structure templates yet.</p>
+                    <p className="text-sm">Add sample question formats to teach BrainGenie how to structure questions.</p>
+                    <p className="text-xs mt-2">These templates define question style, NOT answers.</p>
                   </div>
                 ) : (
                   <div className="space-y-4">

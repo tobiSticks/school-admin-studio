@@ -1,7 +1,6 @@
 import { SidebarTrigger } from "@/components/ui/sidebar";
-import { GraduationCap, Shield } from "lucide-react";
+import { GraduationCap } from "lucide-react";
 import { NetworkStrengthIndicator } from "./NetworkStrengthIndicator";
-import { Link } from "react-router-dom";
 export function Header() {
   return (
     <header className="sticky top-0 z-50 w-full border-b bg-card shadow-sm">
@@ -18,13 +17,6 @@ export function Header() {
           </div>
         </div>
         <div className="flex items-center gap-4">
-          <Link 
-            to="/super-admin/login" 
-            className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground hover:text-primary transition-colors"
-          >
-            <Shield className="h-3.5 w-3.5" />
-            Super Admin
-          </Link>
           <NetworkStrengthIndicator size="sm" />
         </div>
       </div>

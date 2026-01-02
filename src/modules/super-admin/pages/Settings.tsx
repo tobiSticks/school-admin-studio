@@ -73,7 +73,6 @@ export function SuperAdminSettings() {
     setIsUpdatingEmail(true);
     
     const result = await updateCredentials({ 
-      currentEmail: data.currentEmail,
       newEmail: data.newEmail 
     });
     

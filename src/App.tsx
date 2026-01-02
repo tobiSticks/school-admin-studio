@@ -28,6 +28,7 @@ import { ConferenceProvider } from "./modules/video conference/contexts/Conferen
 // import Home from "./modules/video conference/pages/Home";
 // import { AdminPanelPage, HomePage, VideoConferencePage } from "./modules/video conference";
 import { CyberSentinelDashboard } from "./modules/cyber-sentinel";
+import { SuperAdminAuthProvider, SuperAdminLogin, SuperAdminDashboard, SuperAdminSchools } from "./modules/super-admin";
 import { CCTVPage } from "./modules/cctv-module";
 import { AnnouncementPage } from "@/modules/announcements";
 import { SMSModule } from "@/modules/sms-module";
@@ -343,7 +344,13 @@ const App = () => {
                   <Toaster />
                   <Sonner />
                   <BrowserRouter>
+                    <SuperAdminAuthProvider>
                     <Routes>
+                      {/* --- SUPER ADMIN ROUTES (Separate from Admin Dashboard) --- */}
+                      <Route path="/super-admin/login" element={<SuperAdminLogin />} />
+                      <Route path="/super-admin" element={<SuperAdminDashboard />} />
+                      <Route path="/super-admin/schools" element={<SuperAdminSchools />} />
+
                       {/* --- HOME --- */}
                       <Route path="/" element={<DashboardLayout><Index /></DashboardLayout>} />
 
@@ -528,6 +535,7 @@ const App = () => {
                       <Route path="/customize" element={<DashboardLayout><CustomizationPage /></DashboardLayout>} />
 
                     </Routes>
+                    </SuperAdminAuthProvider>
                   </BrowserRouter>
                   <OfflineIndicator />
                   <PWAUpdatePrompt />

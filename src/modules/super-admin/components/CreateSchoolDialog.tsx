@@ -1,5 +1,6 @@
 /**
  * Create School Dialog Component
+ * Creates schools in the database with proper tenant isolation
  */
 
 import { useState } from 'react';
@@ -26,16 +27,18 @@ import {
 } from '@/components/ui/select';
 import { toast } from 'sonner';
 import { Loader2 } from 'lucide-react';
+import { useSchools } from '../hooks/useSchools';
 
 const schoolSchema = z.object({
   name: z.string().min(3, 'School name must be at least 3 characters'),
-  code: z.string().min(3, 'School code must be at least 3 characters').max(10),
+  slug: z.string().min(3, 'School code must be at least 3 characters').max(50).regex(/^[a-z0-9-]+$/, 'Slug must be lowercase letters, numbers, and hyphens only'),
   email: z.string().email('Invalid email address'),
   phone: z.string().min(10, 'Phone number must be at least 10 digits'),
   address: z.string().min(5, 'Address must be at least 5 characters'),
-  city: z.string().min(2, 'City is required'),
-  state: z.string().min(2, 'State is required'),
-  subscriptionPlan: z.enum(['basic', 'standard', 'premium', 'enterprise']),
+  domain: z.string().optional(),
+  subscription_plan: z.enum(['basic', 'standard', 'premium', 'enterprise']),
+  max_students: z.number().min(1).default(100),
+  max_staff: z.number().min(1).default(20),
 });
 
 type SchoolFormData = z.infer<typeof schoolSchema>;
@@ -43,46 +46,69 @@ type SchoolFormData = z.infer<typeof schoolSchema>;
 interface CreateSchoolDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  onSchoolCreated?: (school: SchoolFormData) => void;
+  onSchoolCreated?: () => void;
 }
-
-const nigerianStates = [
-  'Abia', 'Adamawa', 'Akwa Ibom', 'Anambra', 'Bauchi', 'Bayelsa', 'Benue', 'Borno',
-  'Cross River', 'Delta', 'Ebonyi', 'Edo', 'Ekiti', 'Enugu', 'FCT', 'Gombe',
-  'Imo', 'Jigawa', 'Kaduna', 'Kano', 'Katsina', 'Kebbi', 'Kogi', 'Kwara',
-  'Lagos', 'Nasarawa', 'Niger', 'Ogun', 'Ondo', 'Osun', 'Oyo', 'Plateau',
-  'Rivers', 'Sokoto', 'Taraba', 'Yobe', 'Zamfara'
-];
 
 export function CreateSchoolDialog({ open, onOpenChange, onSchoolCreated }: CreateSchoolDialogProps) {
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const { createSchool } = useSchools();
 
   const {
     register,
     handleSubmit,
     setValue,
+    watch,
     reset,
     formState: { errors },
   } = useForm<SchoolFormData>({
     resolver: zodResolver(schoolSchema),
     defaultValues: {
-      subscriptionPlan: 'standard',
+      subscription_plan: 'standard',
+      max_students: 100,
+      max_staff: 20,
     },
   });
+
+  // Auto-generate slug from name
+  const watchName = watch('name');
+  const generateSlug = (name: string) => {
+    return name
+      .toLowerCase()
+      .replace(/[^a-z0-9\s-]/g, '')
+      .replace(/\s+/g, '-')
+      .replace(/-+/g, '-')
+      .trim();
+  };
 
   const onSubmit = async (data: SchoolFormData) => {
     setIsSubmitting(true);
     
-    // Simulate API call
-    await new Promise(resolve => setTimeout(resolve, 1500));
-    
-    toast.success('School created successfully!', {
-      description: `${data.name} has been added to the system.`,
+    const result = await createSchool({
+      name: data.name,
+      slug: data.slug,
+      email: data.email,
+      phone: data.phone,
+      address: data.address,
+      domain: data.domain,
+      subscription_plan: data.subscription_plan,
+      max_students: data.max_students,
+      max_staff: data.max_staff,
     });
+
+    if (result.success) {
+      toast.success('School created successfully!', {
+        description: `${data.name} has been added to the system with isolated data storage.`,
+      });
+      
+      onSchoolCreated?.();
+      reset();
+      onOpenChange(false);
+    } else {
+      toast.error('Failed to create school', {
+        description: result.error || 'An unexpected error occurred.',
+      });
+    }
     
-    onSchoolCreated?.(data);
-    reset();
-    onOpenChange(false);
     setIsSubmitting(false);
   };
 
@@ -90,9 +116,9 @@ export function CreateSchoolDialog({ open, onOpenChange, onSchoolCreated }: Crea
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
         <DialogHeader>
-          <DialogTitle>Create New School</DialogTitle>
+          <DialogTitle>Create New School (Tenant)</DialogTitle>
           <DialogDescription>
-            Add a new school to the iSOS platform. All fields are required.
+            Add a new school to the iSOS platform. Each school will have completely isolated data.
           </DialogDescription>
         </DialogHeader>
 
@@ -103,7 +129,12 @@ export function CreateSchoolDialog({ open, onOpenChange, onSchoolCreated }: Crea
               <Input
                 id="name"
                 placeholder="e.g., Lagos International Academy"
-                {...register('name')}
+                {...register('name', {
+                  onChange: (e) => {
+                    const slug = generateSlug(e.target.value);
+                    setValue('slug', slug);
+                  }
+                })}
               />
               {errors.name && (
                 <p className="text-xs text-destructive">{errors.name.message}</p>
@@ -111,14 +142,14 @@ export function CreateSchoolDialog({ open, onOpenChange, onSchoolCreated }: Crea
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="code">School Code</Label>
+              <Label htmlFor="slug">School Slug (Unique ID)</Label>
               <Input
-                id="code"
-                placeholder="e.g., LIA001"
-                {...register('code')}
+                id="slug"
+                placeholder="e.g., lagos-international-academy"
+                {...register('slug')}
               />
-              {errors.code && (
-                <p className="text-xs text-destructive">{errors.code.message}</p>
+              {errors.slug && (
+                <p className="text-xs text-destructive">{errors.slug.message}</p>
               )}
             </div>
 
@@ -151,7 +182,7 @@ export function CreateSchoolDialog({ open, onOpenChange, onSchoolCreated }: Crea
               <Label htmlFor="address">Address</Label>
               <Input
                 id="address"
-                placeholder="e.g., 123 Victoria Island"
+                placeholder="e.g., 123 Victoria Island, Lagos, Nigeria"
                 {...register('address')}
               />
               {errors.address && (
@@ -160,42 +191,23 @@ export function CreateSchoolDialog({ open, onOpenChange, onSchoolCreated }: Crea
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="city">City</Label>
+              <Label htmlFor="domain">Custom Domain (Optional)</Label>
               <Input
-                id="city"
-                placeholder="e.g., Lagos"
-                {...register('city')}
+                id="domain"
+                placeholder="e.g., school.edu.ng"
+                {...register('domain')}
               />
-              {errors.city && (
-                <p className="text-xs text-destructive">{errors.city.message}</p>
+              {errors.domain && (
+                <p className="text-xs text-destructive">{errors.domain.message}</p>
               )}
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="state">State</Label>
-              <Select onValueChange={(value) => setValue('state', value)}>
-                <SelectTrigger>
-                  <SelectValue placeholder="Select state" />
-                </SelectTrigger>
-                <SelectContent>
-                  {nigerianStates.map((state) => (
-                    <SelectItem key={state} value={state}>
-                      {state}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-              {errors.state && (
-                <p className="text-xs text-destructive">{errors.state.message}</p>
-              )}
-            </div>
-
-            <div className="space-y-2 md:col-span-2">
-              <Label htmlFor="subscriptionPlan">Subscription Plan</Label>
+              <Label htmlFor="subscription_plan">Subscription Plan</Label>
               <Select 
                 defaultValue="standard"
                 onValueChange={(value: 'basic' | 'standard' | 'premium' | 'enterprise') => 
-                  setValue('subscriptionPlan', value)
+                  setValue('subscription_plan', value)
                 }
               >
                 <SelectTrigger>
@@ -208,10 +220,44 @@ export function CreateSchoolDialog({ open, onOpenChange, onSchoolCreated }: Crea
                   <SelectItem value="enterprise">Enterprise - Custom pricing</SelectItem>
                 </SelectContent>
               </Select>
-              {errors.subscriptionPlan && (
-                <p className="text-xs text-destructive">{errors.subscriptionPlan.message}</p>
+              {errors.subscription_plan && (
+                <p className="text-xs text-destructive">{errors.subscription_plan.message}</p>
               )}
             </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="max_students">Max Students</Label>
+              <Input
+                id="max_students"
+                type="number"
+                min={1}
+                {...register('max_students', { valueAsNumber: true })}
+              />
+              {errors.max_students && (
+                <p className="text-xs text-destructive">{errors.max_students.message}</p>
+              )}
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="max_staff">Max Staff</Label>
+              <Input
+                id="max_staff"
+                type="number"
+                min={1}
+                {...register('max_staff', { valueAsNumber: true })}
+              />
+              {errors.max_staff && (
+                <p className="text-xs text-destructive">{errors.max_staff.message}</p>
+              )}
+            </div>
+          </div>
+
+          <div className="bg-muted/50 p-4 rounded-lg border">
+            <p className="text-sm text-muted-foreground">
+              <strong>Data Isolation:</strong> Each school's data is completely isolated. 
+              Students, staff, and all records are scoped to this school only. 
+              No data can be accessed across schools.
+            </p>
           </div>
 
           <DialogFooter>

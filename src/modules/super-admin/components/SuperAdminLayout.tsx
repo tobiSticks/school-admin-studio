@@ -134,7 +134,7 @@ export function SuperAdminLayout({ children }: SuperAdminLayoutProps) {
               <DropdownMenuTrigger asChild>
                 <Button variant="ghost" className="flex items-center gap-2">
                   <Avatar className="h-8 w-8">
-                    <AvatarImage src={superAdmin?.avatar} />
+                    <AvatarImage src={undefined} />
                     <AvatarFallback className="bg-primary text-primary-foreground">SA</AvatarFallback>
                   </Avatar>
                   <div className="hidden text-left md:block">

@@ -28,7 +28,7 @@ import { ConferenceProvider } from "./modules/video conference/contexts/Conferen
 // import Home from "./modules/video conference/pages/Home";
 // import { AdminPanelPage, HomePage, VideoConferencePage } from "./modules/video conference";
 import { CyberSentinelDashboard } from "./modules/cyber-sentinel";
-import { SuperAdminAuthProvider, SuperAdminLogin, SuperAdminDashboard, SuperAdminSchools } from "./modules/super-admin";
+import { SuperAdminAuthProvider, SuperAdminLogin, SuperAdminDashboard, SuperAdminSchools, SuperAdminSettings } from "./modules/super-admin";
 import { CCTVPage } from "./modules/cctv-module";
 import { AnnouncementPage } from "@/modules/announcements";
 import { SMSModule } from "@/modules/sms-module";
@@ -350,6 +350,7 @@ const App = () => {
                       <Route path="/super-admin/login" element={<SuperAdminLogin />} />
                       <Route path="/super-admin" element={<SuperAdminDashboard />} />
                       <Route path="/super-admin/schools" element={<SuperAdminSchools />} />
+                      <Route path="/super-admin/settings" element={<SuperAdminSettings />} />
 
                       {/* --- HOME --- */}
                       <Route path="/" element={<DashboardLayout><Index /></DashboardLayout>} />

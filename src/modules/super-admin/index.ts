@@ -6,6 +6,7 @@
 export { default as SuperAdminLogin } from './pages/Login';
 export { default as SuperAdminDashboard } from './pages/Dashboard';
 export { default as SuperAdminSchools } from './pages/Schools';
+export { SuperAdminSettings } from './pages/Settings';
 
 // Components
 export { SuperAdminLayout } from './components/SuperAdminLayout';

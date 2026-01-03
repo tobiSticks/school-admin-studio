@@ -213,7 +213,7 @@ export const TenantAuthProvider = ({ children }: { children: ReactNode }) => {
         user,
         session,
         schoolAssignment,
-        isAuthenticated: !!user && !!tenantUser, 
+        isAuthenticated: !!user, 
         isLoading, 
         isSchoolAdmin,
         login, 

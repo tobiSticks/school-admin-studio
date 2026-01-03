@@ -136,6 +136,38 @@ export type Database = {
         }
         Relationships: []
       }
+      user_portal_roles: {
+        Row: {
+          created_at: string
+          id: string
+          portal_role: Database["public"]["Enums"]["portal_role"]
+          school_id: string | null
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          portal_role: Database["public"]["Enums"]["portal_role"]
+          school_id?: string | null
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          portal_role?: Database["public"]["Enums"]["portal_role"]
+          school_id?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "user_portal_roles_school_id_fkey"
+            columns: ["school_id"]
+            isOneToOne: false
+            referencedRelation: "schools"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       user_school_assignments: {
         Row: {
           created_at: string
@@ -176,7 +208,18 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      get_user_portal_roles: {
+        Args: { _user_id: string }
+        Returns: Database["public"]["Enums"]["portal_role"][]
+      }
       get_user_school_id: { Args: { _user_id: string }; Returns: string }
+      has_portal_role: {
+        Args: {
+          _role: Database["public"]["Enums"]["portal_role"]
+          _user_id: string
+        }
+        Returns: boolean
+      }
       is_school_admin: {
         Args: { _school_id: string; _user_id: string }
         Returns: boolean
@@ -192,6 +235,18 @@ export type Database = {
       }
     }
     Enums: {
+      portal_role:
+        | "parent"
+        | "student"
+        | "teacher"
+        | "librarian"
+        | "bursar"
+        | "accountant"
+        | "hod"
+        | "principal"
+        | "admin"
+        | "hr"
+        | "examination_officer"
       subscription_status: "trial" | "active" | "suspended" | "cancelled"
     }
     CompositeTypes: {
@@ -320,6 +375,19 @@ export type CompositeTypes<
 export const Constants = {
   public: {
     Enums: {
+      portal_role: [
+        "parent",
+        "student",
+        "teacher",
+        "librarian",
+        "bursar",
+        "accountant",
+        "hod",
+        "principal",
+        "admin",
+        "hr",
+        "examination_officer",
+      ],
       subscription_status: ["trial", "active", "suspended", "cancelled"],
     },
   },

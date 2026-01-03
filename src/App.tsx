@@ -168,6 +168,9 @@ import { ExaminationOfficerPortalProvider } from "./modules/user-portals/examina
 import HRPortalDashboard from "./modules/user-portals/hr-portal/pages/Index";
 import { HRPortalProvider } from "./modules/user-portals/hr-portal/contexts/HRPortalContext";
 
+// --- USER PORTAL AUTH ---
+import { UserPortalAuthProvider, PortalLoginPage, PortalProtectedRoute } from "./modules/user-portals/shared";
+
 
 
 // --- ADMIN ROUTES ---
@@ -347,6 +350,7 @@ const App = () => {
                   <BrowserRouter>
                     <SuperAdminAuthProvider>
                     <TenantAuthProvider>
+                    <UserPortalAuthProvider>
                     <Routes>
                       {/* --- SUPER ADMIN ROUTES (Separate from Admin Dashboard) --- */}
                       <Route path="/super-admin/login" element={<SuperAdminLogin />} />
@@ -357,6 +361,9 @@ const App = () => {
                       {/* --- TENANT ROUTES (School Users) --- */}
                       <Route path="/tenant/login" element={<TenantLogin />} />
                       <Route path="/tenant" element={<TenantDashboard />} />
+
+                      {/* --- USER PORTAL LOGIN ROUTES --- */}
+                      <Route path="/portal/:portalType/login" element={<PortalLoginPage />} />
 
                       {/* --- HOME --- */}
                       <Route path="/" element={<DashboardLayout><Index /></DashboardLayout>} />
@@ -431,93 +438,115 @@ const App = () => {
                       <Route path="/payment-gateways" element={<DashboardLayout><PaymentGatewayPage /></DashboardLayout>} />
                       <Route path="/notifications" element={<DashboardLayout><NotificationProvider><NotificationPage /></NotificationProvider></DashboardLayout>} />
 
-                      {/* User Portals */}
+                      {/* User Portals - Protected by PortalProtectedRoute */}
                       <Route path="/communication/parent-portal" element={
-                        <DashboardLayout>
-                          <ParentPortalProvider>
-                            <ParentPortalDashboard />
-                          </ParentPortalProvider>
-                        </DashboardLayout>
+                        <PortalProtectedRoute requiredRole="parent">
+                          <DashboardLayout>
+                            <ParentPortalProvider>
+                              <ParentPortalDashboard />
+                            </ParentPortalProvider>
+                          </DashboardLayout>
+                        </PortalProtectedRoute>
                       } />
 
                       <Route path="/communication/student-portal" element={
-                        <DashboardLayout>
-                          <StudentPortalProvider>
-                            <StudentPortalDashboard />
-                          </StudentPortalProvider>
-                        </DashboardLayout>
+                        <PortalProtectedRoute requiredRole="student">
+                          <DashboardLayout>
+                            <StudentPortalProvider>
+                              <StudentPortalDashboard />
+                            </StudentPortalProvider>
+                          </DashboardLayout>
+                        </PortalProtectedRoute>
                       } />
 
                       <Route path="/communication/teacher-portal" element={
-                        <DashboardLayout>
-                          <TeacherPortalProvider>
-                            <TeacherPortalDashboard />
-                          </TeacherPortalProvider>
-                        </DashboardLayout>
+                        <PortalProtectedRoute requiredRole="teacher">
+                          <DashboardLayout>
+                            <TeacherPortalProvider>
+                              <TeacherPortalDashboard />
+                            </TeacherPortalProvider>
+                          </DashboardLayout>
+                        </PortalProtectedRoute>
                       } />
 
                       <Route path="/admin/principal-portal" element={
-                        <DashboardLayout>
-                          <PrincipalPortalProvider>
-                            <PrincipalPortalDashboard />
-                          </PrincipalPortalProvider>
-                        </DashboardLayout>
+                        <PortalProtectedRoute requiredRole="principal">
+                          <DashboardLayout>
+                            <PrincipalPortalProvider>
+                              <PrincipalPortalDashboard />
+                            </PrincipalPortalProvider>
+                          </DashboardLayout>
+                        </PortalProtectedRoute>
                       } />
 
                       <Route path="/admin/vice-principal-portal" element={
-                        <DashboardLayout>
-                          <VicePrincipalPortalProvider>
-                            <VicePrincipalPortalDashboard />
-                          </VicePrincipalPortalProvider>
-                        </DashboardLayout>
+                        <PortalProtectedRoute requiredRole="principal">
+                          <DashboardLayout>
+                            <VicePrincipalPortalProvider>
+                              <VicePrincipalPortalDashboard />
+                            </VicePrincipalPortalProvider>
+                          </DashboardLayout>
+                        </PortalProtectedRoute>
                       } />
 
                       <Route path="/finance/bursar-portal" element={
-                        <DashboardLayout>
-                          <BursarPortalProvider>
-                            <BursarPortalDashboard />
-                          </BursarPortalProvider>
-                        </DashboardLayout>
+                        <PortalProtectedRoute requiredRole="bursar">
+                          <DashboardLayout>
+                            <BursarPortalProvider>
+                              <BursarPortalDashboard />
+                            </BursarPortalProvider>
+                          </DashboardLayout>
+                        </PortalProtectedRoute>
                       } />
 
                       <Route path="/finance/accountant-portal" element={
-                        <DashboardLayout>
-                          <AccountantPortalProvider>
-                            <AccountantPortalDashboard />
-                          </AccountantPortalProvider>
-                        </DashboardLayout>
+                        <PortalProtectedRoute requiredRole="accountant">
+                          <DashboardLayout>
+                            <AccountantPortalProvider>
+                              <AccountantPortalDashboard />
+                            </AccountantPortalProvider>
+                          </DashboardLayout>
+                        </PortalProtectedRoute>
                       } />
 
                       <Route path="/admin/admissions-portal" element={
-                        <DashboardLayout>
-                          <AdmissionsPortalProvider>
-                            <AdmissionsPortalDashboard />
-                          </AdmissionsPortalProvider>
-                        </DashboardLayout>
+                        <PortalProtectedRoute requiredRole="admin">
+                          <DashboardLayout>
+                            <AdmissionsPortalProvider>
+                              <AdmissionsPortalDashboard />
+                            </AdmissionsPortalProvider>
+                          </DashboardLayout>
+                        </PortalProtectedRoute>
                       } />
 
                       <Route path="/admin/academic-coordinator-portal" element={
-                        <DashboardLayout>
-                          <AcademicCoordinatorPortalProvider>
-                            <AcademicCoordinatorPortalDashboard />
-                          </AcademicCoordinatorPortalProvider>
-                        </DashboardLayout>
+                        <PortalProtectedRoute requiredRole="hod">
+                          <DashboardLayout>
+                            <AcademicCoordinatorPortalProvider>
+                              <AcademicCoordinatorPortalDashboard />
+                            </AcademicCoordinatorPortalProvider>
+                          </DashboardLayout>
+                        </PortalProtectedRoute>
                       } />
 
                       <Route path="/admin/examination-officer-portal" element={
-                        <DashboardLayout>
-                          <ExaminationOfficerPortalProvider>
-                            <ExaminationOfficerPortalDashboard />
-                          </ExaminationOfficerPortalProvider>
-                        </DashboardLayout>
+                        <PortalProtectedRoute requiredRole="examination_officer">
+                          <DashboardLayout>
+                            <ExaminationOfficerPortalProvider>
+                              <ExaminationOfficerPortalDashboard />
+                            </ExaminationOfficerPortalProvider>
+                          </DashboardLayout>
+                        </PortalProtectedRoute>
                       } />
 
                       <Route path="/admin/hr-portal" element={
-                        <DashboardLayout>
-                          <HRPortalProvider>
-                            <HRPortalDashboard />
-                          </HRPortalProvider>
-                        </DashboardLayout>
+                        <PortalProtectedRoute requiredRole="hr">
+                          <DashboardLayout>
+                            <HRPortalProvider>
+                              <HRPortalDashboard />
+                            </HRPortalProvider>
+                          </DashboardLayout>
+                        </PortalProtectedRoute>
                       } />
 
                       <Route path="academic/elearning/" element={<DashboardLayout><ELearningIndex /></DashboardLayout>
@@ -542,6 +571,7 @@ const App = () => {
                       <Route path="/customize" element={<DashboardLayout><CustomizationPage /></DashboardLayout>} />
 
                     </Routes>
+                    </UserPortalAuthProvider>
                     </TenantAuthProvider>
                     </SuperAdminAuthProvider>
                   </BrowserRouter>

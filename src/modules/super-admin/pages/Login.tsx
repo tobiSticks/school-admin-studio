@@ -93,18 +93,23 @@ export default function SuperAdminLogin() {
       }
 
       if (authData.user) {
-        // Add user to super_admins table
-        const { error: insertError } = await supabase
-          .from('super_admins')
-          .insert([{
-            user_id: authData.user.id,
-            email: data.email,
-            name: data.name,
-          }]);
+        // Use the security definer function to safely register super admin
+        const { data: registered, error: rpcError } = await supabase
+          .rpc('register_super_admin', {
+            _user_id: authData.user.id,
+            _email: data.email,
+            _name: data.name,
+          });
 
-        if (insertError) {
-          console.error('Error adding super admin:', insertError);
+        if (rpcError) {
+          console.error('Error adding super admin:', rpcError);
           setError('Account created but failed to set up Super Admin privileges. Please contact support.');
+          setIsRegistering(false);
+          return;
+        }
+
+        if (!registered) {
+          setError('Registration not authorized. A Super Admin already exists. Contact an existing admin for access.');
           setIsRegistering(false);
           return;
         }

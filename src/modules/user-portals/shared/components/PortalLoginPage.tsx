@@ -40,10 +40,10 @@ const portalConfig: Record<PortalRole, { name: string; email: string; password: 
   librarian: { name: 'Librarian Portal', email: 'librarian@demo.com', password: 'librarian123', color: 'bg-amber-500' },
   bursar: { name: 'Bursar Portal', email: 'bursar@demo.com', password: 'bursar123', color: 'bg-red-500' },
   accountant: { name: 'Accountant Portal', email: 'accountant@demo.com', password: 'accountant123', color: 'bg-teal-500' },
-  hod: { name: 'HOD Portal', email: 'hod@demo.com', password: 'hod123', color: 'bg-indigo-500' },
+  hod: { name: 'HOD Portal', email: 'hod@demo.com', password: 'hod123456', color: 'bg-indigo-500' },
   principal: { name: 'Principal Portal', email: 'principal@demo.com', password: 'principal123', color: 'bg-pink-500' },
   admin: { name: 'Admin Portal', email: 'admin@demo.com', password: 'admin123', color: 'bg-orange-500' },
-  hr: { name: 'HR Portal', email: 'hr@demo.com', password: 'hr123', color: 'bg-cyan-500' },
+  hr: { name: 'HR Portal', email: 'hr@demo.com', password: 'hr123456', color: 'bg-cyan-500' },
   examination_officer: { name: 'Examination Officer Portal', email: 'examofficer@demo.com', password: 'examofficer123', color: 'bg-lime-500' },
 };
 

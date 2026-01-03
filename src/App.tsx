@@ -29,6 +29,7 @@ import { ConferenceProvider } from "./modules/video conference/contexts/Conferen
 // import { AdminPanelPage, HomePage, VideoConferencePage } from "./modules/video conference";
 import { CyberSentinelDashboard } from "./modules/cyber-sentinel";
 import { SuperAdminAuthProvider, SuperAdminLogin, SuperAdminDashboard, SuperAdminSchools, SuperAdminSettings } from "./modules/super-admin";
+import { TenantAuthProvider, TenantLogin, TenantDashboard } from "./modules/tenant";
 import { CCTVPage } from "./modules/cctv-module";
 import { AnnouncementPage } from "@/modules/announcements";
 import { SMSModule } from "@/modules/sms-module";
@@ -345,12 +346,17 @@ const App = () => {
                   <Sonner />
                   <BrowserRouter>
                     <SuperAdminAuthProvider>
+                    <TenantAuthProvider>
                     <Routes>
                       {/* --- SUPER ADMIN ROUTES (Separate from Admin Dashboard) --- */}
                       <Route path="/super-admin/login" element={<SuperAdminLogin />} />
                       <Route path="/super-admin" element={<SuperAdminDashboard />} />
                       <Route path="/super-admin/schools" element={<SuperAdminSchools />} />
                       <Route path="/super-admin/settings" element={<SuperAdminSettings />} />
+
+                      {/* --- TENANT ROUTES (School Users) --- */}
+                      <Route path="/tenant/login" element={<TenantLogin />} />
+                      <Route path="/tenant" element={<TenantDashboard />} />
 
                       {/* --- HOME --- */}
                       <Route path="/" element={<DashboardLayout><Index /></DashboardLayout>} />
@@ -536,6 +542,7 @@ const App = () => {
                       <Route path="/customize" element={<DashboardLayout><CustomizationPage /></DashboardLayout>} />
 
                     </Routes>
+                    </TenantAuthProvider>
                     </SuperAdminAuthProvider>
                   </BrowserRouter>
                   <OfflineIndicator />

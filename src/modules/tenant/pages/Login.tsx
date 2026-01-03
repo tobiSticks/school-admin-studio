@@ -8,7 +8,8 @@ import { useNavigate } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
-import { Building2, Eye, EyeOff, Loader2, AlertCircle, UserPlus, Copy, Check, KeyRound, Sparkles } from 'lucide-react';
+import { Building2, Eye, EyeOff, Loader2, AlertCircle, UserPlus, Copy, Check, KeyRound, Sparkles, Wand2 } from 'lucide-react';
+import { supabase } from '@/integrations/supabase/client';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -67,6 +68,30 @@ export default function TenantLogin() {
   const [isRegistering, setIsRegistering] = useState(false);
   const [copiedField, setCopiedField] = useState<string | null>(null);
   const [selectedCredential, setSelectedCredential] = useState<string | null>(null);
+  const [isSeeding, setIsSeeding] = useState(false);
+  const [usersSeeded, setUsersSeeded] = useState(false);
+
+  const seedDemoUsers = async () => {
+    setIsSeeding(true);
+    try {
+      const { data, error } = await supabase.functions.invoke('seed-demo-users');
+      
+      if (error) {
+        toast.error('Failed to create demo users', { description: error.message });
+      } else if (data?.success) {
+        setUsersSeeded(true);
+        toast.success('Demo users created successfully!', {
+          description: 'You can now login with any of the demo credentials',
+        });
+      } else {
+        toast.error('Failed to create demo users', { description: data?.error || 'Unknown error' });
+      }
+    } catch (err) {
+      toast.error('Failed to create demo users');
+      console.error('Seed error:', err);
+    }
+    setIsSeeding(false);
+  };
 
   const handleCopy = async (text: string, field: string, e: React.MouseEvent) => {
     e.stopPropagation();
@@ -362,6 +387,31 @@ export default function TenantLogin() {
             <p className="text-sm text-muted-foreground mt-1">
               Click any card to auto-fill login credentials
             </p>
+            
+            {/* Setup Demo Users Button */}
+            <Button
+              onClick={seedDemoUsers}
+              disabled={isSeeding || usersSeeded}
+              className="mt-4 gap-2"
+              variant={usersSeeded ? "outline" : "default"}
+            >
+              {isSeeding ? (
+                <>
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                  Creating Demo Users...
+                </>
+              ) : usersSeeded ? (
+                <>
+                  <Check className="h-4 w-4 text-green-500" />
+                  Demo Users Ready
+                </>
+              ) : (
+                <>
+                  <Wand2 className="h-4 w-4" />
+                  Setup Demo Users (First Time)
+                </>
+              )}
+            </Button>
           </div>
 
           <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3">

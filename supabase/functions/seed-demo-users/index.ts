@@ -5,8 +5,21 @@ const corsHeaders = {
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
 };
 
+type PortalRole =
+  | 'parent'
+  | 'student'
+  | 'teacher'
+  | 'librarian'
+  | 'bursar'
+  | 'accountant'
+  | 'hod'
+  | 'principal'
+  | 'admin'
+  | 'hr'
+  | 'examination_officer';
+
 // Demo users configuration
-const demoUsers = [
+const demoUsers: Array<{ email: string; password: string; fullName: string; portalRole: PortalRole }> = [
   { email: 'parent@demo.com', password: 'parent123', fullName: 'Demo Parent', portalRole: 'parent' },
   { email: 'student@demo.com', password: 'student123', fullName: 'Demo Student', portalRole: 'student' },
   { email: 'teacher@demo.com', password: 'teacher123', fullName: 'Demo Teacher', portalRole: 'teacher' },
@@ -26,9 +39,7 @@ Deno.serve(async (req) => {
     return new Response(null, { headers: corsHeaders });
   }
 
-  // Allow unauthenticated access for seeding (this is a setup function)
   try {
-    // Create admin client with service role key
     const supabaseAdmin = createClient(
       Deno.env.get('SUPABASE_URL') ?? '',
       Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '',
@@ -40,105 +51,117 @@ Deno.serve(async (req) => {
       }
     );
 
-    const results: { email: string; status: string; error?: string }[] = [];
+    // Fetch existing users once (demo projects typically have small user counts)
+    const { data: existingUsers, error: listError } = await supabaseAdmin.auth.admin.listUsers({ perPage: 1000 });
+    if (listError) throw listError;
 
-    for (const user of demoUsers) {
+    const emailToId = new Map<string, string>();
+    for (const u of existingUsers.users) {
+      if (u.email) emailToId.set(u.email, u.id);
+    }
+
+    const results: Array<{ email: string; status: string; error?: string }> = [];
+
+    for (const demo of demoUsers) {
       try {
-        // Check if user already exists
-        const { data: existingUsers } = await supabaseAdmin.auth.admin.listUsers();
-        const existingUser = existingUsers?.users?.find(u => u.email === user.email);
+        let userId = emailToId.get(demo.email);
 
-        let userId: string;
-
-        if (existingUser) {
-          // User exists, update password
-          const { error: updateError } = await supabaseAdmin.auth.admin.updateUserById(
-            existingUser.id,
-            { password: user.password, email_confirm: true }
-          );
-          
-          if (updateError) {
-            results.push({ email: user.email, status: 'error', error: updateError.message });
-            continue;
-          }
-          
-          userId = existingUser.id;
-          results.push({ email: user.email, status: 'updated' });
-        } else {
-          // Create new user
-          const { data: newUser, error: createError } = await supabaseAdmin.auth.admin.createUser({
-            email: user.email,
-            password: user.password,
+        if (userId) {
+          // Ensure password matches
+          const { error: updateError } = await supabaseAdmin.auth.admin.updateUserById(userId, {
+            password: demo.password,
             email_confirm: true,
-            user_metadata: { full_name: user.fullName },
+            user_metadata: { full_name: demo.fullName },
           });
 
-          if (createError) {
-            results.push({ email: user.email, status: 'error', error: createError.message });
+          if (updateError) {
+            results.push({ email: demo.email, status: 'error', error: updateError.message });
+            continue;
+          }
+          results.push({ email: demo.email, status: 'updated' });
+        } else {
+          const { data: created, error: createError } = await supabaseAdmin.auth.admin.createUser({
+            email: demo.email,
+            password: demo.password,
+            email_confirm: true,
+            user_metadata: { full_name: demo.fullName },
+          });
+
+          if (createError || !created.user) {
+            results.push({ email: demo.email, status: 'error', error: createError?.message ?? 'Create failed' });
             continue;
           }
 
-          userId = newUser.user.id;
-          results.push({ email: user.email, status: 'created' });
+          userId = created.user.id;
+          emailToId.set(demo.email, userId);
+          results.push({ email: demo.email, status: 'created' });
         }
 
-        // Ensure profile exists
-        const { error: profileError } = await supabaseAdmin
+        // Ensure profile row exists (profiles.user_id is NOT unique in this schema, so we do safe insert/update)
+        const { data: profileRow, error: profileSelectError } = await supabaseAdmin
           .from('profiles')
-          .upsert({
-            user_id: userId,
-            email: user.email,
-            full_name: user.fullName,
-          }, { onConflict: 'user_id' });
+          .select('id, user_id')
+          .eq('user_id', userId)
+          .maybeSingle();
 
-        if (profileError) {
-          console.error(`Profile error for ${user.email}:`, profileError);
+        if (profileSelectError) {
+          console.error('Profile select error:', profileSelectError);
+        } else if (profileRow?.id) {
+          const { error: profileUpdateError } = await supabaseAdmin
+            .from('profiles')
+            .update({ email: demo.email, full_name: demo.fullName })
+            .eq('id', profileRow.id);
+
+          if (profileUpdateError) console.error('Profile update error:', profileUpdateError);
+        } else {
+          const { error: profileInsertError } = await supabaseAdmin
+            .from('profiles')
+            .insert({ user_id: userId, email: demo.email, full_name: demo.fullName });
+
+          if (profileInsertError) console.error('Profile insert error:', profileInsertError);
         }
 
-        // Assign portal role (upsert to avoid duplicates)
-        const { error: roleError } = await supabaseAdmin
+        // Ensure portal role exists (school_id is nullable; we use a delete-then-insert for the null school role)
+        const { error: deleteRoleError } = await supabaseAdmin
           .from('user_portal_roles')
-          .upsert({
-            user_id: userId,
-            portal_role: user.portalRole,
-          }, { onConflict: 'user_id,portal_role,school_id' });
+          .delete()
+          .eq('user_id', userId)
+          .eq('portal_role', demo.portalRole)
+          .is('school_id', null);
 
-        if (roleError) {
-          console.error(`Role error for ${user.email}:`, roleError);
-        }
+        if (deleteRoleError) console.error('Role cleanup error:', deleteRoleError);
 
-      } catch (userError) {
-        results.push({ 
-          email: user.email, 
-          status: 'error', 
-          error: userError instanceof Error ? userError.message : 'Unknown error' 
+        const { error: insertRoleError } = await supabaseAdmin
+          .from('user_portal_roles')
+          .insert({ user_id: userId, portal_role: demo.portalRole, school_id: null });
+
+        if (insertRoleError) console.error('Role insert error:', insertRoleError);
+
+      } catch (e) {
+        results.push({
+          email: demo.email,
+          status: 'error',
+          error: e instanceof Error ? e.message : 'Unknown error',
         });
       }
     }
 
     return new Response(
-      JSON.stringify({ 
-        success: true, 
-        message: 'Demo users seeded successfully',
-        results 
+      JSON.stringify({
+        success: true,
+        message: 'Demo users seeded',
+        results,
       }),
-      { 
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-        status: 200 
-      }
+      { headers: { ...corsHeaders, 'Content-Type': 'application/json' }, status: 200 }
     );
-
   } catch (error) {
     console.error('Seed error:', error);
     return new Response(
-      JSON.stringify({ 
-        success: false, 
-        error: error instanceof Error ? error.message : 'Unknown error' 
+      JSON.stringify({
+        success: false,
+        error: error instanceof Error ? error.message : 'Unknown error',
       }),
-      { 
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-        status: 500 
-      }
+      { headers: { ...corsHeaders, 'Content-Type': 'application/json' }, status: 500 }
     );
   }
 });

@@ -7,7 +7,6 @@
 import React, { useState, useEffect } from 'react';
 import { Navigate, useLocation } from 'react-router-dom';
 import { useUserPortalAuth, PortalRole } from '../contexts/UserPortalAuthContext';
-import { useTenantAuth } from '@/modules/tenant/contexts/TenantAuthContext';
 import { supabase } from '@/integrations/supabase/client';
 import { Loader2 } from 'lucide-react';
 
@@ -18,39 +17,62 @@ interface PortalProtectedRouteProps {
 
 export const PortalProtectedRoute = ({ children, requiredRole }: PortalProtectedRouteProps) => {
   const { isAuthenticated, isLoading, hasPortalAccess, setActivePortal, user } = useUserPortalAuth();
-  const { isSchoolAdmin } = useTenantAuth();
   const location = useLocation();
-  
-  const [isSuperAdmin, setIsSuperAdmin] = useState(false);
-  const [superAdminLoading, setSuperAdminLoading] = useState(true);
 
-  // Check if user is a super admin
+  const [isTenantAdmin, setIsTenantAdmin] = useState(false);
+  const [adminLoading, setAdminLoading] = useState(true);
+
+  // Tenant admins (school admins and super admins) can access ALL portals.
+  // We intentionally check this via database functions (RPC) to avoid any RLS/select issues.
   useEffect(() => {
-    const checkSuperAdmin = async () => {
+    let cancelled = false;
+
+    const checkTenantAdmin = async () => {
       if (!user?.id) {
-        setIsSuperAdmin(false);
-        setSuperAdminLoading(false);
+        if (!cancelled) {
+          setIsTenantAdmin(false);
+          setAdminLoading(false);
+        }
         return;
       }
-      
+
       try {
-        const { data, error } = await supabase.rpc('is_super_admin', { _user_id: user.id });
-        if (!error) {
-          setIsSuperAdmin(data === true);
+        const [{ data: superAdmin }, { data: schoolId }] = await Promise.all([
+          supabase.rpc('is_super_admin', { _user_id: user.id }),
+          supabase.rpc('get_user_school_id', { _user_id: user.id }),
+        ]);
+
+        let schoolAdmin = false;
+        if (schoolId) {
+          const { data } = await supabase.rpc('is_school_admin', {
+            _user_id: user.id,
+            _school_id: schoolId,
+          });
+          schoolAdmin = data === true;
+        }
+
+        if (!cancelled) {
+          setIsTenantAdmin(superAdmin === true || schoolAdmin);
         }
       } catch (err) {
-        console.error('Error checking super admin status:', err);
+        console.error('Error checking tenant admin status:', err);
+        if (!cancelled) setIsTenantAdmin(false);
+      } finally {
+        if (!cancelled) setAdminLoading(false);
       }
-      setSuperAdminLoading(false);
     };
-    
-    checkSuperAdmin();
+
+    checkTenantAdmin();
+
+    return () => {
+      cancelled = true;
+    };
   }, [user?.id]);
 
-  // Tenant admins (school admins or super admins) can access ALL portals
-  const isAdmin = isSchoolAdmin || isSuperAdmin;
+  // Tenant admins can access all portals
+  const isAdmin = isTenantAdmin;
 
-  if (isLoading || superAdminLoading) {
+  if (isLoading || adminLoading) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-background">
         <div className="flex flex-col items-center gap-4">

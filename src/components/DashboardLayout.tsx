@@ -40,12 +40,15 @@ export function DashboardLayout({
   requireStaff?: boolean;
 }) {
   const navigate = useNavigate();
-  const { isAuthenticated: isSignedIn, isLoading: tenantLoading } = useTenantAuth();
+  const { isAuthenticated: isSignedIn, isLoading: tenantLoading, isSchoolAdmin } = useTenantAuth();
   const { portalRoles, isLoading: portalLoading } = useUserPortalAuth();
 
   const isStaff = useMemo(() => {
     return portalRoles.some((r) => STAFF_PORTAL_ROLES.includes(r));
   }, [portalRoles]);
+
+  // School admins (tenant admins) can access everything
+  const canAccessDashboard = isSchoolAdmin || isStaff;
 
   useEffect(() => {
     if (!requireStaff) return;
@@ -56,11 +59,11 @@ export function DashboardLayout({
       return;
     }
 
-    // Signed-in but not staff (e.g. parent/student) => block admin dashboard
-    if (!isStaff) {
+    // Signed-in but not staff/admin (e.g. parent/student) => block admin dashboard
+    if (!canAccessDashboard) {
       navigate(getDefaultPortalRedirect(portalRoles), { replace: true });
     }
-  }, [isSignedIn, isStaff, navigate, portalLoading, portalRoles, requireStaff, tenantLoading]);
+  }, [isSignedIn, canAccessDashboard, navigate, portalLoading, portalRoles, requireStaff, tenantLoading]);
 
   if (requireStaff && (tenantLoading || portalLoading)) {
     return (
@@ -73,7 +76,7 @@ export function DashboardLayout({
     );
   }
 
-  if (requireStaff && (!isSignedIn || !isStaff)) {
+  if (requireStaff && (!isSignedIn || !canAccessDashboard)) {
     return null;
   }
 

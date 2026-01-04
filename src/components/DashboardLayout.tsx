@@ -1,4 +1,4 @@
-import { useEffect, useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { SidebarProvider } from "@/components/ui/sidebar";
 import { AppSidebar } from "@/components/AppSidebar";
@@ -8,6 +8,7 @@ import {
   useUserPortalAuth,
   type PortalRole,
 } from "@/modules/user-portals/shared/contexts/UserPortalAuthContext";
+import { supabase } from "@/integrations/supabase/client";
 import { Loader2 } from "lucide-react";
 
 const STAFF_PORTAL_ROLES: PortalRole[] = [
@@ -40,32 +41,66 @@ export function DashboardLayout({
   requireStaff?: boolean;
 }) {
   const navigate = useNavigate();
-  const { isAuthenticated: isSignedIn, isLoading: tenantLoading, isSchoolAdmin } = useTenantAuth();
+  const { isAuthenticated: isSignedIn, isLoading: tenantLoading, isSchoolAdmin, user } = useTenantAuth();
   const { portalRoles, isLoading: portalLoading } = useUserPortalAuth();
+  const [isSuperAdmin, setIsSuperAdmin] = useState(false);
+  const [superAdminLoading, setSuperAdminLoading] = useState(true);
+
+  // Check if user is a super admin
+  useEffect(() => {
+    const checkSuperAdmin = async () => {
+      if (!user?.id) {
+        setIsSuperAdmin(false);
+        setSuperAdminLoading(false);
+        return;
+      }
+      
+      try {
+        const { data, error } = await supabase.rpc('is_super_admin', { _user_id: user.id });
+        if (!error) {
+          setIsSuperAdmin(data === true);
+        }
+      } catch (err) {
+        console.error('Error checking super admin status:', err);
+      }
+      setSuperAdminLoading(false);
+    };
+    
+    checkSuperAdmin();
+  }, [user?.id]);
 
   const isStaff = useMemo(() => {
     return portalRoles.some((r) => STAFF_PORTAL_ROLES.includes(r));
   }, [portalRoles]);
 
-  // School admins (tenant admins) can access everything
-  const canAccessDashboard = isSchoolAdmin || isStaff;
+  // School admins, super admins, or staff can access the dashboard
+  // IMPORTANT: Tenant admins (isSchoolAdmin or isSuperAdmin) can access ALL modules
+  const isAdmin = isSchoolAdmin || isSuperAdmin;
+  const canAccessDashboard = isAdmin || isStaff;
+
+  // Only restrict non-admin users who only have parent/student roles
+  const isPortalOnlyUser = useMemo(() => {
+    if (isAdmin) return false; // Admins are never portal-only
+    const portalOnlyRoles: PortalRole[] = ["parent", "student"];
+    return portalRoles.length > 0 && portalRoles.every((r) => portalOnlyRoles.includes(r));
+  }, [portalRoles, isAdmin]);
 
   useEffect(() => {
     if (!requireStaff) return;
-    if (tenantLoading || portalLoading) return;
+    if (tenantLoading || portalLoading || superAdminLoading) return;
 
     if (!isSignedIn) {
       navigate("/tenant/login", { replace: true });
       return;
     }
 
-    // Signed-in but not staff/admin (e.g. parent/student) => block admin dashboard
-    if (!canAccessDashboard) {
+    // Only redirect portal-only users (parent/student without admin rights)
+    if (isPortalOnlyUser) {
       navigate(getDefaultPortalRedirect(portalRoles), { replace: true });
     }
-  }, [isSignedIn, canAccessDashboard, navigate, portalLoading, portalRoles, requireStaff, tenantLoading]);
+  }, [isSignedIn, isPortalOnlyUser, navigate, portalLoading, portalRoles, requireStaff, tenantLoading, superAdminLoading]);
 
-  if (requireStaff && (tenantLoading || portalLoading)) {
+  if (requireStaff && (tenantLoading || portalLoading || superAdminLoading)) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-background">
         <div className="text-center">
@@ -76,7 +111,7 @@ export function DashboardLayout({
     );
   }
 
-  if (requireStaff && (!isSignedIn || !canAccessDashboard)) {
+  if (requireStaff && (!isSignedIn || isPortalOnlyUser)) {
     return null;
   }
 

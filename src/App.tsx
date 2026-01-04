@@ -441,7 +441,7 @@ const App = () => {
                       {/* User Portals - Protected by PortalProtectedRoute */}
                       <Route path="/communication/parent-portal" element={
                         <PortalProtectedRoute requiredRole="parent">
-                          <DashboardLayout>
+                          <DashboardLayout requireStaff={false}>
                             <ParentPortalProvider>
                               <ParentPortalDashboard />
                             </ParentPortalProvider>
@@ -451,7 +451,7 @@ const App = () => {
 
                       <Route path="/communication/student-portal" element={
                         <PortalProtectedRoute requiredRole="student">
-                          <DashboardLayout>
+                          <DashboardLayout requireStaff={false}>
                             <StudentPortalProvider>
                               <StudentPortalDashboard />
                             </StudentPortalProvider>
@@ -461,7 +461,7 @@ const App = () => {
 
                       <Route path="/communication/teacher-portal" element={
                         <PortalProtectedRoute requiredRole="teacher">
-                          <DashboardLayout>
+                          <DashboardLayout requireStaff={false}>
                             <TeacherPortalProvider>
                               <TeacherPortalDashboard />
                             </TeacherPortalProvider>
@@ -471,7 +471,7 @@ const App = () => {
 
                       <Route path="/admin/principal-portal" element={
                         <PortalProtectedRoute requiredRole="principal">
-                          <DashboardLayout>
+                          <DashboardLayout requireStaff={false}>
                             <PrincipalPortalProvider>
                               <PrincipalPortalDashboard />
                             </PrincipalPortalProvider>
@@ -481,7 +481,7 @@ const App = () => {
 
                       <Route path="/admin/vice-principal-portal" element={
                         <PortalProtectedRoute requiredRole="principal">
-                          <DashboardLayout>
+                          <DashboardLayout requireStaff={false}>
                             <VicePrincipalPortalProvider>
                               <VicePrincipalPortalDashboard />
                             </VicePrincipalPortalProvider>
@@ -491,7 +491,7 @@ const App = () => {
 
                       <Route path="/finance/bursar-portal" element={
                         <PortalProtectedRoute requiredRole="bursar">
-                          <DashboardLayout>
+                          <DashboardLayout requireStaff={false}>
                             <BursarPortalProvider>
                               <BursarPortalDashboard />
                             </BursarPortalProvider>
@@ -501,7 +501,7 @@ const App = () => {
 
                       <Route path="/finance/accountant-portal" element={
                         <PortalProtectedRoute requiredRole="accountant">
-                          <DashboardLayout>
+                          <DashboardLayout requireStaff={false}>
                             <AccountantPortalProvider>
                               <AccountantPortalDashboard />
                             </AccountantPortalProvider>
@@ -511,7 +511,7 @@ const App = () => {
 
                       <Route path="/admin/admissions-portal" element={
                         <PortalProtectedRoute requiredRole="admin">
-                          <DashboardLayout>
+                          <DashboardLayout requireStaff={false}>
                             <AdmissionsPortalProvider>
                               <AdmissionsPortalDashboard />
                             </AdmissionsPortalProvider>
@@ -521,7 +521,7 @@ const App = () => {
 
                       <Route path="/admin/academic-coordinator-portal" element={
                         <PortalProtectedRoute requiredRole="hod">
-                          <DashboardLayout>
+                          <DashboardLayout requireStaff={false}>
                             <AcademicCoordinatorPortalProvider>
                               <AcademicCoordinatorPortalDashboard />
                             </AcademicCoordinatorPortalProvider>
@@ -531,7 +531,7 @@ const App = () => {
 
                       <Route path="/admin/examination-officer-portal" element={
                         <PortalProtectedRoute requiredRole="examination_officer">
-                          <DashboardLayout>
+                          <DashboardLayout requireStaff={false}>
                             <ExaminationOfficerPortalProvider>
                               <ExaminationOfficerPortalDashboard />
                             </ExaminationOfficerPortalProvider>
@@ -541,7 +541,7 @@ const App = () => {
 
                       <Route path="/admin/hr-portal" element={
                         <PortalProtectedRoute requiredRole="hr">
-                          <DashboardLayout>
+                          <DashboardLayout requireStaff={false}>
                             <HRPortalProvider>
                               <HRPortalDashboard />
                             </HRPortalProvider>

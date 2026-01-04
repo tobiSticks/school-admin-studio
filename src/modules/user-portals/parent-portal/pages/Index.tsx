@@ -223,7 +223,12 @@ const WalletTabContent = () => {
   );
 };
 
-const ParentPortalDashboard = () => {
+interface ParentPortalDashboardProps {
+  activeTab?: string;
+  onTabChange?: (tab: string) => void;
+}
+
+const ParentPortalDashboard = ({ activeTab: externalTab, onTabChange }: ParentPortalDashboardProps = {}) => {
   const {
     children,
     dashboardStats,
@@ -252,7 +257,11 @@ const ParentPortalDashboard = () => {
   }));
 
   const [selectedChild, setSelectedChild] = useState<string | null>(null);
-  const [activeTab, setActiveTab] = useState('overview');
+  const [internalTab, setInternalTab] = useState('overview');
+  
+  // Use external tab if provided (from sidebar), otherwise use internal state
+  const activeTab = externalTab || internalTab;
+  const setActiveTab = onTabChange || setInternalTab;
 
   const handleViewChildDetails = (childId: string) => {
     setSelectedChild(childId);

@@ -1,24 +1,50 @@
+import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { GraduationCap, LogOut, User } from "lucide-react";
+import {
+  GraduationCap,
+  LogOut,
+  LayoutDashboard,
+  Users,
+  DollarSign,
+  CalendarCheck,
+  Mail,
+  Calendar,
+  Wallet,
+  ChevronLeft,
+  ChevronRight,
+  BookOpen,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useTenantAuth } from "@/modules/tenant/contexts/TenantAuthContext";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { cn } from "@/lib/utils";
 
-/**
- * A simplified layout for user portals (Parent, Student) without the admin sidebar.
- * This ensures portal-only users don't see the tenant/admin navigation.
- */
-export function PortalLayout({ children }: { children: React.ReactNode }) {
+interface NavItem {
+  id: string;
+  label: string;
+  icon: React.ComponentType<{ className?: string }>;
+}
+
+const parentNavItems: NavItem[] = [
+  { id: "overview", label: "Overview", icon: LayoutDashboard },
+  { id: "children", label: "My Children", icon: Users },
+  { id: "academic", label: "Academic", icon: BookOpen },
+  { id: "fees", label: "Fees", icon: DollarSign },
+  { id: "attendance", label: "Attendance", icon: CalendarCheck },
+  { id: "messages", label: "Messages", icon: Mail },
+  { id: "events", label: "Events", icon: Calendar },
+  { id: "wallet", label: "Wallet", icon: Wallet },
+];
+
+interface PortalLayoutProps {
+  children: React.ReactNode;
+  activeTab?: string;
+  onTabChange?: (tab: string) => void;
+}
+
+export function PortalLayout({ children, activeTab = "overview", onTabChange }: PortalLayoutProps) {
   const navigate = useNavigate();
   const { tenantUser, logout } = useTenantAuth();
+  const [collapsed, setCollapsed] = useState(false);
 
   const handleLogout = async () => {
     await logout();
@@ -26,63 +52,99 @@ export function PortalLayout({ children }: { children: React.ReactNode }) {
   };
 
   const getInitials = (name: string | null | undefined) => {
-    if (!name) return 'U';
-    return name
-      .split(' ')
-      .map(n => n[0])
-      .join('')
-      .toUpperCase()
-      .slice(0, 2);
+    if (!name) return 'P';
+    return name.split(' ').map(n => n[0]).join('').toUpperCase().slice(0, 2);
   };
 
   return (
-    <div className="min-h-screen w-full bg-background">
-      {/* Simple Header */}
-      <header className="sticky top-0 z-50 w-full border-b bg-card shadow-sm">
-        <div className="flex h-16 items-center justify-between px-4 gap-4">
+    <div className="flex min-h-screen w-full bg-background">
+      {/* Sidebar */}
+      <aside className={cn(
+        "flex flex-col h-screen bg-sidebar border-r border-sidebar-border transition-all duration-300 shrink-0 sticky top-0",
+        collapsed ? "w-16" : "w-64"
+      )}>
+        {/* Header */}
+        <div className="p-4 border-b border-sidebar-border">
           <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-gradient-to-br from-primary to-accent">
-              <GraduationCap className="h-6 w-6 text-white" />
+            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-gradient-to-br from-primary to-accent shrink-0">
+              <GraduationCap className="h-6 w-6 text-primary-foreground" />
             </div>
-            <span className="text-xl font-bold bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent whitespace-nowrap">
-              iSOS School Portal
-            </span>
-          </div>
-          <div className="flex items-center gap-4">
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button variant="ghost" className="relative h-9 w-9 rounded-full">
-                  <Avatar className="h-9 w-9">
-                    <AvatarFallback className="bg-primary text-primary-foreground">
-                      {getInitials(tenantUser?.full_name)}
-                    </AvatarFallback>
-                  </Avatar>
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent className="w-56" align="end" forceMount>
-                <DropdownMenuLabel className="font-normal">
-                  <div className="flex flex-col space-y-1">
-                    <p className="text-sm font-medium leading-none">
-                      {tenantUser?.full_name || 'User'}
-                    </p>
-                    <p className="text-xs leading-none text-muted-foreground">
-                      {tenantUser?.email}
-                    </p>
-                  </div>
-                </DropdownMenuLabel>
-                <DropdownMenuSeparator />
-                <DropdownMenuItem onClick={handleLogout} className="text-destructive focus:text-destructive">
-                  <LogOut className="mr-2 h-4 w-4" />
-                  Sign out
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
+            {!collapsed && (
+              <div className="overflow-hidden">
+                <h1 className="font-bold text-lg text-sidebar-foreground truncate">Parent Portal</h1>
+                <p className="text-xs text-sidebar-foreground/60 truncate">iSOS School</p>
+              </div>
+            )}
           </div>
         </div>
-      </header>
+
+        {/* User Info */}
+        {!collapsed && (
+          <div className="px-4 py-3 border-b border-sidebar-border bg-sidebar-accent/30">
+            <div className="flex items-center gap-3">
+              <div className="flex h-9 w-9 items-center justify-center rounded-full bg-primary text-primary-foreground text-sm font-semibold shrink-0">
+                {getInitials(tenantUser?.full_name)}
+              </div>
+              <div className="overflow-hidden">
+                <p className="text-sm font-medium text-sidebar-foreground truncate">
+                  {tenantUser?.full_name || 'Parent'}
+                </p>
+                <p className="text-xs text-sidebar-foreground/60 truncate">
+                  {tenantUser?.email}
+                </p>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Navigation */}
+        <nav className="flex-1 p-2 space-y-1 overflow-y-auto">
+          {parentNavItems.map((item) => {
+            const Icon = item.icon;
+            const isActive = activeTab === item.id;
+
+            return (
+              <button
+                key={item.id}
+                onClick={() => onTabChange?.(item.id)}
+                className={cn(
+                  "w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-left transition-colors",
+                  isActive
+                    ? "bg-sidebar-primary text-sidebar-primary-foreground"
+                    : "text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
+                )}
+              >
+                <Icon className="h-5 w-5 shrink-0" />
+                {!collapsed && <span className="font-medium text-sm truncate">{item.label}</span>}
+              </button>
+            );
+          })}
+        </nav>
+
+        {/* Footer */}
+        <div className="p-2 border-t border-sidebar-border space-y-1">
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => setCollapsed(!collapsed)}
+            className={cn("w-full justify-start text-sidebar-foreground hover:bg-sidebar-accent", collapsed && "justify-center")}
+          >
+            {collapsed ? <ChevronRight className="h-5 w-5" /> : <><ChevronLeft className="h-5 w-5 mr-2" /><span className="text-sm">Collapse</span></>}
+          </Button>
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={handleLogout}
+            className={cn("w-full justify-start text-destructive hover:bg-destructive/10", collapsed && "justify-center")}
+          >
+            <LogOut className="h-5 w-5" />
+            {!collapsed && <span className="ml-2 text-sm">Sign Out</span>}
+          </Button>
+        </div>
+      </aside>
 
       {/* Main Content */}
-      <main className="flex-1 p-6 md:p-8">{children}</main>
+      <main className="flex-1 overflow-auto">{children}</main>
     </div>
   );
 }

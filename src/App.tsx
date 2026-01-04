@@ -5,6 +5,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route, Outlet } from "react-router-dom";
 import { DashboardLayout } from "./components/DashboardLayout";
+import { PortalLayout } from "./components/PortalLayout";
 import { OfflineIndicator, PWAUpdatePrompt, PWAInstallPrompt } from "@/components/pwa";
 import { OfflineProvider } from "@/contexts/OfflineContext";
 import { initBackgroundSync, onSyncEvent } from "@/lib/background-sync";
@@ -441,21 +442,21 @@ const App = () => {
                       {/* User Portals - Protected by PortalProtectedRoute */}
                       <Route path="/communication/parent-portal" element={
                         <PortalProtectedRoute requiredRole="parent">
-                          <DashboardLayout requireStaff={false}>
+                          <PortalLayout>
                             <ParentPortalProvider>
                               <ParentPortalDashboard />
                             </ParentPortalProvider>
-                          </DashboardLayout>
+                          </PortalLayout>
                         </PortalProtectedRoute>
                       } />
 
                       <Route path="/communication/student-portal" element={
                         <PortalProtectedRoute requiredRole="student">
-                          <DashboardLayout requireStaff={false}>
+                          <PortalLayout>
                             <StudentPortalProvider>
                               <StudentPortalDashboard />
                             </StudentPortalProvider>
-                          </DashboardLayout>
+                          </PortalLayout>
                         </PortalProtectedRoute>
                       } />
 

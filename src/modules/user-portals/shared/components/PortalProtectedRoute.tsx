@@ -1,11 +1,14 @@
 /**
  * Portal Protected Route Component
  * Protects portal routes and redirects to login if not authenticated or unauthorized
+ * IMPORTANT: Tenant admins (school admins and super admins) can access ALL portals
  */
 
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { Navigate, useLocation } from 'react-router-dom';
 import { useUserPortalAuth, PortalRole } from '../contexts/UserPortalAuthContext';
+import { useTenantAuth } from '@/modules/tenant/contexts/TenantAuthContext';
+import { supabase } from '@/integrations/supabase/client';
 import { Loader2 } from 'lucide-react';
 
 interface PortalProtectedRouteProps {
@@ -14,10 +17,40 @@ interface PortalProtectedRouteProps {
 }
 
 export const PortalProtectedRoute = ({ children, requiredRole }: PortalProtectedRouteProps) => {
-  const { isAuthenticated, isLoading, hasPortalAccess, setActivePortal } = useUserPortalAuth();
+  const { isAuthenticated, isLoading, hasPortalAccess, setActivePortal, user } = useUserPortalAuth();
+  const { isSchoolAdmin } = useTenantAuth();
   const location = useLocation();
+  
+  const [isSuperAdmin, setIsSuperAdmin] = useState(false);
+  const [superAdminLoading, setSuperAdminLoading] = useState(true);
 
-  if (isLoading) {
+  // Check if user is a super admin
+  useEffect(() => {
+    const checkSuperAdmin = async () => {
+      if (!user?.id) {
+        setIsSuperAdmin(false);
+        setSuperAdminLoading(false);
+        return;
+      }
+      
+      try {
+        const { data, error } = await supabase.rpc('is_super_admin', { _user_id: user.id });
+        if (!error) {
+          setIsSuperAdmin(data === true);
+        }
+      } catch (err) {
+        console.error('Error checking super admin status:', err);
+      }
+      setSuperAdminLoading(false);
+    };
+    
+    checkSuperAdmin();
+  }, [user?.id]);
+
+  // Tenant admins (school admins or super admins) can access ALL portals
+  const isAdmin = isSchoolAdmin || isSuperAdmin;
+
+  if (isLoading || superAdminLoading) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-background">
         <div className="flex flex-col items-center gap-4">
@@ -32,7 +65,10 @@ export const PortalProtectedRoute = ({ children, requiredRole }: PortalProtected
     return <Navigate to={`/portal/${requiredRole}/login`} state={{ from: location }} replace />;
   }
 
-  if (!hasPortalAccess(requiredRole)) {
+  // Admins bypass portal role check - they can access all portals
+  const canAccess = isAdmin || hasPortalAccess(requiredRole);
+
+  if (!canAccess) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-background">
         <div className="text-center space-y-4 max-w-md p-6">

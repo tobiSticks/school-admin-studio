@@ -71,6 +71,16 @@ export const PortalProtectedRoute = ({ children, requiredRole }: PortalProtected
 
   // Tenant admins can access all portals
   const isAdmin = isTenantAdmin;
+  const canAccess = isAdmin || hasPortalAccess(requiredRole);
+
+  // Set the active portal when access is granted (must be before any returns!)
+  useEffect(() => {
+    if (canAccess && !isLoading && !adminLoading) {
+      setActivePortal(requiredRole);
+    }
+  }, [canAccess, isLoading, adminLoading, requiredRole, setActivePortal]);
+
+  // --- All hooks are now above. Conditional returns below. ---
 
   if (isLoading || adminLoading) {
     return (
@@ -86,9 +96,6 @@ export const PortalProtectedRoute = ({ children, requiredRole }: PortalProtected
   if (!isAuthenticated) {
     return <Navigate to={`/portal/${requiredRole}/login`} state={{ from: location }} replace />;
   }
-
-  // Admins bypass portal role check - they can access all portals
-  const canAccess = isAdmin || hasPortalAccess(requiredRole);
 
   if (!canAccess) {
     return (
@@ -121,11 +128,6 @@ export const PortalProtectedRoute = ({ children, requiredRole }: PortalProtected
       </div>
     );
   }
-
-  // Set the active portal when access is granted
-  React.useEffect(() => {
-    setActivePortal(requiredRole);
-  }, [requiredRole, setActivePortal]);
 
   return <>{children}</>;
 };

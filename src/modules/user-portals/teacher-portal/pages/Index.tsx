@@ -126,8 +126,15 @@ function EmbeddedTeacherAssignments() {
   );
 }
 
-const TeacherPortalDashboard = () => {
-  const [activeTab, setActiveTab] = useState('overview');
+interface TeacherPortalDashboardProps {
+  activeTab?: string;
+  onTabChange?: (tab: string) => void;
+}
+
+const TeacherPortalDashboard = ({ activeTab: externalActiveTab, onTabChange }: TeacherPortalDashboardProps) => {
+  const [internalActiveTab, setInternalActiveTab] = useState('overview');
+  const activeTab = externalActiveTab ?? internalActiveTab;
+  const setActiveTab = onTabChange ?? setInternalActiveTab;
   const [selectedClassId, setSelectedClassId] = useState<string | null>(null);
   const [showReport, setShowReport] = useState<string | null>(null);
   const { 

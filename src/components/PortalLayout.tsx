@@ -46,7 +46,16 @@ const studentNavItems: NavItem[] = [
   { id: "profile", label: "Profile", icon: Users },
 ];
 
-type PortalType = "parent" | "student";
+const teacherNavItems: NavItem[] = [
+  { id: "overview", label: "Overview", icon: LayoutDashboard },
+  { id: "classes", label: "Classes", icon: Users },
+  { id: "assignments", label: "Assignments", icon: CalendarCheck },
+  { id: "lessons", label: "Lesson Plans", icon: BookOpen },
+  { id: "attendance", label: "Attendance", icon: CalendarCheck },
+  { id: "messages", label: "Messages", icon: Mail },
+];
+
+type PortalType = "parent" | "student" | "teacher";
 
 interface PortalLayoutProps {
   children: React.ReactNode;
@@ -60,9 +69,21 @@ export function PortalLayout({ children, activeTab = "overview", onTabChange, po
   const { tenantUser, logout } = useTenantAuth();
   const [collapsed, setCollapsed] = useState(false);
 
-  const navItems = portalType === "student" ? studentNavItems : parentNavItems;
-  const portalTitle = portalType === "student" ? "Student Portal" : "Parent Portal";
-  const defaultUserLabel = portalType === "student" ? "Student" : "Parent";
+  const navItems = portalType === "teacher" 
+    ? teacherNavItems 
+    : portalType === "student" 
+      ? studentNavItems 
+      : parentNavItems;
+  const portalTitle = portalType === "teacher" 
+    ? "Teacher Portal" 
+    : portalType === "student" 
+      ? "Student Portal" 
+      : "Parent Portal";
+  const defaultUserLabel = portalType === "teacher" 
+    ? "Teacher" 
+    : portalType === "student" 
+      ? "Student" 
+      : "Parent";
 
   const handleLogout = async () => {
     await logout();

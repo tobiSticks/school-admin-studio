@@ -35,16 +35,34 @@ const parentNavItems: NavItem[] = [
   { id: "wallet", label: "Wallet", icon: Wallet },
 ];
 
+const studentNavItems: NavItem[] = [
+  { id: "overview", label: "Overview", icon: LayoutDashboard },
+  { id: "academics", label: "Academics", icon: BookOpen },
+  { id: "assignments", label: "Assignments", icon: CalendarCheck },
+  { id: "exams", label: "Exams", icon: GraduationCap },
+  { id: "attendance", label: "Attendance", icon: CalendarCheck },
+  { id: "timetable", label: "Timetable", icon: Calendar },
+  { id: "messages", label: "Messages", icon: Mail },
+  { id: "profile", label: "Profile", icon: Users },
+];
+
+type PortalType = "parent" | "student";
+
 interface PortalLayoutProps {
   children: React.ReactNode;
   activeTab?: string;
   onTabChange?: (tab: string) => void;
+  portalType?: PortalType;
 }
 
-export function PortalLayout({ children, activeTab = "overview", onTabChange }: PortalLayoutProps) {
+export function PortalLayout({ children, activeTab = "overview", onTabChange, portalType = "parent" }: PortalLayoutProps) {
   const navigate = useNavigate();
   const { tenantUser, logout } = useTenantAuth();
   const [collapsed, setCollapsed] = useState(false);
+
+  const navItems = portalType === "student" ? studentNavItems : parentNavItems;
+  const portalTitle = portalType === "student" ? "Student Portal" : "Parent Portal";
+  const defaultUserLabel = portalType === "student" ? "Student" : "Parent";
 
   const handleLogout = async () => {
     await logout();
@@ -52,7 +70,7 @@ export function PortalLayout({ children, activeTab = "overview", onTabChange }: 
   };
 
   const getInitials = (name: string | null | undefined) => {
-    if (!name) return 'P';
+    if (!name) return defaultUserLabel[0];
     return name.split(' ').map(n => n[0]).join('').toUpperCase().slice(0, 2);
   };
 
@@ -71,7 +89,7 @@ export function PortalLayout({ children, activeTab = "overview", onTabChange }: 
             </div>
             {!collapsed && (
               <div className="overflow-hidden">
-                <h1 className="font-bold text-lg text-sidebar-foreground truncate">Parent Portal</h1>
+                <h1 className="font-bold text-lg text-sidebar-foreground truncate">{portalTitle}</h1>
                 <p className="text-xs text-sidebar-foreground/60 truncate">iSOS School</p>
               </div>
             )}
@@ -87,7 +105,7 @@ export function PortalLayout({ children, activeTab = "overview", onTabChange }: 
               </div>
               <div className="overflow-hidden">
                 <p className="text-sm font-medium text-sidebar-foreground truncate">
-                  {tenantUser?.full_name || 'Parent'}
+                  {tenantUser?.full_name || defaultUserLabel}
                 </p>
                 <p className="text-xs text-sidebar-foreground/60 truncate">
                   {tenantUser?.email}
@@ -99,7 +117,7 @@ export function PortalLayout({ children, activeTab = "overview", onTabChange }: 
 
         {/* Navigation */}
         <nav className="flex-1 p-2 space-y-1 overflow-y-auto">
-          {parentNavItems.map((item) => {
+          {navItems.map((item) => {
             const Icon = item.icon;
             const isActive = activeTab === item.id;
 

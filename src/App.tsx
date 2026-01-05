@@ -150,6 +150,7 @@ import ParentPortalDashboard from "./modules/user-portals/parent-portal/pages/In
 import { ParentPortalWithSidebar } from "./modules/user-portals/parent-portal/pages/ParentPortalWithSidebar";
 import { ParentPortalProvider } from "./modules/user-portals/parent-portal/contexts/ParentPortalContext";
 import StudentPortalDashboard from "./modules/user-portals/student-portal/pages/Index";
+import { StudentPortalWithSidebar } from "./modules/user-portals/student-portal/pages/StudentPortalWithSidebar";
 import { StudentPortalProvider } from "./modules/user-portals/student-portal/contexts/StudentPortalContext";
 import TeacherPortalDashboard from "./modules/user-portals/teacher-portal/pages/Index";
 import { TeacherPortalProvider } from "./modules/user-portals/teacher-portal/contexts/TeacherPortalContext";
@@ -449,11 +450,7 @@ const App = () => {
 
                       <Route path="/communication/student-portal" element={
                         <PortalProtectedRoute requiredRole="student">
-                          <PortalLayout>
-                            <StudentPortalProvider>
-                              <StudentPortalDashboard />
-                            </StudentPortalProvider>
-                          </PortalLayout>
+                          <StudentPortalWithSidebar />
                         </PortalProtectedRoute>
                       } />
 

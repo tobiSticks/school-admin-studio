@@ -34,7 +34,12 @@ import {
 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 
-export default function StudentPortalDashboard() {
+interface StudentPortalDashboardProps {
+  activeTab?: string;
+  onTabChange?: (tab: string) => void;
+}
+
+export default function StudentPortalDashboard({ activeTab: externalActiveTab, onTabChange: externalOnTabChange }: StudentPortalDashboardProps) {
   const {
     studentProfile,
     dashboardStats,
@@ -52,7 +57,9 @@ export default function StudentPortalDashboard() {
     submitAssignment,
   } = useStudentPortal();
 
-  const [activeTab, setActiveTab] = useState('overview');
+  const [internalActiveTab, setInternalActiveTab] = useState('overview');
+  const activeTab = externalActiveTab ?? internalActiveTab;
+  const setActiveTab = externalOnTabChange ?? setInternalActiveTab;
   const { toast } = useToast();
 
   const handleSubmitAssignment = (assignmentId: string) => {

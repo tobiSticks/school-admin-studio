@@ -31,6 +31,7 @@ const portalCredentials = [
   { portal: 'Accountant', email: 'accountant@demo.com', password: 'accountant123', color: 'from-teal-500 to-teal-600', bgColor: 'bg-teal-500/10', textColor: 'text-teal-600' },
   { portal: 'HOD', email: 'hod@demo.com', password: 'hod123456', color: 'from-indigo-500 to-indigo-600', bgColor: 'bg-indigo-500/10', textColor: 'text-indigo-600' },
   { portal: 'Principal', email: 'principal@demo.com', password: 'principal123', color: 'from-pink-500 to-pink-600', bgColor: 'bg-pink-500/10', textColor: 'text-pink-600' },
+  { portal: 'Vice Principal', email: 'viceprincipal@demo.com', password: 'viceprincipal123', color: 'from-rose-500 to-rose-600', bgColor: 'bg-rose-500/10', textColor: 'text-rose-600' },
   { portal: 'Admin', email: 'admin@demo.com', password: 'admin123', color: 'from-orange-500 to-orange-600', bgColor: 'bg-orange-500/10', textColor: 'text-orange-600' },
   { portal: 'HR', email: 'hr@demo.com', password: 'hr123456', color: 'from-cyan-500 to-cyan-600', bgColor: 'bg-cyan-500/10', textColor: 'text-cyan-600' },
   { portal: 'Exam Officer', email: 'examofficer@demo.com', password: 'examofficer123', color: 'from-lime-500 to-lime-600', bgColor: 'bg-lime-500/10', textColor: 'text-lime-600' },

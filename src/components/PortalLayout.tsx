@@ -63,7 +63,14 @@ const principalNavItems: NavItem[] = [
   { id: "events", label: "Events", icon: Calendar },
 ];
 
-type PortalType = "parent" | "student" | "teacher" | "principal";
+const vicePrincipalNavItems: NavItem[] = [
+  { id: "overview", label: "Overview", icon: LayoutDashboard },
+  { id: "academic", label: "Academic Performance", icon: BookOpen },
+  { id: "discipline", label: "Discipline", icon: Users },
+  { id: "reports", label: "Teacher Reports", icon: CalendarCheck },
+];
+
+type PortalType = "parent" | "student" | "teacher" | "principal" | "vice-principal";
 
 interface PortalLayoutProps {
   children: React.ReactNode;
@@ -77,27 +84,33 @@ export function PortalLayout({ children, activeTab = "overview", onTabChange, po
   const { tenantUser, logout } = useTenantAuth();
   const [collapsed, setCollapsed] = useState(false);
 
-  const navItems = portalType === "principal"
-    ? principalNavItems
-    : portalType === "teacher" 
-      ? teacherNavItems 
-      : portalType === "student" 
-        ? studentNavItems 
-        : parentNavItems;
-  const portalTitle = portalType === "principal"
-    ? "Principal Portal"
-    : portalType === "teacher" 
-      ? "Teacher Portal" 
-      : portalType === "student" 
-        ? "Student Portal" 
-        : "Parent Portal";
-  const defaultUserLabel = portalType === "principal"
-    ? "Principal"
-    : portalType === "teacher" 
-      ? "Teacher" 
-      : portalType === "student" 
-        ? "Student" 
-        : "Parent";
+  const navItems = portalType === "vice-principal"
+    ? vicePrincipalNavItems
+    : portalType === "principal"
+      ? principalNavItems
+      : portalType === "teacher" 
+        ? teacherNavItems 
+        : portalType === "student" 
+          ? studentNavItems 
+          : parentNavItems;
+  const portalTitle = portalType === "vice-principal"
+    ? "Vice Principal Portal"
+    : portalType === "principal"
+      ? "Principal Portal"
+      : portalType === "teacher" 
+        ? "Teacher Portal" 
+        : portalType === "student" 
+          ? "Student Portal" 
+          : "Parent Portal";
+  const defaultUserLabel = portalType === "vice-principal"
+    ? "Vice Principal"
+    : portalType === "principal"
+      ? "Principal"
+      : portalType === "teacher" 
+        ? "Teacher" 
+        : portalType === "student" 
+          ? "Student" 
+          : "Parent";
 
   const handleLogout = async () => {
     await logout();

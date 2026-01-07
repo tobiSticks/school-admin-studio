@@ -8,9 +8,23 @@ import { Button } from "@/components/ui/button";
 import { BookOpen, Users, FileText, AlertTriangle, UserCog } from 'lucide-react';
 import { formatDate } from '../lib/utils';
 
-export default function VicePrincipalPortalDashboard() {
+interface VicePrincipalPortalDashboardProps {
+  externalActiveTab?: string;
+  onTabChange?: (tab: string) => void;
+}
+
+export default function VicePrincipalPortalDashboard({ externalActiveTab, onTabChange }: VicePrincipalPortalDashboardProps) {
   const { stats, academicPerformance, disciplinaryCases, teacherReports } = useVicePrincipalPortal();
-  const [activeTab, setActiveTab] = useState('overview');
+  const [internalActiveTab, setInternalActiveTab] = useState('overview');
+
+  const activeTab = externalActiveTab || internalActiveTab;
+  const handleTabChange = (tab: string) => {
+    if (onTabChange) {
+      onTabChange(tab);
+    } else {
+      setInternalActiveTab(tab);
+    }
+  };
 
   return (
     <div className="min-h-screen bg-background p-6">
@@ -32,13 +46,15 @@ export default function VicePrincipalPortalDashboard() {
           <StatCard title="Disciplinary Cases" value={stats.disciplinaryCases} icon={AlertTriangle} />
         </div>
 
-        <Tabs value={activeTab} onValueChange={setActiveTab}>
-          <TabsList>
-            <TabsTrigger value="overview">Overview</TabsTrigger>
-            <TabsTrigger value="academic">Academic Performance</TabsTrigger>
-            <TabsTrigger value="discipline">Discipline</TabsTrigger>
-            <TabsTrigger value="reports">Teacher Reports</TabsTrigger>
-          </TabsList>
+        <Tabs value={activeTab} onValueChange={handleTabChange}>
+          {!externalActiveTab && (
+            <TabsList>
+              <TabsTrigger value="overview">Overview</TabsTrigger>
+              <TabsTrigger value="academic">Academic Performance</TabsTrigger>
+              <TabsTrigger value="discipline">Discipline</TabsTrigger>
+              <TabsTrigger value="reports">Teacher Reports</TabsTrigger>
+            </TabsList>
+          )}
 
           <TabsContent value="overview" className="space-y-4">
             <div className="grid gap-4 md:grid-cols-2">

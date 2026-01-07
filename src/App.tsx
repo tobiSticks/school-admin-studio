@@ -156,7 +156,7 @@ import TeacherPortalDashboard from "./modules/user-portals/teacher-portal/pages/
 import { TeacherPortalWithSidebar } from "./modules/user-portals/teacher-portal/pages/TeacherPortalWithSidebar";
 import { TeacherPortalProvider } from "./modules/user-portals/teacher-portal/contexts/TeacherPortalContext";
 import { PrincipalPortalWithSidebar } from "./modules/user-portals/principal-portal/pages/PrincipalPortalWithSidebar";
-import VicePrincipalPortalDashboard from "./modules/user-portals/vice-principal-portal/pages/Index";
+import { VicePrincipalPortalWithSidebar } from "./modules/user-portals/vice-principal-portal/pages/VicePrincipalPortalWithSidebar";
 import { VicePrincipalPortalProvider } from "./modules/user-portals/vice-principal-portal/contexts/VicePrincipalPortalContext";
 import BursarPortalDashboard from "./modules/user-portals/bursar-portal/pages/Index";
 import { BursarPortalProvider } from "./modules/user-portals/bursar-portal/contexts/BursarPortalContext";
@@ -468,11 +468,7 @@ const App = () => {
 
                       <Route path="/admin/vice-principal-portal" element={
                         <PortalProtectedRoute requiredRole="principal">
-                          <DashboardLayout requireStaff={false}>
-                            <VicePrincipalPortalProvider>
-                              <VicePrincipalPortalDashboard />
-                            </VicePrincipalPortalProvider>
-                          </DashboardLayout>
+                          <VicePrincipalPortalWithSidebar />
                         </PortalProtectedRoute>
                       } />
 

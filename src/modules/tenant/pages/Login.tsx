@@ -72,26 +72,38 @@ export default function TenantLogin() {
   const [isSeeding, setIsSeeding] = useState(false);
   const [usersSeeded, setUsersSeeded] = useState(false);
 
-  const seedDemoUsers = async () => {
+  const seedDemoUsers = async (options: { silent?: boolean } = {}): Promise<boolean> => {
     setIsSeeding(true);
+
     try {
       const { data, error } = await supabase.functions.invoke('seed-demo-users');
-      
+
       if (error) {
-        toast.error('Failed to create demo users', { description: error.message });
-      } else if (data?.success) {
+        if (!options.silent) toast.error('Failed to create demo users', { description: error.message });
+        return false;
+      }
+
+      if (data?.success) {
         setUsersSeeded(true);
-        toast.success('Demo users created successfully!', {
-          description: 'You can now login with any of the demo credentials',
-        });
-      } else {
+        if (!options.silent) {
+          toast.success('Demo users created successfully!', {
+            description: 'You can now login with any of the demo credentials',
+          });
+        }
+        return true;
+      }
+
+      if (!options.silent) {
         toast.error('Failed to create demo users', { description: data?.error || 'Unknown error' });
       }
+      return false;
     } catch (err) {
-      toast.error('Failed to create demo users');
+      if (!options.silent) toast.error('Failed to create demo users');
       console.error('Seed error:', err);
+      return false;
+    } finally {
+      setIsSeeding(false);
     }
-    setIsSeeding(false);
   };
 
   const handleCopy = async (text: string, field: string, e: React.MouseEvent) => {
@@ -121,13 +133,30 @@ export default function TenantLogin() {
 
   const onLoginSubmit = async (data: LoginFormData) => {
     setError(null);
-    const result = await login(data.email, data.password);
-    
-    if (result.success) {
+
+    const firstAttempt = await login(data.email, data.password);
+    if (firstAttempt.success) {
       navigate('/tenant');
-    } else {
-      setError(result.error || 'Login failed. Please try again.');
+      return;
     }
+
+    const isInvalidCreds = (firstAttempt.error ?? '').toLowerCase().includes('invalid login credentials');
+    const isDemoEmail = data.email.toLowerCase().endsWith('@demo.com');
+
+    // If a demo account hasn't been seeded yet, seed it automatically once and retry.
+    if (isInvalidCreds && isDemoEmail && !usersSeeded) {
+      const seeded = await seedDemoUsers({ silent: true });
+      if (seeded) {
+        const secondAttempt = await login(data.email, data.password);
+        if (secondAttempt.success) {
+          toast.success('Demo user created. Signed in successfully.');
+          navigate('/tenant');
+          return;
+        }
+      }
+    }
+
+    setError(firstAttempt.error || 'Login failed. Please try again.');
   };
 
   const onRegisterSubmit = async (data: RegisterFormData) => {
@@ -247,9 +276,9 @@ export default function TenantLogin() {
                     )}
                   </div>
 
-                  <Button type="submit" className="w-full h-11 font-medium" disabled={isLoading}>
-                    {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                    Sign In
+                  <Button type="submit" className="w-full h-11 font-medium" disabled={isLoading || isSeeding}>
+                    {(isLoading || isSeeding) && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                    {isSeeding ? 'Creating Demo Users…' : 'Sign In'}
                   </Button>
                 </form>
               </TabsContent>
@@ -391,7 +420,7 @@ export default function TenantLogin() {
             
             {/* Setup Demo Users Button */}
             <Button
-              onClick={seedDemoUsers}
+              onClick={() => seedDemoUsers()}
               disabled={isSeeding || usersSeeded}
               className="mt-4 gap-2"
               variant={usersSeeded ? "outline" : "default"}

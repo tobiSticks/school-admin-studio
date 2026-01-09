@@ -68,6 +68,10 @@ const vicePrincipalNavItems: NavItem[] = [
   { id: "academic", label: "Academic Performance", icon: BookOpen },
   { id: "discipline", label: "Discipline", icon: Users },
   { id: "reports", label: "Teacher Reports", icon: CalendarCheck },
+  { id: "teachers", label: "Teacher Performance", icon: GraduationCap },
+  { id: "welfare", label: "Student Welfare", icon: Users },
+  { id: "meetings", label: "Meetings", icon: Calendar },
+  { id: "departments", label: "Departments", icon: BookOpen },
 ];
 
 type PortalType = "parent" | "student" | "teacher" | "principal" | "vice-principal";

@@ -14,6 +14,7 @@ type PortalRole =
   | 'accountant'
   | 'hod'
   | 'principal'
+  | 'vice_principal'
   | 'admin'
   | 'hr'
   | 'examination_officer';
@@ -28,6 +29,7 @@ const demoUsers: Array<{ email: string; password: string; fullName: string; port
   { email: 'accountant@demo.com', password: 'accountant123', fullName: 'Demo Accountant', portalRole: 'accountant' },
   { email: 'hod@demo.com', password: 'hod123456', fullName: 'Demo HOD', portalRole: 'hod' },
   { email: 'principal@demo.com', password: 'principal123', fullName: 'Demo Principal', portalRole: 'principal' },
+  { email: 'viceprincipal@demo.com', password: 'viceprincipal123', fullName: 'Demo Vice Principal', portalRole: 'vice_principal' },
   { email: 'admin@demo.com', password: 'admin123', fullName: 'Demo Admin', portalRole: 'admin' },
   { email: 'hr@demo.com', password: 'hr123456', fullName: 'Demo HR', portalRole: 'hr' },
   { email: 'examofficer@demo.com', password: 'examofficer123', fullName: 'Demo Exam Officer', portalRole: 'examination_officer' },

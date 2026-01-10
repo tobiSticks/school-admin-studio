@@ -1,12 +1,32 @@
 import { useState } from 'react';
 import { usePrincipalPortal } from '../contexts/PrincipalPortalContext';
-import { StatCard } from '../../shared/components/StatCard';
+import { StatCard } from '../components/StatCard';
+import { ApprovalCard } from '../components/ApprovalCard';
+import { StaffPerformanceCard } from '../components/StaffPerformanceCard';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Users, GraduationCap, Building2, FileCheck, Crown, TrendingUp, Award, Calendar } from 'lucide-react';
-import { formatCurrency, formatPercentage } from '../lib/utils';
+import { ScrollArea } from "@/components/ui/scroll-area";
+import { Separator } from "@/components/ui/separator";
+import { Progress } from "@/components/ui/progress";
+import {
+  Users,
+  GraduationCap,
+  Building2,
+  FileCheck,
+  Crown,
+  TrendingUp,
+  TrendingDown,
+  Minus,
+  Award,
+  Calendar,
+  Bell,
+  DollarSign,
+  BarChart3,
+  Clock,
+} from 'lucide-react';
+import { formatCurrency, formatPercentage, getEventTypeColor, getEventStatusColor, getPerformanceTrend } from '../lib/utils';
 
 interface PrincipalPortalDashboardProps {
   externalActiveTab?: string;
@@ -18,58 +38,85 @@ export default function PrincipalPortalDashboard({ externalActiveTab, onTabChang
   const [internalActiveTab, setInternalActiveTab] = useState('overview');
   
   const activeTab = externalActiveTab ?? internalActiveTab;
-  const setActiveTab = onTabChange ?? setInternalActiveTab;
+  const handleTabChange = (tab: string) => {
+    if (onTabChange) {
+      onTabChange(tab);
+    } else {
+      setInternalActiveTab(tab);
+    }
+  };
+
+  const highPriorityApprovals = pendingApprovals.filter(a => a.priority === 'high');
+  const upcomingEvents = events.filter(e => e.status === 'upcoming');
+  const topPerformers = staffPerformance.filter(s => s.rating >= 4.5);
 
   return (
-    <div className="min-h-screen bg-background p-6">
-      <div className="max-w-7xl mx-auto space-y-6">
+    <div className="min-h-screen bg-background">
+      <div className="container mx-auto p-6 space-y-6">
         {/* Header */}
         <div className="flex items-center justify-between">
           <div>
-            <h1 className="text-3xl font-bold flex items-center gap-2">
-              <Crown className="h-8 w-8 text-primary" />
+            <h1 className="text-3xl font-bold flex items-center gap-3">
+              <div className="p-2 bg-gradient-to-br from-primary to-accent rounded-lg">
+                <Crown className="h-7 w-7 text-primary-foreground" />
+              </div>
               Principal Dashboard
             </h1>
             <p className="text-muted-foreground mt-1">School management and oversight</p>
           </div>
-          <Button>
-            <FileCheck className="mr-2 h-4 w-4" />
-            Generate Report
-          </Button>
+          <div className="flex gap-2">
+            <Button variant="outline">
+              <Bell className="w-4 h-4 mr-2" />
+              Notifications
+              {highPriorityApprovals.length > 0 && (
+                <Badge variant="destructive" className="ml-2">{highPriorityApprovals.length}</Badge>
+              )}
+            </Button>
+            <Button>
+              <FileCheck className="mr-2 h-4 w-4" />
+              Generate Report
+            </Button>
+          </div>
         </div>
 
-        {/* Stats Grid */}
-        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+        {/* Dashboard Stats */}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
           <StatCard
             title="Total Students"
             value={stats.totalStudents.toLocaleString()}
             icon={Users}
             description="Enrolled students"
+            variant="primary"
+            onClick={() => handleTabChange('overview')}
           />
           <StatCard
             title="Total Staff"
             value={stats.totalStaff}
             icon={GraduationCap}
             description="Active staff members"
+            onClick={() => handleTabChange('staff')}
           />
           <StatCard
             title="Active Classes"
             value={stats.activeClasses}
             icon={Building2}
             description="Running classes"
+            onClick={() => handleTabChange('departments')}
           />
           <StatCard
             title="Pending Approvals"
             value={stats.pendingApprovals}
             icon={FileCheck}
             description="Require action"
+            variant={stats.pendingApprovals > 10 ? 'danger' : stats.pendingApprovals > 5 ? 'warning' : 'default'}
+            onClick={() => handleTabChange('approvals')}
           />
         </div>
 
-        {/* Main Content Tabs - TabsList hidden when using sidebar */}
-        <Tabs value={activeTab} onValueChange={setActiveTab}>
+        {/* Main Content Tabs */}
+        <Tabs value={activeTab} onValueChange={handleTabChange} className="space-y-4">
           {!externalActiveTab && (
-            <TabsList>
+            <TabsList className="grid w-full grid-cols-5">
               <TabsTrigger value="overview">Overview</TabsTrigger>
               <TabsTrigger value="staff">Staff Performance</TabsTrigger>
               <TabsTrigger value="departments">Departments</TabsTrigger>
@@ -78,67 +125,138 @@ export default function PrincipalPortalDashboard({ externalActiveTab, onTabChang
             </TabsList>
           )}
 
-          <TabsContent value="overview" className="space-y-4">
-            <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+          {/* Overview Tab */}
+          <TabsContent value="overview" className="space-y-6">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+              {/* School Performance Overview */}
               <Card>
                 <CardHeader>
-                  <CardTitle className="text-sm">Academic Performance</CardTitle>
+                  <CardTitle className="flex items-center gap-2">
+                    <BarChart3 className="w-5 h-5" />
+                    School Performance Overview
+                  </CardTitle>
                 </CardHeader>
-                <CardContent>
-                  <div className="text-2xl font-bold">{formatPercentage(overview.academicPerformance)}</div>
-                  <p className="text-xs text-muted-foreground">Overall average</p>
+                <CardContent className="space-y-4">
+                  <div className="space-y-3">
+                    <div className="space-y-2">
+                      <div className="flex justify-between text-sm">
+                        <span>Academic Performance</span>
+                        <span className="font-semibold">{formatPercentage(overview.academicPerformance)}</span>
+                      </div>
+                      <Progress value={overview.academicPerformance} className="h-2" />
+                    </div>
+                    <div className="space-y-2">
+                      <div className="flex justify-between text-sm">
+                        <span>Attendance Rate</span>
+                        <span className="font-semibold">{formatPercentage(overview.attendanceRate)}</span>
+                      </div>
+                      <Progress value={overview.attendanceRate} className="h-2" />
+                    </div>
+                    <div className="space-y-2">
+                      <div className="flex justify-between text-sm">
+                        <span>Staff Utilization</span>
+                        <span className="font-semibold">{formatPercentage(overview.staffUtilization)}</span>
+                      </div>
+                      <Progress value={overview.staffUtilization} className="h-2" />
+                    </div>
+                    <div className="space-y-2">
+                      <div className="flex justify-between text-sm">
+                        <span>Financial Health</span>
+                        <span className="font-semibold">{formatPercentage(overview.financialHealth)}</span>
+                      </div>
+                      <Progress value={overview.financialHealth} className="h-2" />
+                    </div>
+                  </div>
                 </CardContent>
               </Card>
+
+              {/* Quick Actions */}
               <Card>
                 <CardHeader>
-                  <CardTitle className="text-sm">Attendance Rate</CardTitle>
+                  <CardTitle className="flex items-center gap-2">
+                    <Clock className="w-5 h-5" />
+                    Quick Actions
+                  </CardTitle>
                 </CardHeader>
                 <CardContent>
-                  <div className="text-2xl font-bold">{formatPercentage(overview.attendanceRate)}</div>
-                  <p className="text-xs text-muted-foreground">Student attendance</p>
-                </CardContent>
-              </Card>
-              <Card>
-                <CardHeader>
-                  <CardTitle className="text-sm">Staff Utilization</CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <div className="text-2xl font-bold">{formatPercentage(overview.staffUtilization)}</div>
-                  <p className="text-xs text-muted-foreground">Resource efficiency</p>
-                </CardContent>
-              </Card>
-              <Card>
-                <CardHeader>
-                  <CardTitle className="text-sm">Financial Health</CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <div className="text-2xl font-bold">{formatPercentage(overview.financialHealth)}</div>
-                  <p className="text-xs text-muted-foreground">Budget status</p>
+                  <ScrollArea className="h-[280px]">
+                    <div className="space-y-4">
+                      <div>
+                        <h4 className="font-semibold text-sm mb-2 flex items-center gap-2">
+                          <FileCheck className="w-4 h-4 text-red-500" />
+                          High Priority Approvals ({highPriorityApprovals.length})
+                        </h4>
+                        {highPriorityApprovals.slice(0, 2).map((approval) => (
+                          <ApprovalCard key={approval.id} approval={approval} compact />
+                        ))}
+                        {highPriorityApprovals.length > 2 && (
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            className="w-full mt-2"
+                            onClick={() => handleTabChange('approvals')}
+                          >
+                            View All ({highPriorityApprovals.length})
+                          </Button>
+                        )}
+                      </div>
+                      <Separator />
+                      <div>
+                        <h4 className="font-semibold text-sm mb-2 flex items-center gap-2">
+                          <Calendar className="w-4 h-4 text-primary" />
+                          Upcoming Events ({upcomingEvents.length})
+                        </h4>
+                        {upcomingEvents.slice(0, 2).map((event) => (
+                          <div key={event.id} className="flex items-center justify-between p-2 border rounded-lg mb-2">
+                            <div>
+                              <p className="font-medium text-sm">{event.title}</p>
+                              <p className="text-xs text-muted-foreground">{event.date}</p>
+                            </div>
+                            <Badge className={getEventTypeColor(event.type)} variant="secondary">
+                              {event.type}
+                            </Badge>
+                          </div>
+                        ))}
+                        {upcomingEvents.length > 2 && (
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            className="w-full mt-2"
+                            onClick={() => handleTabChange('events')}
+                          >
+                            View All ({upcomingEvents.length})
+                          </Button>
+                        )}
+                      </div>
+                    </div>
+                  </ScrollArea>
                 </CardContent>
               </Card>
             </div>
-          </TabsContent>
 
-          <TabsContent value="staff" className="space-y-4">
+            {/* Department Performance Summary */}
             <Card>
               <CardHeader>
-                <CardTitle>Top Performing Staff</CardTitle>
-                <CardDescription>Staff performance ratings and metrics</CardDescription>
+                <CardTitle className="flex items-center gap-2">
+                  <Building2 className="w-5 h-5" />
+                  Department Performance Summary
+                </CardTitle>
               </CardHeader>
               <CardContent>
-                <div className="space-y-4">
-                  {staffPerformance.map((staff) => (
-                    <div key={staff.id} className="flex items-center justify-between p-4 border rounded-lg">
-                      <div>
-                        <h4 className="font-semibold">{staff.name}</h4>
-                        <p className="text-sm text-muted-foreground">{staff.role} - {staff.department}</p>
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                  {departments.map((dept) => (
+                    <div key={dept.id} className="p-4 border rounded-lg hover:shadow-md transition-shadow">
+                      <div className="flex justify-between items-start mb-2">
+                        <h4 className="font-semibold">{dept.name}</h4>
+                        <Badge variant="outline">{dept.totalStaff} Staff</Badge>
                       </div>
-                      <div className="text-right space-y-1">
-                        <div className="flex items-center gap-2">
-                          <Award className="h-4 w-4 text-yellow-500" />
-                          <span className="font-semibold">{staff.rating}/5.0</span>
+                      <p className="text-sm text-muted-foreground mb-3">HOD: {dept.hod}</p>
+                      <div className="space-y-2">
+                        <div className="flex justify-between text-sm">
+                          <span className="text-muted-foreground">Performance</span>
+                          <span className="font-semibold">{formatPercentage(dept.performance)}</span>
                         </div>
-                        <p className="text-xs text-muted-foreground">{staff.classLoad} classes • {staff.attendance}% attendance</p>
+                        <Progress value={dept.performance} className="h-2" />
                       </div>
                     </div>
                   ))}
@@ -147,6 +265,30 @@ export default function PrincipalPortalDashboard({ externalActiveTab, onTabChang
             </Card>
           </TabsContent>
 
+          {/* Staff Performance Tab */}
+          <TabsContent value="staff" className="space-y-4">
+            <div className="flex items-center justify-between mb-4">
+              <div>
+                <h2 className="text-xl font-semibold">Staff Performance</h2>
+                <p className="text-sm text-muted-foreground">Performance ratings and metrics for all staff</p>
+              </div>
+              <div className="flex gap-2">
+                <Badge variant="secondary">
+                  Top Performers: {topPerformers.length}
+                </Badge>
+                <Badge variant="outline">
+                  Total Staff: {staffPerformance.length}
+                </Badge>
+              </div>
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {staffPerformance.map((staff) => (
+                <StaffPerformanceCard key={staff.id} staff={staff} />
+              ))}
+            </div>
+          </TabsContent>
+
+          {/* Departments Tab */}
           <TabsContent value="departments" className="space-y-4">
             <Card>
               <CardHeader>
@@ -156,7 +298,7 @@ export default function PrincipalPortalDashboard({ externalActiveTab, onTabChang
               <CardContent>
                 <div className="space-y-4">
                   {departments.map((dept) => (
-                    <div key={dept.id} className="p-4 border rounded-lg space-y-2">
+                    <div key={dept.id} className="p-4 border rounded-lg space-y-2 hover:shadow-md transition-shadow">
                       <div className="flex items-center justify-between">
                         <h4 className="font-semibold text-lg">{dept.name}</h4>
                         <Badge variant="secondary">{dept.totalStaff} Staff</Badge>
@@ -165,16 +307,19 @@ export default function PrincipalPortalDashboard({ externalActiveTab, onTabChang
                       <div className="grid grid-cols-3 gap-4 mt-2">
                         <div>
                           <p className="text-xs text-muted-foreground">Students</p>
-                          <p className="font-semibold">{dept.totalStudents}</p>
+                          <p className="font-semibold text-lg">{dept.totalStudents}</p>
                         </div>
                         <div>
                           <p className="text-xs text-muted-foreground">Performance</p>
-                          <p className="font-semibold">{formatPercentage(dept.performance)}</p>
+                          <p className="font-semibold text-lg">{formatPercentage(dept.performance)}</p>
                         </div>
                         <div>
                           <p className="text-xs text-muted-foreground">Budget</p>
-                          <p className="font-semibold">{formatCurrency(dept.budget)}</p>
+                          <p className="font-semibold text-lg">{formatCurrency(dept.budget)}</p>
                         </div>
+                      </div>
+                      <div className="pt-2">
+                        <Progress value={dept.performance} className="h-2" />
                       </div>
                     </div>
                   ))}
@@ -183,37 +328,30 @@ export default function PrincipalPortalDashboard({ externalActiveTab, onTabChang
             </Card>
           </TabsContent>
 
+          {/* Approvals Tab */}
           <TabsContent value="approvals" className="space-y-4">
-            <Card>
-              <CardHeader>
-                <CardTitle>Pending Approvals</CardTitle>
-                <CardDescription>Items requiring your attention</CardDescription>
-              </CardHeader>
-              <CardContent>
-                <div className="space-y-3">
-                  {pendingApprovals.map((approval) => (
-                    <div key={approval.id} className="flex items-center justify-between p-4 border rounded-lg">
-                      <div className="flex-1">
-                        <div className="flex items-center gap-2 mb-1">
-                          <Badge variant={approval.priority === 'high' ? 'destructive' : 'secondary'}>
-                            {approval.priority}
-                          </Badge>
-                          <Badge variant="outline">{approval.type}</Badge>
-                        </div>
-                        <h4 className="font-semibold">{approval.title}</h4>
-                        <p className="text-sm text-muted-foreground">Submitted by {approval.submittedBy} • {approval.date}</p>
-                      </div>
-                      <div className="flex gap-2">
-                        <Button size="sm" variant="outline">Reject</Button>
-                        <Button size="sm">Approve</Button>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </CardContent>
-            </Card>
+            <div className="flex items-center justify-between mb-4">
+              <div>
+                <h2 className="text-xl font-semibold">Pending Approvals</h2>
+                <p className="text-sm text-muted-foreground">Items requiring your attention</p>
+              </div>
+              <div className="flex gap-2">
+                <Badge variant="destructive">
+                  High Priority: {highPriorityApprovals.length}
+                </Badge>
+                <Badge variant="outline">
+                  Total: {pendingApprovals.length}
+                </Badge>
+              </div>
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {pendingApprovals.map((approval) => (
+                <ApprovalCard key={approval.id} approval={approval} />
+              ))}
+            </div>
           </TabsContent>
 
+          {/* Events Tab */}
           <TabsContent value="events" className="space-y-4">
             <Card>
               <CardHeader>
@@ -226,14 +364,18 @@ export default function PrincipalPortalDashboard({ externalActiveTab, onTabChang
               <CardContent>
                 <div className="space-y-3">
                   {events.map((event) => (
-                    <div key={event.id} className="flex items-center justify-between p-4 border rounded-lg">
+                    <div key={event.id} className="flex items-center justify-between p-4 border rounded-lg hover:shadow-md transition-shadow">
                       <div>
                         <h4 className="font-semibold">{event.title}</h4>
                         <p className="text-sm text-muted-foreground">{event.date}</p>
                       </div>
                       <div className="flex gap-2">
-                        <Badge variant="outline">{event.type}</Badge>
-                        <Badge>{event.status}</Badge>
+                        <Badge className={getEventTypeColor(event.type)} variant="secondary">
+                          {event.type}
+                        </Badge>
+                        <Badge className={getEventStatusColor(event.status)} variant="secondary">
+                          {event.status}
+                        </Badge>
                       </div>
                     </div>
                   ))}

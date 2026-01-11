@@ -16,17 +16,22 @@ import {
   Building2,
   FileCheck,
   Crown,
-  TrendingUp,
-  TrendingDown,
-  Minus,
   Award,
   Calendar,
   Bell,
   DollarSign,
   BarChart3,
   Clock,
+  BookOpen,
+  FileText,
+  Download,
+  TrendingUp,
+  TrendingDown,
+  CheckCircle,
+  AlertCircle,
+  Loader2,
 } from 'lucide-react';
-import { formatCurrency, formatPercentage, getEventTypeColor, getEventStatusColor, getPerformanceTrend } from '../lib/utils';
+import { formatCurrency, formatPercentage, getEventTypeColor, getEventStatusColor, formatDate } from '../lib/utils';
 
 interface PrincipalPortalDashboardProps {
   externalActiveTab?: string;
@@ -34,7 +39,7 @@ interface PrincipalPortalDashboardProps {
 }
 
 export default function PrincipalPortalDashboard({ externalActiveTab, onTabChange }: PrincipalPortalDashboardProps) {
-  const { stats, overview, staffPerformance, departments, pendingApprovals, events } = usePrincipalPortal();
+  const { stats, overview, staffPerformance, departments, pendingApprovals, events, academicRecords, financeRecords, reports } = usePrincipalPortal();
   const [internalActiveTab, setInternalActiveTab] = useState('overview');
   
   const activeTab = externalActiveTab ?? internalActiveTab;
@@ -49,6 +54,34 @@ export default function PrincipalPortalDashboard({ externalActiveTab, onTabChang
   const highPriorityApprovals = pendingApprovals.filter(a => a.priority === 'high');
   const upcomingEvents = events.filter(e => e.status === 'upcoming');
   const topPerformers = staffPerformance.filter(s => s.rating >= 4.5);
+  const readyReports = reports.filter(r => r.status === 'ready');
+
+  const getFinanceStatusColor = (status: string) => {
+    switch (status) {
+      case 'on-track': return 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400';
+      case 'over-budget': return 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400';
+      case 'under-budget': return 'bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400';
+      default: return 'bg-gray-100 text-gray-700';
+    }
+  };
+
+  const getReportTypeColor = (type: string) => {
+    switch (type) {
+      case 'academic': return 'bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400';
+      case 'financial': return 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400';
+      case 'staff': return 'bg-purple-100 text-purple-700 dark:bg-purple-900/30 dark:text-purple-400';
+      case 'administrative': return 'bg-orange-100 text-orange-700 dark:bg-orange-900/30 dark:text-orange-400';
+      default: return 'bg-gray-100 text-gray-700';
+    }
+  };
+
+  const getReportStatusIcon = (status: string) => {
+    switch (status) {
+      case 'ready': return <CheckCircle className="h-4 w-4 text-green-500" />;
+      case 'generating': return <Loader2 className="h-4 w-4 text-primary animate-spin" />;
+      default: return <AlertCircle className="h-4 w-4 text-muted-foreground" />;
+    }
+  };
 
   return (
     <div className="min-h-screen bg-background">
@@ -72,7 +105,7 @@ export default function PrincipalPortalDashboard({ externalActiveTab, onTabChang
                 <Badge variant="destructive" className="ml-2">{highPriorityApprovals.length}</Badge>
               )}
             </Button>
-            <Button>
+            <Button onClick={() => handleTabChange('reports')}>
               <FileCheck className="mr-2 h-4 w-4" />
               Generate Report
             </Button>
@@ -80,7 +113,7 @@ export default function PrincipalPortalDashboard({ externalActiveTab, onTabChang
         </div>
 
         {/* Dashboard Stats */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-6 gap-4">
           <StatCard
             title="Total Students"
             value={stats.totalStudents.toLocaleString()}
@@ -104,6 +137,20 @@ export default function PrincipalPortalDashboard({ externalActiveTab, onTabChang
             onClick={() => handleTabChange('departments')}
           />
           <StatCard
+            title="Academic Avg"
+            value={`${stats.academicAverage}%`}
+            icon={BookOpen}
+            description="School average"
+            onClick={() => handleTabChange('academic')}
+          />
+          <StatCard
+            title="Revenue"
+            value={formatCurrency(stats.totalRevenue)}
+            icon={DollarSign}
+            description="Total collected"
+            onClick={() => handleTabChange('finance')}
+          />
+          <StatCard
             title="Pending Approvals"
             value={stats.pendingApprovals}
             icon={FileCheck}
@@ -116,12 +163,15 @@ export default function PrincipalPortalDashboard({ externalActiveTab, onTabChang
         {/* Main Content Tabs */}
         <Tabs value={activeTab} onValueChange={handleTabChange} className="space-y-4">
           {!externalActiveTab && (
-            <TabsList className="grid w-full grid-cols-5">
+            <TabsList className="grid w-full grid-cols-8">
               <TabsTrigger value="overview">Overview</TabsTrigger>
-              <TabsTrigger value="staff">Staff Performance</TabsTrigger>
+              <TabsTrigger value="staff">Staff</TabsTrigger>
               <TabsTrigger value="departments">Departments</TabsTrigger>
+              <TabsTrigger value="academic">Academic</TabsTrigger>
               <TabsTrigger value="approvals">Approvals</TabsTrigger>
+              <TabsTrigger value="finance">Finance</TabsTrigger>
               <TabsTrigger value="events">Events</TabsTrigger>
+              <TabsTrigger value="reports">Reports</TabsTrigger>
             </TabsList>
           )}
 
@@ -243,7 +293,7 @@ export default function PrincipalPortalDashboard({ externalActiveTab, onTabChang
                 </CardTitle>
               </CardHeader>
               <CardContent>
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
                   {departments.map((dept) => (
                     <div key={dept.id} className="p-4 border rounded-lg hover:shadow-md transition-shadow">
                       <div className="flex justify-between items-start mb-2">
@@ -274,6 +324,7 @@ export default function PrincipalPortalDashboard({ externalActiveTab, onTabChang
               </div>
               <div className="flex gap-2">
                 <Badge variant="secondary">
+                  <Award className="w-3 h-3 mr-1" />
                   Top Performers: {topPerformers.length}
                 </Badge>
                 <Badge variant="outline">
@@ -328,6 +379,57 @@ export default function PrincipalPortalDashboard({ externalActiveTab, onTabChang
             </Card>
           </TabsContent>
 
+          {/* Academic Tab */}
+          <TabsContent value="academic" className="space-y-4">
+            <div className="flex items-center justify-between mb-4">
+              <div>
+                <h2 className="text-xl font-semibold">Academic Performance</h2>
+                <p className="text-sm text-muted-foreground">Term-wise academic records and trends</p>
+              </div>
+              <Badge variant="secondary">
+                <BookOpen className="w-3 h-3 mr-1" />
+                Current Average: {stats.academicAverage}%
+              </Badge>
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              {academicRecords.map((record) => (
+                <Card key={record.id}>
+                  <CardHeader>
+                    <CardTitle className="text-lg">{record.term}</CardTitle>
+                    <CardDescription>{record.year}</CardDescription>
+                  </CardHeader>
+                  <CardContent className="space-y-4">
+                    <div className="grid grid-cols-2 gap-4">
+                      <div>
+                        <p className="text-xs text-muted-foreground">Average Score</p>
+                        <p className="text-2xl font-bold">{record.averageScore}%</p>
+                      </div>
+                      <div>
+                        <p className="text-xs text-muted-foreground">Pass Rate</p>
+                        <p className="text-2xl font-bold text-green-600">{record.passRate}%</p>
+                      </div>
+                    </div>
+                    <div>
+                      <p className="text-xs text-muted-foreground mb-1">Top Department</p>
+                      <Badge variant="outline">{record.topDepartment}</Badge>
+                    </div>
+                    <div>
+                      <p className="text-xs text-muted-foreground mb-2">Key Improvements</p>
+                      <ul className="space-y-1">
+                        {record.improvements.map((improvement, idx) => (
+                          <li key={idx} className="text-sm flex items-start gap-2">
+                            <TrendingUp className="w-3 h-3 text-green-500 mt-1 shrink-0" />
+                            {improvement}
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  </CardContent>
+                </Card>
+              ))}
+            </div>
+          </TabsContent>
+
           {/* Approvals Tab */}
           <TabsContent value="approvals" className="space-y-4">
             <div className="flex items-center justify-between mb-4">
@@ -349,6 +451,61 @@ export default function PrincipalPortalDashboard({ externalActiveTab, onTabChang
                 <ApprovalCard key={approval.id} approval={approval} />
               ))}
             </div>
+          </TabsContent>
+
+          {/* Finance Tab */}
+          <TabsContent value="finance" className="space-y-4">
+            <div className="flex items-center justify-between mb-4">
+              <div>
+                <h2 className="text-xl font-semibold">Financial Overview</h2>
+                <p className="text-sm text-muted-foreground">Budget tracking and expenditure</p>
+              </div>
+              <Badge variant="secondary">
+                <DollarSign className="w-3 h-3 mr-1" />
+                Total Revenue: {formatCurrency(stats.totalRevenue)}
+              </Badge>
+            </div>
+            <Card>
+              <CardHeader>
+                <CardTitle>Budget Allocation & Spending</CardTitle>
+                <CardDescription>Track budget utilization across categories</CardDescription>
+              </CardHeader>
+              <CardContent>
+                <div className="space-y-4">
+                  {financeRecords.map((record) => (
+                    <div key={record.id} className="p-4 border rounded-lg space-y-3 hover:shadow-md transition-shadow">
+                      <div className="flex items-center justify-between">
+                        <h4 className="font-semibold">{record.category}</h4>
+                        <Badge className={getFinanceStatusColor(record.status)}>
+                          {record.status.replace('-', ' ')}
+                        </Badge>
+                      </div>
+                      <div className="grid grid-cols-3 gap-4">
+                        <div>
+                          <p className="text-xs text-muted-foreground">Budgeted</p>
+                          <p className="font-semibold">{formatCurrency(record.budgeted)}</p>
+                        </div>
+                        <div>
+                          <p className="text-xs text-muted-foreground">Spent</p>
+                          <p className="font-semibold">{formatCurrency(record.spent)}</p>
+                        </div>
+                        <div>
+                          <p className="text-xs text-muted-foreground">Remaining</p>
+                          <p className={`font-semibold ${record.remaining < 0 ? 'text-red-600' : 'text-green-600'}`}>
+                            {formatCurrency(Math.abs(record.remaining))}
+                            {record.remaining < 0 && ' over'}
+                          </p>
+                        </div>
+                      </div>
+                      <Progress 
+                        value={Math.min((record.spent / record.budgeted) * 100, 100)} 
+                        className={`h-2 ${record.status === 'over-budget' ? '[&>div]:bg-red-500' : ''}`}
+                      />
+                    </div>
+                  ))}
+                </div>
+              </CardContent>
+            </Card>
           </TabsContent>
 
           {/* Events Tab */}
@@ -376,6 +533,60 @@ export default function PrincipalPortalDashboard({ externalActiveTab, onTabChang
                         <Badge className={getEventStatusColor(event.status)} variant="secondary">
                           {event.status}
                         </Badge>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </CardContent>
+            </Card>
+          </TabsContent>
+
+          {/* Reports Tab */}
+          <TabsContent value="reports" className="space-y-4">
+            <div className="flex items-center justify-between mb-4">
+              <div>
+                <h2 className="text-xl font-semibold">Reports</h2>
+                <p className="text-sm text-muted-foreground">Generated reports and documents</p>
+              </div>
+              <div className="flex gap-2">
+                <Badge variant="secondary">
+                  <FileText className="w-3 h-3 mr-1" />
+                  Ready: {readyReports.length}
+                </Badge>
+                <Button size="sm">
+                  <FileText className="w-4 h-4 mr-2" />
+                  Generate New Report
+                </Button>
+              </div>
+            </div>
+            <Card>
+              <CardHeader>
+                <CardTitle>Available Reports</CardTitle>
+                <CardDescription>Download or generate school reports</CardDescription>
+              </CardHeader>
+              <CardContent>
+                <div className="space-y-3">
+                  {reports.map((report) => (
+                    <div key={report.id} className="flex items-center justify-between p-4 border rounded-lg hover:shadow-md transition-shadow">
+                      <div className="flex items-center gap-3">
+                        {getReportStatusIcon(report.status)}
+                        <div>
+                          <h4 className="font-semibold">{report.title}</h4>
+                          <p className="text-sm text-muted-foreground">
+                            {report.generatedDate ? formatDate(report.generatedDate) : 'Generating...'}
+                          </p>
+                        </div>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <Badge className={getReportTypeColor(report.type)} variant="secondary">
+                          {report.type}
+                        </Badge>
+                        {report.status === 'ready' && (
+                          <Button size="sm" variant="outline">
+                            <Download className="w-4 h-4 mr-1" />
+                            Download
+                          </Button>
+                        )}
                       </div>
                     </div>
                   ))}

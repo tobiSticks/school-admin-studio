@@ -59,8 +59,11 @@ const principalNavItems: NavItem[] = [
   { id: "overview", label: "Overview", icon: LayoutDashboard },
   { id: "staff", label: "Staff Performance", icon: Users },
   { id: "departments", label: "Departments", icon: GraduationCap },
+  { id: "academic", label: "Academic", icon: BookOpen },
   { id: "approvals", label: "Approvals", icon: CalendarCheck },
+  { id: "finance", label: "Finance", icon: DollarSign },
   { id: "events", label: "Events", icon: Calendar },
+  { id: "reports", label: "Reports", icon: Mail },
 ];
 
 const vicePrincipalNavItems: NavItem[] = [

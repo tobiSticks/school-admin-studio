@@ -1,6 +1,6 @@
 import React, { createContext, useContext, ReactNode } from 'react';
 import { PrincipalPortalContextType } from '../types';
-import { mockStats, mockOverview, mockStaffPerformance, mockDepartments, mockPendingApprovals, mockEvents } from '../data/mockData';
+import { mockStats, mockOverview, mockStaffPerformance, mockDepartments, mockPendingApprovals, mockEvents, mockAcademicRecords, mockFinanceRecords, mockReports } from '../data/mockData';
 
 const PrincipalPortalContext = createContext<PrincipalPortalContextType | undefined>(undefined);
 
@@ -16,6 +16,9 @@ export function PrincipalPortalProvider({ children }: { children: ReactNode }) {
     departments: mockDepartments,
     pendingApprovals: mockPendingApprovals,
     events: mockEvents,
+    academicRecords: mockAcademicRecords,
+    financeRecords: mockFinanceRecords,
+    reports: mockReports,
     refreshData
   };
 

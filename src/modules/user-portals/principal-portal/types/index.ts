@@ -3,6 +3,8 @@ export interface PrincipalDashboardStats {
   totalStaff: number;
   activeClasses: number;
   pendingApprovals: number;
+  totalRevenue: number;
+  academicAverage: number;
 }
 
 export interface SchoolOverview {
@@ -49,6 +51,34 @@ export interface SchoolEvent {
   status: 'upcoming' | 'ongoing' | 'completed';
 }
 
+export interface AcademicRecord {
+  id: string;
+  term: string;
+  year: string;
+  averageScore: number;
+  passRate: number;
+  topDepartment: string;
+  improvements: string[];
+}
+
+export interface FinanceRecord {
+  id: string;
+  category: string;
+  budgeted: number;
+  spent: number;
+  remaining: number;
+  status: 'on-track' | 'over-budget' | 'under-budget';
+}
+
+export interface ReportItem {
+  id: string;
+  title: string;
+  type: 'academic' | 'financial' | 'administrative' | 'staff';
+  generatedDate: string;
+  status: 'ready' | 'pending' | 'generating';
+  downloadUrl?: string;
+}
+
 export interface PrincipalPortalContextType {
   stats: PrincipalDashboardStats;
   overview: SchoolOverview;
@@ -56,5 +86,8 @@ export interface PrincipalPortalContextType {
   departments: DepartmentSummary[];
   pendingApprovals: PendingApproval[];
   events: SchoolEvent[];
+  academicRecords: AcademicRecord[];
+  financeRecords: FinanceRecord[];
+  reports: ReportItem[];
   refreshData: () => void;
 }

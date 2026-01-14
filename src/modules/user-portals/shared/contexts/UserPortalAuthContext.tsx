@@ -17,6 +17,7 @@ export type PortalRole =
   | 'accountant'
   | 'hod'
   | 'principal'
+  | 'vice_principal'
   | 'admin'
   | 'hr'
   | 'examination_officer';

@@ -233,6 +233,10 @@ export type Database = {
         Args: { _school_id: string; _user_id: string }
         Returns: boolean
       }
+      user_shares_school_with: {
+        Args: { _target_user_id: string; _user_id: string }
+        Returns: boolean
+      }
     }
     Enums: {
       portal_role:

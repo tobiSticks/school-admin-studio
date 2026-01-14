@@ -467,7 +467,7 @@ const App = () => {
                       } />
 
                       <Route path="/admin/vice-principal-portal" element={
-                        <PortalProtectedRoute requiredRole="principal">
+                        <PortalProtectedRoute requiredRole="vice_principal">
                           <VicePrincipalPortalWithSidebar />
                         </PortalProtectedRoute>
                       } />

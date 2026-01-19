@@ -8,7 +8,7 @@ import { useNavigate } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
-import { Shield, Eye, EyeOff, Loader2, AlertCircle, UserPlus } from 'lucide-react';
+import { Shield, Eye, EyeOff, Loader2, AlertCircle, UserPlus, KeyRound } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -48,6 +48,8 @@ export default function SuperAdminLogin() {
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
   const [isRegistering, setIsRegistering] = useState(false);
+  const [isResetting, setIsResetting] = useState(false);
+  const [resetEmail, setResetEmail] = useState('');
 
   const loginForm = useForm<LoginFormData>({
     resolver: zodResolver(loginSchema),
@@ -66,6 +68,33 @@ export default function SuperAdminLogin() {
     } else {
       setError(result.error || 'Login failed. Please try again.');
     }
+  };
+
+  const handlePasswordReset = async () => {
+    if (!resetEmail) {
+      setError('Please enter your email address');
+      return;
+    }
+    
+    setIsResetting(true);
+    setError(null);
+    
+    try {
+      const { error } = await supabase.auth.resetPasswordForEmail(resetEmail, {
+        redirectTo: `${window.location.origin}/super-admin/login`,
+      });
+      
+      if (error) {
+        setError(error.message);
+      } else {
+        setSuccess('Password reset email sent! Check your inbox.');
+        setResetEmail('');
+      }
+    } catch (err) {
+      setError('Failed to send reset email');
+    }
+    
+    setIsResetting(false);
   };
 
   const onRegisterSubmit = async (data: RegisterFormData) => {
@@ -215,6 +244,28 @@ export default function SuperAdminLogin() {
                     Sign In
                   </Button>
                 </form>
+
+                {/* Password Reset Section */}
+                <div className="mt-4 pt-4 border-t">
+                  <p className="text-sm text-muted-foreground mb-2">Forgot your password?</p>
+                  <div className="flex gap-2">
+                    <Input
+                      type="email"
+                      placeholder="Enter your email"
+                      value={resetEmail}
+                      onChange={(e) => setResetEmail(e.target.value)}
+                      disabled={isResetting}
+                    />
+                    <Button 
+                      type="button" 
+                      variant="outline" 
+                      onClick={handlePasswordReset}
+                      disabled={isResetting}
+                    >
+                      {isResetting ? <Loader2 className="h-4 w-4 animate-spin" /> : <KeyRound className="h-4 w-4" />}
+                    </Button>
+                  </div>
+                </div>
               </TabsContent>
 
               <TabsContent value="register" className="space-y-4 pt-4">

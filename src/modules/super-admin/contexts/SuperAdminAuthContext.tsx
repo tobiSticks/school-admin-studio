@@ -118,8 +118,21 @@ export const SuperAdminAuthProvider = ({ children }: { children: ReactNode }) =>
 
       if (data.user) {
         // Verify the user is a super admin
-        const adminData = await checkSuperAdminStatus(data.user.id);
+        let adminData = await checkSuperAdminStatus(data.user.id);
         
+        if (!adminData) {
+          // Try to register as super admin (will only succeed if no admins exist)
+          const { data: registered } = await supabase.rpc('register_super_admin', {
+            _user_id: data.user.id,
+            _email: email,
+            _name: data.user.user_metadata?.full_name || data.user.user_metadata?.name || 'Super Admin',
+          });
+
+          if (registered) {
+            adminData = await checkSuperAdminStatus(data.user.id);
+          }
+        }
+
         if (!adminData) {
           // Not a super admin - sign them out
           await supabase.auth.signOut();

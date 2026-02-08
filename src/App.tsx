@@ -8,6 +8,7 @@ import { DashboardLayout } from "./components/DashboardLayout";
 import { PortalLayout } from "./components/PortalLayout";
 import { OfflineIndicator, PWAUpdatePrompt, PWAInstallPrompt } from "@/components/pwa";
 import { OfflineProvider } from "@/contexts/OfflineContext";
+import { ActiveSchoolProvider } from "@/contexts/ActiveSchoolContext";
 import { initBackgroundSync, onSyncEvent } from "@/lib/background-sync";
 import Index from "./pages/Index";
 import NotFound from "./pages/NotFound";
@@ -353,6 +354,7 @@ const App = () => {
                   <BrowserRouter>
                     <SuperAdminAuthProvider>
                     <TenantAuthProvider>
+                    <ActiveSchoolProvider>
                     <UserPortalAuthProvider>
                     <Routes>
                       {/* --- SUPER ADMIN ROUTES (Separate from Admin Dashboard) --- */}
@@ -555,6 +557,7 @@ const App = () => {
 
                     </Routes>
                     </UserPortalAuthProvider>
+                    </ActiveSchoolProvider>
                     </TenantAuthProvider>
                     </SuperAdminAuthProvider>
                   </BrowserRouter>

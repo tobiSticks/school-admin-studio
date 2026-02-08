@@ -213,6 +213,18 @@ export type Database = {
         Returns: Database["public"]["Enums"]["portal_role"][]
       }
       get_user_school_id: { Args: { _user_id: string }; Returns: string }
+      get_user_schools: {
+        Args: { _user_id: string }
+        Returns: {
+          is_admin: boolean
+          role: string
+          school_id: string
+          school_logo: string
+          school_name: string
+          school_slug: string
+          subscription_status: Database["public"]["Enums"]["subscription_status"]
+        }[]
+      }
       has_portal_role: {
         Args: {
           _role: Database["public"]["Enums"]["portal_role"]

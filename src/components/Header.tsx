@@ -4,6 +4,7 @@ import { GraduationCap, LogOut, User } from "lucide-react";
 import { NetworkStrengthIndicator } from "./NetworkStrengthIndicator";
 import { Button } from "@/components/ui/button";
 import { useTenantAuth } from "@/modules/tenant/contexts/TenantAuthContext";
+import { SchoolSwitcher } from "@/components/layout/SchoolSwitcher";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -42,9 +43,12 @@ export function Header() {
             <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-gradient-to-br from-primary to-accent">
               <GraduationCap className="h-6 w-6 text-white" />
             </div>
-            <span className="text-xl font-bold bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent whitespace-nowrap">
+            <span className="text-xl font-bold bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent whitespace-nowrap hidden md:inline">
               iSOS School Management
             </span>
+          </div>
+          <div className="hidden sm:block border-l pl-3 ml-1">
+            <SchoolSwitcher />
           </div>
         </div>
         <div className="flex items-center gap-4">

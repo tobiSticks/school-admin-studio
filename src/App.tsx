@@ -45,6 +45,7 @@ import AdminPanel from "@/modules/video conference/pages/AdminPanel";
 import VideoConferences from "@/modules/video conference/pages/VideoConference";
 
 import MultiRoleIndex from "@/modules/multi-role-management/pages/Index";
+import { MySchoolsOverview } from "@/components/schools/MySchoolsOverview";
 
 import PromotionIndex from "./modules/promotion/pages/Index";
 import GradesView from "./modules/promotion/pages/GradesView";
@@ -432,6 +433,7 @@ const App = () => {
                       <Route path="/sms" element={<DashboardLayout><SMSModule /></DashboardLayout>} />
                       <Route path="/cbt" element={<DashboardLayout><CBTModule /></DashboardLayout>} />
                       <Route path="/google-classroom" element={<DashboardLayout><GoogleClassroomModule /></DashboardLayout>} />
+                      <Route path="/multi-schools" element={<DashboardLayout><MySchoolsOverview /></DashboardLayout>} />
                       <Route path="/multi-roles" element={<DashboardLayout><MultiRoleIndex /></DashboardLayout>} />
                       <Route path="/promotion" element={<DashboardLayout><PromotionIndex /></DashboardLayout>} />
                       <Route path="/grades" element={<DashboardLayout><GradesView /></DashboardLayout>} />

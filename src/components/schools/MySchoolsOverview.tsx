@@ -4,6 +4,7 @@ import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { CreateSchoolDialog } from "@/components/schools/CreateSchoolDialog";
 
 const statusColors: Record<string, string> = {
   active: "bg-green-500/15 text-green-700 dark:text-green-400",
@@ -43,10 +44,14 @@ export function MySchoolsOverview() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold">Multi-Schools Management</h1>
-        <p className="text-muted-foreground">Manage and switch between your school branches</p>
+      <div className="flex items-center justify-between">
+        <div>
+          <h1 className="text-2xl font-bold">Multi-Schools Management</h1>
+          <p className="text-muted-foreground">Manage and switch between your school branches</p>
+        </div>
+        <CreateSchoolDialog />
       </div>
+
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {schools.map((school) => {

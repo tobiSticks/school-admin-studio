@@ -77,7 +77,19 @@ const vicePrincipalNavItems: NavItem[] = [
   { id: "departments", label: "Departments", icon: BookOpen },
 ];
 
-type PortalType = "parent" | "student" | "teacher" | "principal" | "vice-principal";
+const bursarNavItems: NavItem[] = [
+  { id: "overview", label: "Dashboard", icon: LayoutDashboard },
+  { id: "billing", label: "Student Billing", icon: DollarSign },
+  { id: "invoices", label: "Invoices & Receipts", icon: BookOpen },
+  { id: "payments", label: "Payments", icon: Wallet },
+  { id: "ledger", label: "Student Ledger", icon: BookOpen },
+  { id: "expenses", label: "Expenses & Budget", icon: DollarSign },
+  { id: "reports", label: "Reports & Analytics", icon: CalendarCheck },
+  { id: "discounts", label: "Discounts", icon: GraduationCap },
+  { id: "audit", label: "Audit Trail", icon: Mail },
+];
+
+type PortalType = "parent" | "student" | "teacher" | "principal" | "vice-principal" | "bursar";
 
 interface PortalLayoutProps {
   children: React.ReactNode;
@@ -91,26 +103,32 @@ export function PortalLayout({ children, activeTab = "overview", onTabChange, po
   const { tenantUser, logout } = useTenantAuth();
   const [collapsed, setCollapsed] = useState(false);
 
-  const navItems = portalType === "vice-principal"
-    ? vicePrincipalNavItems
-    : portalType === "principal"
-      ? principalNavItems
-      : portalType === "teacher" 
-        ? teacherNavItems 
-        : portalType === "student" 
-          ? studentNavItems 
-          : parentNavItems;
-  const portalTitle = portalType === "vice-principal"
-    ? "Vice Principal Portal"
-    : portalType === "principal"
-      ? "Principal Portal"
-      : portalType === "teacher" 
-        ? "Teacher Portal" 
-        : portalType === "student" 
-          ? "Student Portal" 
-          : "Parent Portal";
-  const defaultUserLabel = portalType === "vice-principal"
-    ? "Vice Principal"
+  const navItems = portalType === "bursar"
+    ? bursarNavItems
+    : portalType === "vice-principal"
+      ? vicePrincipalNavItems
+      : portalType === "principal"
+        ? principalNavItems
+        : portalType === "teacher" 
+          ? teacherNavItems 
+          : portalType === "student" 
+            ? studentNavItems 
+            : parentNavItems;
+  const portalTitle = portalType === "bursar"
+    ? "Bursar Portal"
+    : portalType === "vice-principal"
+      ? "Vice Principal Portal"
+      : portalType === "principal"
+        ? "Principal Portal"
+        : portalType === "teacher" 
+          ? "Teacher Portal" 
+          : portalType === "student" 
+            ? "Student Portal" 
+            : "Parent Portal";
+  const defaultUserLabel = portalType === "bursar"
+    ? "Bursar"
+    : portalType === "vice-principal"
+      ? "Vice Principal"
     : portalType === "principal"
       ? "Principal"
       : portalType === "teacher" 

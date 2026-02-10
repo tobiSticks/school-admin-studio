@@ -1,6 +1,10 @@
 import React, { createContext, useContext, ReactNode } from 'react';
 import { BursarPortalContextType } from '../types';
-import { mockStats, mockFinancialSummary, mockFeeCollections, mockExpenseRequests, mockBudgetAllocations } from '../data/mockData';
+import {
+  mockStats, mockFinancialSummary, mockFeeCollections, mockExpenseRequests,
+  mockBudgetAllocations, mockFeeStructures, mockStudentBillings, mockInvoices,
+  mockReceipts, mockPayments, mockLedgerEntries, mockDiscounts, mockAuditTrail
+} from '../data/mockData';
 
 const BursarPortalContext = createContext<BursarPortalContextType | undefined>(undefined);
 
@@ -15,6 +19,14 @@ export function BursarPortalProvider({ children }: { children: ReactNode }) {
     feeCollections: mockFeeCollections,
     expenseRequests: mockExpenseRequests,
     budgetAllocations: mockBudgetAllocations,
+    feeStructures: mockFeeStructures,
+    studentBillings: mockStudentBillings,
+    invoices: mockInvoices,
+    receipts: mockReceipts,
+    payments: mockPayments,
+    ledgerEntries: mockLedgerEntries,
+    discounts: mockDiscounts,
+    auditTrail: mockAuditTrail,
     refreshData
   };
 

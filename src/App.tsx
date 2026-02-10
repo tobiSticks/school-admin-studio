@@ -160,8 +160,7 @@ import { TeacherPortalProvider } from "./modules/user-portals/teacher-portal/con
 import { PrincipalPortalWithSidebar } from "./modules/user-portals/principal-portal/pages/PrincipalPortalWithSidebar";
 import { VicePrincipalPortalWithSidebar } from "./modules/user-portals/vice-principal-portal/pages/VicePrincipalPortalWithSidebar";
 import { VicePrincipalPortalProvider } from "./modules/user-portals/vice-principal-portal/contexts/VicePrincipalPortalContext";
-import BursarPortalDashboard from "./modules/user-portals/bursar-portal/pages/Index";
-import { BursarPortalProvider } from "./modules/user-portals/bursar-portal/contexts/BursarPortalContext";
+import { BursarPortalWithSidebar } from "./modules/user-portals/bursar-portal/pages/BursarPortalWithSidebar";
 import AccountantPortalDashboard from "./modules/user-portals/accountant-portal/pages/Index";
 import { AccountantPortalProvider } from "./modules/user-portals/accountant-portal/contexts/AccountantPortalContext";
 import AdmissionsPortalDashboard from "./modules/user-portals/admissions-portal/pages/Index";
@@ -478,11 +477,7 @@ const App = () => {
 
                       <Route path="/finance/bursar-portal" element={
                         <PortalProtectedRoute requiredRole="bursar">
-                          <DashboardLayout requireStaff={false}>
-                            <BursarPortalProvider>
-                              <BursarPortalDashboard />
-                            </BursarPortalProvider>
-                          </DashboardLayout>
+                          <BursarPortalWithSidebar />
                         </PortalProtectedRoute>
                       } />
 

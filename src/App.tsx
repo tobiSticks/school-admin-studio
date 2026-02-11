@@ -161,8 +161,7 @@ import { PrincipalPortalWithSidebar } from "./modules/user-portals/principal-por
 import { VicePrincipalPortalWithSidebar } from "./modules/user-portals/vice-principal-portal/pages/VicePrincipalPortalWithSidebar";
 import { VicePrincipalPortalProvider } from "./modules/user-portals/vice-principal-portal/contexts/VicePrincipalPortalContext";
 import { BursarPortalWithSidebar } from "./modules/user-portals/bursar-portal/pages/BursarPortalWithSidebar";
-import AccountantPortalDashboard from "./modules/user-portals/accountant-portal/pages/Index";
-import { AccountantPortalProvider } from "./modules/user-portals/accountant-portal/contexts/AccountantPortalContext";
+import { AccountantPortalWithSidebar } from "./modules/user-portals/accountant-portal/pages/AccountantPortalWithSidebar";
 import AdmissionsPortalDashboard from "./modules/user-portals/admissions-portal/pages/Index";
 import { AdmissionsPortalProvider } from "./modules/user-portals/admissions-portal/contexts/AdmissionsPortalContext";
 import AcademicCoordinatorPortalDashboard from "./modules/user-portals/academic-coordinator-portal/pages/Index";
@@ -483,12 +482,14 @@ const App = () => {
 
                       <Route path="/finance/accountant-portal" element={
                         <PortalProtectedRoute requiredRole="accountant">
-                          <DashboardLayout requireStaff={false}>
-                            <AccountantPortalProvider>
-                              <AccountantPortalDashboard />
-                            </AccountantPortalProvider>
-                          </DashboardLayout>
+                          <AccountantPortalWithSidebar />
                         </PortalProtectedRoute>
+                      } />
+
+                      <Route path="/finance/accounting" element={
+                        <DashboardLayout requireStaff={false}>
+                          <AccountantPortalWithSidebar />
+                        </DashboardLayout>
                       } />
 
                       <Route path="/admin/admissions-portal" element={

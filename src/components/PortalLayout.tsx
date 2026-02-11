@@ -13,6 +13,12 @@ import {
   ChevronLeft,
   ChevronRight,
   BookOpen,
+  Landmark,
+  FileText,
+  PieChart,
+  Package,
+  Shield,
+  Calculator,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useTenantAuth } from "@/modules/tenant/contexts/TenantAuthContext";
@@ -89,7 +95,19 @@ const bursarNavItems: NavItem[] = [
   { id: "audit", label: "Audit Trail", icon: Mail },
 ];
 
-type PortalType = "parent" | "student" | "teacher" | "principal" | "vice-principal" | "bursar";
+const accountantNavItems: NavItem[] = [
+  { id: "overview", label: "Dashboard", icon: LayoutDashboard },
+  { id: "general-ledger", label: "General Ledger", icon: BookOpen },
+  { id: "income-expense", label: "Income & Expense", icon: DollarSign },
+  { id: "bank-cash", label: "Bank & Cash", icon: Landmark },
+  { id: "reports", label: "Financial Reports", icon: FileText },
+  { id: "budget", label: "Budget Management", icon: PieChart },
+  { id: "payroll", label: "Payroll Overview", icon: Users },
+  { id: "assets", label: "Assets & Liabilities", icon: Package },
+  { id: "audit", label: "Audit Trail", icon: Shield },
+];
+
+type PortalType = "parent" | "student" | "teacher" | "principal" | "vice-principal" | "bursar" | "accountant";
 
 interface PortalLayoutProps {
   children: React.ReactNode;
@@ -103,39 +121,36 @@ export function PortalLayout({ children, activeTab = "overview", onTabChange, po
   const { tenantUser, logout } = useTenantAuth();
   const [collapsed, setCollapsed] = useState(false);
 
-  const navItems = portalType === "bursar"
-    ? bursarNavItems
-    : portalType === "vice-principal"
-      ? vicePrincipalNavItems
-      : portalType === "principal"
-        ? principalNavItems
-        : portalType === "teacher" 
-          ? teacherNavItems 
-          : portalType === "student" 
-            ? studentNavItems 
-            : parentNavItems;
-  const portalTitle = portalType === "bursar"
-    ? "Bursar Portal"
-    : portalType === "vice-principal"
-      ? "Vice Principal Portal"
-      : portalType === "principal"
-        ? "Principal Portal"
-        : portalType === "teacher" 
-          ? "Teacher Portal" 
-          : portalType === "student" 
-            ? "Student Portal" 
-            : "Parent Portal";
-  const defaultUserLabel = portalType === "bursar"
-    ? "Bursar"
-    : portalType === "vice-principal"
-      ? "Vice Principal"
-    : portalType === "principal"
-      ? "Principal"
-      : portalType === "teacher" 
-        ? "Teacher" 
-        : portalType === "student" 
-          ? "Student" 
-          : "Parent";
+  const navItemsMap: Record<PortalType, NavItem[]> = {
+    accountant: accountantNavItems,
+    bursar: bursarNavItems,
+    "vice-principal": vicePrincipalNavItems,
+    principal: principalNavItems,
+    teacher: teacherNavItems,
+    student: studentNavItems,
+    parent: parentNavItems,
+  };
+  const portalTitleMap: Record<PortalType, string> = {
+    accountant: "Accounting & Finance",
+    bursar: "Bursar Portal",
+    "vice-principal": "Vice Principal Portal",
+    principal: "Principal Portal",
+    teacher: "Teacher Portal",
+    student: "Student Portal",
+    parent: "Parent Portal",
+  };
+  const defaultUserLabelMap: Record<PortalType, string> = {
+    accountant: "Accountant",
+    bursar: "Bursar",
+    "vice-principal": "Vice Principal",
+    principal: "Principal",
+    teacher: "Teacher",
+    student: "Student",
+    parent: "Parent",
+  };
+  const navItems = navItemsMap[portalType];
+  const portalTitle = portalTitleMap[portalType];
+  const defaultUserLabel = defaultUserLabelMap[portalType];
 
   const handleLogout = async () => {
     await logout();

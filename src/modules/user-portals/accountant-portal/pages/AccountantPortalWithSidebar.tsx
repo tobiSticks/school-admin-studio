@@ -64,11 +64,11 @@ export function AccountantPortalWithSidebar() {
 
   return (
     <AccountantPortalProvider>
-      <div className="w-full">
+      <div className="w-full min-h-screen">
         {/* Top Navigation Bar */}
-        <div className="sticky top-0 z-40 border-b bg-card shadow-sm">
+        <div className="sticky top-0 z-40 border-b bg-card/95 backdrop-blur-sm shadow-sm">
           <ScrollArea className="w-full">
-            <div className="flex items-center gap-1 px-4 py-2">
+            <div className="flex items-center gap-0.5 sm:gap-1 px-2 sm:px-4 py-1.5 sm:py-2">
               {accountantTabs.map((tab) => {
                 const Icon = tab.icon;
                 const isActive = activeTab === tab.id;
@@ -77,14 +77,15 @@ export function AccountantPortalWithSidebar() {
                     key={tab.id}
                     onClick={() => setActiveTab(tab.id)}
                     className={cn(
-                      "flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-medium whitespace-nowrap transition-colors",
+                      "flex items-center gap-1 sm:gap-2 px-2 sm:px-3 py-1.5 sm:py-2 rounded-lg text-xs sm:text-sm font-medium whitespace-nowrap transition-colors",
                       isActive
-                        ? "bg-primary text-primary-foreground"
+                        ? "bg-primary text-primary-foreground shadow-sm"
                         : "text-muted-foreground hover:bg-muted hover:text-foreground"
                     )}
                   >
-                    <Icon className="h-4 w-4 shrink-0" />
-                    <span>{tab.label}</span>
+                    <Icon className="h-3.5 w-3.5 sm:h-4 sm:w-4 shrink-0" />
+                    <span className="hidden sm:inline">{tab.label}</span>
+                    <span className="sm:hidden">{tab.label.split(" ")[0]}</span>
                   </button>
                 );
               })}
@@ -94,7 +95,7 @@ export function AccountantPortalWithSidebar() {
         </div>
 
         {/* Main Content */}
-        <div className="p-6 max-w-7xl mx-auto">
+        <div className="p-3 sm:p-4 md:p-6 max-w-7xl mx-auto">
           {renderContent()}
         </div>
       </div>

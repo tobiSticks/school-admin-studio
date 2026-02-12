@@ -37,60 +37,62 @@ export default function FinancialReportsPage() {
   ];
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 sm:space-y-8">
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
         <div>
-          <h1 className="text-3xl font-bold flex items-center gap-2">
-            <FileText className="h-8 w-8 text-primary" />
+          <h1 className="text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight flex items-center gap-2.5">
+            <div className="rounded-xl bg-primary/10 p-2 sm:p-2.5">
+              <FileText className="h-6 w-6 sm:h-7 sm:w-7 text-primary" />
+            </div>
             Financial Reports
           </h1>
-          <p className="text-muted-foreground mt-1">P&L, Balance Sheet, Cash Flow & Trial Balance</p>
+          <p className="text-muted-foreground mt-1.5 text-sm sm:text-base ml-[52px] sm:ml-[60px]">P&L, Balance Sheet, Cash Flow & Trial Balance</p>
         </div>
-        <Button variant="outline"><Download className="mr-2 h-4 w-4" /> Export Reports</Button>
+        <Button variant="outline" className="border-border/50"><Download className="mr-2 h-4 w-4" /> Export Reports</Button>
       </div>
 
       <Tabs value={activeTab} onValueChange={setActiveTab}>
-        <TabsList className="flex-wrap">
-          <TabsTrigger value="pnl">Profit & Loss</TabsTrigger>
-          <TabsTrigger value="balance">Balance Sheet</TabsTrigger>
-          <TabsTrigger value="cashflow">Cash Flow</TabsTrigger>
-          <TabsTrigger value="trial">Trial Balance</TabsTrigger>
+        <TabsList className="bg-muted/50 backdrop-blur-sm border border-border/30 p-1 flex-wrap">
+          <TabsTrigger value="pnl" className="text-xs sm:text-sm data-[state=active]:shadow-sm">Profit & Loss</TabsTrigger>
+          <TabsTrigger value="balance" className="text-xs sm:text-sm data-[state=active]:shadow-sm">Balance Sheet</TabsTrigger>
+          <TabsTrigger value="cashflow" className="text-xs sm:text-sm data-[state=active]:shadow-sm">Cash Flow</TabsTrigger>
+          <TabsTrigger value="trial" className="text-xs sm:text-sm data-[state=active]:shadow-sm">Trial Balance</TabsTrigger>
         </TabsList>
 
-        <TabsContent value="pnl" className="space-y-4">
-          <Card>
+        <TabsContent value="pnl" className="space-y-4 mt-4">
+          <Card className="border-border/50 bg-card/80 backdrop-blur-sm overflow-hidden">
             <CardHeader>
-              <CardTitle>Profit & Loss Statement</CardTitle>
-              <CardDescription>For the period ending January 2025</CardDescription>
+              <CardTitle className="text-base sm:text-lg">Profit & Loss Statement</CardTitle>
+              <CardDescription className="text-xs sm:text-sm">For the period ending January 2025</CardDescription>
             </CardHeader>
             <CardContent className="space-y-6">
               <div>
-                <h3 className="font-semibold text-lg mb-2 text-green-700">Revenue</h3>
+                <h3 className="font-semibold text-sm sm:text-base mb-2 text-emerald-600 uppercase tracking-wide">Revenue</h3>
                 {revenueAccounts.map(a => (
-                  <div key={a.id} className="flex justify-between py-1 border-b border-dashed">
+                  <div key={a.id} className="flex justify-between py-2 border-b border-dashed border-border/40 text-sm hover:bg-muted/10 transition-colors px-1 rounded">
                     <span>{a.name}</span>
                     <span className="font-medium">{formatCurrency(a.balance)}</span>
                   </div>
                 ))}
-                <div className="flex justify-between py-2 font-bold text-green-700">
+                <div className="flex justify-between py-2.5 font-bold text-emerald-600 text-sm sm:text-base">
                   <span>Total Revenue</span><span>{formatCurrency(totalRevenue)}</span>
                 </div>
               </div>
               <div>
-                <h3 className="font-semibold text-lg mb-2 text-red-700">Expenses</h3>
+                <h3 className="font-semibold text-sm sm:text-base mb-2 text-red-500 uppercase tracking-wide">Expenses</h3>
                 {expenseAccounts.map(a => (
-                  <div key={a.id} className="flex justify-between py-1 border-b border-dashed">
+                  <div key={a.id} className="flex justify-between py-2 border-b border-dashed border-border/40 text-sm hover:bg-muted/10 transition-colors px-1 rounded">
                     <span>{a.name}</span>
                     <span className="font-medium">{formatCurrency(a.balance)}</span>
                   </div>
                 ))}
-                <div className="flex justify-between py-2 font-bold text-red-700">
+                <div className="flex justify-between py-2.5 font-bold text-red-500 text-sm sm:text-base">
                   <span>Total Expenses</span><span>{formatCurrency(totalExpenses)}</span>
                 </div>
               </div>
-              <div className="flex justify-between py-3 text-xl font-bold border-t-2">
+              <div className="flex justify-between py-3 sm:py-4 text-lg sm:text-xl font-bold border-t-2 border-primary/20">
                 <span>Net Income</span>
-                <span className={totalRevenue - totalExpenses >= 0 ? 'text-green-700' : 'text-red-700'}>
+                <span className={totalRevenue - totalExpenses >= 0 ? 'text-emerald-600' : 'text-red-500'}>
                   {formatCurrency(totalRevenue - totalExpenses)}
                 </span>
               </div>
@@ -98,96 +100,86 @@ export default function FinancialReportsPage() {
           </Card>
         </TabsContent>
 
-        <TabsContent value="balance" className="space-y-4">
-          <Card>
+        <TabsContent value="balance" className="space-y-4 mt-4">
+          <Card className="border-border/50 bg-card/80 backdrop-blur-sm overflow-hidden">
             <CardHeader>
-              <CardTitle>Balance Sheet</CardTitle>
-              <CardDescription>As at January 2025</CardDescription>
+              <CardTitle className="text-base sm:text-lg">Balance Sheet</CardTitle>
+              <CardDescription className="text-xs sm:text-sm">As at January 2025</CardDescription>
             </CardHeader>
             <CardContent className="space-y-6">
-              <div>
-                <h3 className="font-semibold text-lg mb-2">Assets</h3>
-                {assetAccounts.map(a => (
-                  <div key={a.id} className="flex justify-between py-1 border-b border-dashed">
-                    <span>{a.name}</span><span className="font-medium">{formatCurrency(a.balance)}</span>
-                  </div>
-                ))}
-                <div className="flex justify-between py-2 font-bold"><span>Total Assets</span><span>{formatCurrency(totalAssets)}</span></div>
-              </div>
-              <div>
-                <h3 className="font-semibold text-lg mb-2">Liabilities</h3>
-                {liabilityAccounts.map(a => (
-                  <div key={a.id} className="flex justify-between py-1 border-b border-dashed">
-                    <span>{a.name}</span><span className="font-medium">{formatCurrency(a.balance)}</span>
-                  </div>
-                ))}
-                <div className="flex justify-between py-2 font-bold"><span>Total Liabilities</span><span>{formatCurrency(totalLiabilities)}</span></div>
-              </div>
-              <div>
-                <h3 className="font-semibold text-lg mb-2">Equity</h3>
-                {equityAccounts.map(a => (
-                  <div key={a.id} className="flex justify-between py-1 border-b border-dashed">
-                    <span>{a.name}</span><span className="font-medium">{formatCurrency(a.balance)}</span>
-                  </div>
-                ))}
-                <div className="flex justify-between py-2 font-bold"><span>Total Equity</span><span>{formatCurrency(totalEquity)}</span></div>
-              </div>
-              <div className="flex justify-between py-3 text-xl font-bold border-t-2">
+              {[
+                { title: 'Assets', accounts: assetAccounts, total: totalAssets },
+                { title: 'Liabilities', accounts: liabilityAccounts, total: totalLiabilities },
+                { title: 'Equity', accounts: equityAccounts, total: totalEquity },
+              ].map(section => (
+                <div key={section.title}>
+                  <h3 className="font-semibold text-sm sm:text-base mb-2 text-foreground uppercase tracking-wide">{section.title}</h3>
+                  {section.accounts.map(a => (
+                    <div key={a.id} className="flex justify-between py-2 border-b border-dashed border-border/40 text-sm hover:bg-muted/10 transition-colors px-1 rounded">
+                      <span>{a.name}</span><span className="font-medium">{formatCurrency(a.balance)}</span>
+                    </div>
+                  ))}
+                  <div className="flex justify-between py-2.5 font-bold text-sm sm:text-base"><span>Total {section.title}</span><span>{formatCurrency(section.total)}</span></div>
+                </div>
+              ))}
+              <div className="flex justify-between py-3 sm:py-4 text-lg sm:text-xl font-bold border-t-2 border-primary/20">
                 <span>Liabilities + Equity</span><span>{formatCurrency(totalLiabilities + totalEquity)}</span>
               </div>
             </CardContent>
           </Card>
         </TabsContent>
 
-        <TabsContent value="cashflow" className="space-y-4">
-          <Card>
+        <TabsContent value="cashflow" className="space-y-4 mt-4">
+          <Card className="border-border/50 bg-card/80 backdrop-blur-sm overflow-hidden">
             <CardHeader>
-              <CardTitle>Cash Flow Statement</CardTitle>
-              <CardDescription>Monthly cash inflow vs outflow</CardDescription>
+              <CardTitle className="text-base sm:text-lg">Cash Flow Statement</CardTitle>
+              <CardDescription className="text-xs sm:text-sm">Monthly cash inflow vs outflow</CardDescription>
             </CardHeader>
             <CardContent>
-              <ResponsiveContainer width="100%" height={350}>
+              <ResponsiveContainer width="100%" height={320}>
                 <LineChart data={cashFlowData}>
-                  <CartesianGrid strokeDasharray="3 3" />
-                  <XAxis dataKey="month" />
-                  <YAxis tickFormatter={(v) => `₦${(v / 1000000).toFixed(1)}M`} />
-                  <Tooltip formatter={(v: number) => formatCurrency(v)} />
-                  <Line type="monotone" dataKey="inflow" stroke="hsl(142 76% 36%)" strokeWidth={2} name="Cash Inflow" />
-                  <Line type="monotone" dataKey="outflow" stroke="hsl(var(--destructive))" strokeWidth={2} name="Cash Outflow" />
+                  <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
+                  <XAxis dataKey="month" tick={{ fontSize: 12 }} />
+                  <YAxis tickFormatter={(v) => `₦${(v / 1000000).toFixed(1)}M`} tick={{ fontSize: 11 }} />
+                  <Tooltip formatter={(v: number) => formatCurrency(v)} contentStyle={{ borderRadius: '0.75rem', border: '1px solid hsl(var(--border))', boxShadow: '0 4px 12px hsl(var(--foreground)/0.08)' }} />
+                  <Line type="monotone" dataKey="inflow" stroke="hsl(142 76% 36%)" strokeWidth={2.5} dot={{ r: 4 }} name="Cash Inflow" />
+                  <Line type="monotone" dataKey="outflow" stroke="hsl(var(--destructive))" strokeWidth={2.5} dot={{ r: 4 }} name="Cash Outflow" />
                 </LineChart>
               </ResponsiveContainer>
             </CardContent>
           </Card>
         </TabsContent>
 
-        <TabsContent value="trial" className="space-y-4">
-          <Card>
+        <TabsContent value="trial" className="space-y-4 mt-4">
+          <Card className="border-border/50 bg-card/80 backdrop-blur-sm overflow-hidden">
             <CardContent className="p-0">
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>Code</TableHead>
-                    <TableHead>Account</TableHead>
-                    <TableHead className="text-right">Debit</TableHead>
-                    <TableHead className="text-right">Credit</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {trialBalance.map(row => (
-                    <TableRow key={row.accountCode}>
-                      <TableCell className="font-mono">{row.accountCode}</TableCell>
-                      <TableCell>{row.accountName}</TableCell>
-                      <TableCell className="text-right">{row.debit > 0 ? formatCurrency(row.debit) : '—'}</TableCell>
-                      <TableCell className="text-right">{row.credit > 0 ? formatCurrency(row.credit) : '—'}</TableCell>
+              <div className="overflow-x-auto">
+                <Table>
+                  <TableHeader>
+                    <TableRow className="bg-muted/30 hover:bg-muted/30">
+                      <TableHead className="text-xs font-semibold uppercase tracking-wider">Code</TableHead>
+                      <TableHead className="text-xs font-semibold uppercase tracking-wider">Account</TableHead>
+                      <TableHead className="text-xs font-semibold uppercase tracking-wider text-right">Debit</TableHead>
+                      <TableHead className="text-xs font-semibold uppercase tracking-wider text-right">Credit</TableHead>
                     </TableRow>
-                  ))}
-                  <TableRow className="font-bold bg-muted/50">
-                    <TableCell colSpan={2}>Total</TableCell>
-                    <TableCell className="text-right">{formatCurrency(totalDebits)}</TableCell>
-                    <TableCell className="text-right">{formatCurrency(totalCredits)}</TableCell>
-                  </TableRow>
-                </TableBody>
-              </Table>
+                  </TableHeader>
+                  <TableBody>
+                    {trialBalance.map(row => (
+                      <TableRow key={row.accountCode} className="hover:bg-muted/20">
+                        <TableCell className="font-mono text-xs sm:text-sm">{row.accountCode}</TableCell>
+                        <TableCell className="text-sm">{row.accountName}</TableCell>
+                        <TableCell className="text-right text-sm">{row.debit > 0 ? formatCurrency(row.debit) : '—'}</TableCell>
+                        <TableCell className="text-right text-sm">{row.credit > 0 ? formatCurrency(row.credit) : '—'}</TableCell>
+                      </TableRow>
+                    ))}
+                    <TableRow className="font-bold bg-primary/5 border-t-2 border-primary/20">
+                      <TableCell colSpan={2} className="text-sm">Total</TableCell>
+                      <TableCell className="text-right text-sm">{formatCurrency(totalDebits)}</TableCell>
+                      <TableCell className="text-right text-sm">{formatCurrency(totalCredits)}</TableCell>
+                    </TableRow>
+                  </TableBody>
+                </Table>
+              </div>
             </CardContent>
           </Card>
         </TabsContent>

@@ -26,137 +26,148 @@ export default function GeneralLedgerPage() {
   const totalCredits = trialBalance.reduce((s, r) => s + r.credit, 0);
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 sm:space-y-8">
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-        <div>
-          <h1 className="text-3xl font-bold flex items-center gap-2">
-            <BookOpen className="h-8 w-8 text-primary" />
+        <div className="relative">
+          <div className="absolute inset-0 bg-gradient-to-r from-primary/5 via-transparent to-transparent rounded-2xl -z-10 -mx-2 -my-2 px-2 py-2" />
+          <h1 className="text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight flex items-center gap-2.5">
+            <div className="rounded-xl bg-primary/10 p-2 sm:p-2.5">
+              <BookOpen className="h-6 w-6 sm:h-7 sm:w-7 text-primary" />
+            </div>
             General Ledger
           </h1>
-          <p className="text-muted-foreground mt-1">Chart of accounts, journal entries & trial balance</p>
+          <p className="text-muted-foreground mt-1.5 text-sm sm:text-base ml-[52px] sm:ml-[60px]">Chart of accounts, journal entries & trial balance</p>
         </div>
-        <Button><Plus className="mr-2 h-4 w-4" /> New Journal Entry</Button>
+        <Button className="shadow-[0_2px_8px_hsl(var(--primary)/0.25)] hover:shadow-[0_4px_16px_hsl(var(--primary)/0.35)] transition-shadow">
+          <Plus className="mr-2 h-4 w-4" /> New Journal Entry
+        </Button>
       </div>
 
       <Tabs value={activeTab} onValueChange={setActiveTab}>
-        <TabsList>
-          <TabsTrigger value="accounts">Chart of Accounts</TabsTrigger>
-          <TabsTrigger value="journal">Journal Entries</TabsTrigger>
-          <TabsTrigger value="trial">Trial Balance</TabsTrigger>
+        <TabsList className="bg-muted/50 backdrop-blur-sm border border-border/30 p-1">
+          <TabsTrigger value="accounts" className="text-xs sm:text-sm data-[state=active]:shadow-sm">Chart of Accounts</TabsTrigger>
+          <TabsTrigger value="journal" className="text-xs sm:text-sm data-[state=active]:shadow-sm">Journal Entries</TabsTrigger>
+          <TabsTrigger value="trial" className="text-xs sm:text-sm data-[state=active]:shadow-sm">Trial Balance</TabsTrigger>
         </TabsList>
 
-        <TabsContent value="accounts" className="space-y-4">
+        <TabsContent value="accounts" className="space-y-4 mt-4">
           <div className="flex gap-2">
             <div className="relative flex-1">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-              <Input placeholder="Search accounts..." value={search} onChange={e => setSearch(e.target.value)} className="pl-9" />
+              <Input placeholder="Search accounts..." value={search} onChange={e => setSearch(e.target.value)} className="pl-9 bg-card/60 border-border/50 focus:border-primary/40" />
             </div>
-            <Button variant="outline"><Filter className="mr-2 h-4 w-4" /> Filter</Button>
+            <Button variant="outline" className="border-border/50"><Filter className="mr-2 h-4 w-4" /> Filter</Button>
           </div>
-          <Card>
+          <Card className="border-border/50 bg-card/80 backdrop-blur-sm overflow-hidden">
             <CardContent className="p-0">
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>Code</TableHead>
-                    <TableHead>Account Name</TableHead>
-                    <TableHead>Type</TableHead>
-                    <TableHead className="text-right">Balance</TableHead>
-                    <TableHead>Status</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {filteredAccounts.map(account => (
-                    <TableRow key={account.id}>
-                      <TableCell className="font-mono">{account.code}</TableCell>
-                      <TableCell className="font-medium">{account.name}</TableCell>
-                      <TableCell>
-                        <Badge variant={typeColors[account.type] as any}>{account.type}</Badge>
-                      </TableCell>
-                      <TableCell className="text-right font-semibold">{formatCurrency(account.balance)}</TableCell>
-                      <TableCell>
-                        <Badge variant={account.isActive ? 'default' : 'secondary'}>{account.isActive ? 'Active' : 'Inactive'}</Badge>
-                      </TableCell>
+              <div className="overflow-x-auto">
+                <Table>
+                  <TableHeader>
+                    <TableRow className="bg-muted/30 hover:bg-muted/30">
+                      <TableHead className="text-xs font-semibold uppercase tracking-wider">Code</TableHead>
+                      <TableHead className="text-xs font-semibold uppercase tracking-wider">Account Name</TableHead>
+                      <TableHead className="text-xs font-semibold uppercase tracking-wider">Type</TableHead>
+                      <TableHead className="text-xs font-semibold uppercase tracking-wider text-right">Balance</TableHead>
+                      <TableHead className="text-xs font-semibold uppercase tracking-wider">Status</TableHead>
                     </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
+                  </TableHeader>
+                  <TableBody>
+                    {filteredAccounts.map(account => (
+                      <TableRow key={account.id} className="hover:bg-muted/20 transition-colors">
+                        <TableCell className="font-mono text-xs sm:text-sm">{account.code}</TableCell>
+                        <TableCell className="font-medium text-sm">{account.name}</TableCell>
+                        <TableCell>
+                          <Badge variant={typeColors[account.type] as any} className="text-[10px] sm:text-xs">{account.type}</Badge>
+                        </TableCell>
+                        <TableCell className="text-right font-semibold text-sm">{formatCurrency(account.balance)}</TableCell>
+                        <TableCell>
+                          <Badge variant={account.isActive ? 'default' : 'secondary'} className="text-[10px] sm:text-xs">{account.isActive ? 'Active' : 'Inactive'}</Badge>
+                        </TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+              </div>
             </CardContent>
           </Card>
         </TabsContent>
 
-        <TabsContent value="journal" className="space-y-4">
+        <TabsContent value="journal" className="space-y-4 mt-4">
           {journalEntries.map(entry => (
-            <Card key={entry.id}>
-              <CardHeader>
-                <div className="flex justify-between items-start">
+            <Card key={entry.id} className="border-border/50 bg-card/80 backdrop-blur-sm overflow-hidden hover:border-primary/15 transition-colors">
+              <CardHeader className="pb-3">
+                <div className="flex flex-col sm:flex-row justify-between items-start gap-2">
                   <div>
-                    <CardTitle className="text-base">{entry.reference} — {entry.description}</CardTitle>
-                    <CardDescription>{entry.date} • By {entry.createdBy}</CardDescription>
+                    <CardTitle className="text-sm sm:text-base">{entry.reference} — {entry.description}</CardTitle>
+                    <CardDescription className="text-xs mt-1">{entry.date} • By {entry.createdBy}</CardDescription>
                   </div>
-                  <Badge variant={entry.status === 'posted' ? 'default' : entry.status === 'draft' ? 'secondary' : 'destructive'}>
+                  <Badge variant={entry.status === 'posted' ? 'default' : entry.status === 'draft' ? 'secondary' : 'destructive'} className="text-[10px] sm:text-xs">
                     {entry.status}
                   </Badge>
                 </div>
               </CardHeader>
               <CardContent>
-                <Table>
-                  <TableHeader>
-                    <TableRow>
-                      <TableHead>Code</TableHead>
-                      <TableHead>Account</TableHead>
-                      <TableHead className="text-right">Debit</TableHead>
-                      <TableHead className="text-right">Credit</TableHead>
-                    </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {entry.lines.map((line, i) => (
-                      <TableRow key={i}>
-                        <TableCell className="font-mono">{line.accountCode}</TableCell>
-                        <TableCell>{line.accountName}</TableCell>
-                        <TableCell className="text-right">{line.debit > 0 ? formatCurrency(line.debit) : '—'}</TableCell>
-                        <TableCell className="text-right">{line.credit > 0 ? formatCurrency(line.credit) : '—'}</TableCell>
+                <div className="overflow-x-auto">
+                  <Table>
+                    <TableHeader>
+                      <TableRow className="bg-muted/20 hover:bg-muted/20">
+                        <TableHead className="text-xs">Code</TableHead>
+                        <TableHead className="text-xs">Account</TableHead>
+                        <TableHead className="text-xs text-right">Debit</TableHead>
+                        <TableHead className="text-xs text-right">Credit</TableHead>
                       </TableRow>
-                    ))}
-                  </TableBody>
-                </Table>
+                    </TableHeader>
+                    <TableBody>
+                      {entry.lines.map((line, i) => (
+                        <TableRow key={i}>
+                          <TableCell className="font-mono text-xs">{line.accountCode}</TableCell>
+                          <TableCell className="text-sm">{line.accountName}</TableCell>
+                          <TableCell className="text-right text-sm">{line.debit > 0 ? formatCurrency(line.debit) : '—'}</TableCell>
+                          <TableCell className="text-right text-sm">{line.credit > 0 ? formatCurrency(line.credit) : '—'}</TableCell>
+                        </TableRow>
+                      ))}
+                    </TableBody>
+                  </Table>
+                </div>
               </CardContent>
             </Card>
           ))}
         </TabsContent>
 
-        <TabsContent value="trial" className="space-y-4">
-          <Card>
+        <TabsContent value="trial" className="space-y-4 mt-4">
+          <Card className="border-border/50 bg-card/80 backdrop-blur-sm overflow-hidden">
             <CardHeader>
-              <CardTitle>Trial Balance</CardTitle>
-              <CardDescription>As at January 2025</CardDescription>
+              <CardTitle className="text-base sm:text-lg">Trial Balance</CardTitle>
+              <CardDescription className="text-xs sm:text-sm">As at January 2025</CardDescription>
             </CardHeader>
             <CardContent className="p-0">
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>Code</TableHead>
-                    <TableHead>Account</TableHead>
-                    <TableHead className="text-right">Debit (₦)</TableHead>
-                    <TableHead className="text-right">Credit (₦)</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {trialBalance.map(row => (
-                    <TableRow key={row.accountCode}>
-                      <TableCell className="font-mono">{row.accountCode}</TableCell>
-                      <TableCell>{row.accountName}</TableCell>
-                      <TableCell className="text-right">{row.debit > 0 ? formatCurrency(row.debit) : '—'}</TableCell>
-                      <TableCell className="text-right">{row.credit > 0 ? formatCurrency(row.credit) : '—'}</TableCell>
+              <div className="overflow-x-auto">
+                <Table>
+                  <TableHeader>
+                    <TableRow className="bg-muted/30 hover:bg-muted/30">
+                      <TableHead className="text-xs font-semibold uppercase tracking-wider">Code</TableHead>
+                      <TableHead className="text-xs font-semibold uppercase tracking-wider">Account</TableHead>
+                      <TableHead className="text-xs font-semibold uppercase tracking-wider text-right">Debit (₦)</TableHead>
+                      <TableHead className="text-xs font-semibold uppercase tracking-wider text-right">Credit (₦)</TableHead>
                     </TableRow>
-                  ))}
-                  <TableRow className="font-bold bg-muted/50">
-                    <TableCell colSpan={2}>Total</TableCell>
-                    <TableCell className="text-right">{formatCurrency(totalDebits)}</TableCell>
-                    <TableCell className="text-right">{formatCurrency(totalCredits)}</TableCell>
-                  </TableRow>
-                </TableBody>
-              </Table>
+                  </TableHeader>
+                  <TableBody>
+                    {trialBalance.map(row => (
+                      <TableRow key={row.accountCode} className="hover:bg-muted/20">
+                        <TableCell className="font-mono text-xs sm:text-sm">{row.accountCode}</TableCell>
+                        <TableCell className="text-sm">{row.accountName}</TableCell>
+                        <TableCell className="text-right text-sm">{row.debit > 0 ? formatCurrency(row.debit) : '—'}</TableCell>
+                        <TableCell className="text-right text-sm">{row.credit > 0 ? formatCurrency(row.credit) : '—'}</TableCell>
+                      </TableRow>
+                    ))}
+                    <TableRow className="font-bold bg-primary/5 border-t-2 border-primary/20">
+                      <TableCell colSpan={2} className="text-sm">Total</TableCell>
+                      <TableCell className="text-right text-sm">{formatCurrency(totalDebits)}</TableCell>
+                      <TableCell className="text-right text-sm">{formatCurrency(totalCredits)}</TableCell>
+                    </TableRow>
+                  </TableBody>
+                </Table>
+              </div>
             </CardContent>
           </Card>
         </TabsContent>

@@ -2,7 +2,7 @@ import { useAccountantPortal } from '../contexts/AccountantPortalContext';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { Users, DollarSign } from 'lucide-react';
+import { Users } from 'lucide-react';
 import { formatCurrency } from '@/lib/currency';
 
 export default function PayrollOverviewPage() {
@@ -15,70 +15,74 @@ export default function PayrollOverviewPage() {
   const totalStaff = currentMonth.reduce((s, p) => s + p.totalStaff, 0);
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 sm:space-y-8">
       <div>
-        <h1 className="text-3xl font-bold flex items-center gap-2">
-          <Users className="h-8 w-8 text-primary" />
+        <h1 className="text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight flex items-center gap-2.5">
+          <div className="rounded-xl bg-primary/10 p-2 sm:p-2.5">
+            <Users className="h-6 w-6 sm:h-7 sm:w-7 text-primary" />
+          </div>
           Payroll Overview
         </h1>
-        <p className="text-muted-foreground mt-1">Salary summaries and payment tracking</p>
+        <p className="text-muted-foreground mt-1.5 text-sm sm:text-base ml-[52px] sm:ml-[60px]">Salary summaries and payment tracking</p>
       </div>
 
-      <div className="grid gap-4 md:grid-cols-4">
-        <Card>
-          <CardHeader className="pb-2"><CardTitle className="text-sm font-medium">Total Staff</CardTitle></CardHeader>
-          <CardContent><p className="text-2xl font-bold">{totalStaff}</p></CardContent>
+      <div className="grid gap-3 sm:gap-4 grid-cols-2 lg:grid-cols-4">
+        <Card className="border-border/50 bg-card/80 backdrop-blur-sm group hover:border-primary/20 transition-colors">
+          <CardHeader className="pb-2"><CardTitle className="text-xs sm:text-sm font-medium text-muted-foreground uppercase tracking-wide">Total Staff</CardTitle></CardHeader>
+          <CardContent><p className="text-xl sm:text-2xl font-bold">{totalStaff}</p></CardContent>
         </Card>
-        <Card>
-          <CardHeader className="pb-2"><CardTitle className="text-sm font-medium">Gross Salary</CardTitle></CardHeader>
-          <CardContent><p className="text-2xl font-bold">{formatCurrency(totalGross)}</p></CardContent>
+        <Card className="border-border/50 bg-card/80 backdrop-blur-sm group hover:border-primary/20 transition-colors">
+          <CardHeader className="pb-2"><CardTitle className="text-xs sm:text-sm font-medium text-muted-foreground uppercase tracking-wide">Gross Salary</CardTitle></CardHeader>
+          <CardContent><p className="text-xl sm:text-2xl font-bold">{formatCurrency(totalGross)}</p></CardContent>
         </Card>
-        <Card>
-          <CardHeader className="pb-2"><CardTitle className="text-sm font-medium">Deductions</CardTitle></CardHeader>
-          <CardContent><p className="text-2xl font-bold text-red-600">{formatCurrency(totalDeductions)}</p></CardContent>
+        <Card className="border-border/50 bg-card/80 backdrop-blur-sm group hover:border-red-500/20 transition-colors">
+          <CardHeader className="pb-2"><CardTitle className="text-xs sm:text-sm font-medium text-muted-foreground uppercase tracking-wide">Deductions</CardTitle></CardHeader>
+          <CardContent><p className="text-xl sm:text-2xl font-bold text-red-500">{formatCurrency(totalDeductions)}</p></CardContent>
         </Card>
-        <Card>
-          <CardHeader className="pb-2"><CardTitle className="text-sm font-medium">Net Salary</CardTitle></CardHeader>
-          <CardContent><p className="text-2xl font-bold text-green-600">{formatCurrency(totalNet)}</p></CardContent>
+        <Card className="border-border/50 bg-card/80 backdrop-blur-sm group hover:border-emerald-500/20 transition-colors">
+          <CardHeader className="pb-2"><CardTitle className="text-xs sm:text-sm font-medium text-muted-foreground uppercase tracking-wide">Net Salary</CardTitle></CardHeader>
+          <CardContent><p className="text-xl sm:text-2xl font-bold text-emerald-600">{formatCurrency(totalNet)}</p></CardContent>
         </Card>
       </div>
 
-      <Card>
+      <Card className="border-border/50 bg-card/80 backdrop-blur-sm overflow-hidden">
         <CardHeader>
-          <CardTitle>Payroll Summary</CardTitle>
-          <CardDescription>All payroll records</CardDescription>
+          <CardTitle className="text-base sm:text-lg">Payroll Summary</CardTitle>
+          <CardDescription className="text-xs sm:text-sm">All payroll records</CardDescription>
         </CardHeader>
         <CardContent className="p-0">
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Month</TableHead>
-                <TableHead>Department</TableHead>
-                <TableHead className="text-center">Staff</TableHead>
-                <TableHead className="text-right">Gross</TableHead>
-                <TableHead className="text-right">Deductions</TableHead>
-                <TableHead className="text-right">Net</TableHead>
-                <TableHead>Status</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {payrollSummaries.map(p => (
-                <TableRow key={p.id}>
-                  <TableCell>{p.month}</TableCell>
-                  <TableCell className="font-medium">{p.department}</TableCell>
-                  <TableCell className="text-center">{p.totalStaff}</TableCell>
-                  <TableCell className="text-right">{formatCurrency(p.grossSalary)}</TableCell>
-                  <TableCell className="text-right text-red-600">{formatCurrency(p.deductions)}</TableCell>
-                  <TableCell className="text-right font-semibold text-green-600">{formatCurrency(p.netSalary)}</TableCell>
-                  <TableCell>
-                    <Badge variant={p.status === 'paid' ? 'default' : p.status === 'pending' ? 'secondary' : 'outline'}>
-                      {p.status}
-                    </Badge>
-                  </TableCell>
+          <div className="overflow-x-auto">
+            <Table>
+              <TableHeader>
+                <TableRow className="bg-muted/30 hover:bg-muted/30">
+                  <TableHead className="text-xs font-semibold uppercase tracking-wider">Month</TableHead>
+                  <TableHead className="text-xs font-semibold uppercase tracking-wider">Department</TableHead>
+                  <TableHead className="text-xs font-semibold uppercase tracking-wider text-center">Staff</TableHead>
+                  <TableHead className="text-xs font-semibold uppercase tracking-wider text-right">Gross</TableHead>
+                  <TableHead className="text-xs font-semibold uppercase tracking-wider text-right hidden sm:table-cell">Deductions</TableHead>
+                  <TableHead className="text-xs font-semibold uppercase tracking-wider text-right">Net</TableHead>
+                  <TableHead className="text-xs font-semibold uppercase tracking-wider">Status</TableHead>
                 </TableRow>
-              ))}
-            </TableBody>
-          </Table>
+              </TableHeader>
+              <TableBody>
+                {payrollSummaries.map(p => (
+                  <TableRow key={p.id} className="hover:bg-muted/20 transition-colors">
+                    <TableCell className="text-xs sm:text-sm whitespace-nowrap">{p.month}</TableCell>
+                    <TableCell className="font-medium text-sm">{p.department}</TableCell>
+                    <TableCell className="text-center text-sm">{p.totalStaff}</TableCell>
+                    <TableCell className="text-right text-sm">{formatCurrency(p.grossSalary)}</TableCell>
+                    <TableCell className="text-right text-red-500 text-sm hidden sm:table-cell">{formatCurrency(p.deductions)}</TableCell>
+                    <TableCell className="text-right font-semibold text-emerald-600 text-sm">{formatCurrency(p.netSalary)}</TableCell>
+                    <TableCell>
+                      <Badge variant={p.status === 'paid' ? 'default' : p.status === 'pending' ? 'secondary' : 'outline'} className="text-[10px] sm:text-xs">
+                        {p.status}
+                      </Badge>
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </div>
         </CardContent>
       </Card>
     </div>

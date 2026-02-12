@@ -5,10 +5,10 @@ import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Package, Plus } from 'lucide-react';
 import { formatCurrency } from '@/lib/currency';
-import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
+import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend } from 'recharts';
 
 export default function AssetLiabilityPage() {
-  const { fixedAssets, chartOfAccounts } = useAccountantPortal();
+  const { fixedAssets } = useAccountantPortal();
 
   const totalAcquisition = fixedAssets.reduce((s, a) => s + a.acquisitionCost, 0);
   const totalCurrentValue = fixedAssets.reduce((s, a) => s + a.currentValue, 0);
@@ -21,87 +21,92 @@ export default function AssetLiabilityPage() {
   }));
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 sm:space-y-8">
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
         <div>
-          <h1 className="text-3xl font-bold flex items-center gap-2">
-            <Package className="h-8 w-8 text-primary" />
-            Asset & Liability Management
+          <h1 className="text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight flex items-center gap-2.5">
+            <div className="rounded-xl bg-primary/10 p-2 sm:p-2.5">
+              <Package className="h-6 w-6 sm:h-7 sm:w-7 text-primary" />
+            </div>
+            Assets & Liabilities
           </h1>
-          <p className="text-muted-foreground mt-1">Fixed assets register and depreciation tracking</p>
+          <p className="text-muted-foreground mt-1.5 text-sm sm:text-base ml-[52px] sm:ml-[60px]">Fixed assets register and depreciation tracking</p>
         </div>
-        <Button><Plus className="mr-2 h-4 w-4" /> Add Asset</Button>
+        <Button className="shadow-[0_2px_8px_hsl(var(--primary)/0.25)]"><Plus className="mr-2 h-4 w-4" /> Add Asset</Button>
       </div>
 
-      <div className="grid gap-4 md:grid-cols-3">
-        <Card>
-          <CardHeader className="pb-2"><CardTitle className="text-sm font-medium">Total Acquisition Cost</CardTitle></CardHeader>
-          <CardContent><p className="text-2xl font-bold">{formatCurrency(totalAcquisition)}</p></CardContent>
+      <div className="grid gap-3 sm:gap-4 grid-cols-1 sm:grid-cols-3">
+        <Card className="border-border/50 bg-card/80 backdrop-blur-sm group hover:border-primary/20 transition-colors">
+          <CardHeader className="pb-2"><CardTitle className="text-xs sm:text-sm font-medium text-muted-foreground uppercase tracking-wide">Total Acquisition Cost</CardTitle></CardHeader>
+          <CardContent><p className="text-xl sm:text-2xl font-bold">{formatCurrency(totalAcquisition)}</p></CardContent>
         </Card>
-        <Card>
-          <CardHeader className="pb-2"><CardTitle className="text-sm font-medium">Current Value</CardTitle></CardHeader>
-          <CardContent><p className="text-2xl font-bold text-green-600">{formatCurrency(totalCurrentValue)}</p></CardContent>
+        <Card className="border-border/50 bg-card/80 backdrop-blur-sm group hover:border-emerald-500/20 transition-colors">
+          <CardHeader className="pb-2"><CardTitle className="text-xs sm:text-sm font-medium text-muted-foreground uppercase tracking-wide">Current Value</CardTitle></CardHeader>
+          <CardContent><p className="text-xl sm:text-2xl font-bold text-emerald-600">{formatCurrency(totalCurrentValue)}</p></CardContent>
         </Card>
-        <Card>
-          <CardHeader className="pb-2"><CardTitle className="text-sm font-medium">Total Depreciation</CardTitle></CardHeader>
-          <CardContent><p className="text-2xl font-bold text-red-600">{formatCurrency(totalDepreciation)}</p></CardContent>
+        <Card className="border-border/50 bg-card/80 backdrop-blur-sm group hover:border-red-500/20 transition-colors">
+          <CardHeader className="pb-2"><CardTitle className="text-xs sm:text-sm font-medium text-muted-foreground uppercase tracking-wide">Total Depreciation</CardTitle></CardHeader>
+          <CardContent><p className="text-xl sm:text-2xl font-bold text-red-500">{formatCurrency(totalDepreciation)}</p></CardContent>
         </Card>
       </div>
 
-      <Card>
+      <Card className="border-border/50 bg-card/80 backdrop-blur-sm overflow-hidden">
         <CardHeader>
-          <CardTitle>Asset Value by Category</CardTitle>
-          <CardDescription>Acquisition cost vs current value</CardDescription>
+          <CardTitle className="text-base sm:text-lg">Asset Value by Category</CardTitle>
+          <CardDescription className="text-xs sm:text-sm">Acquisition cost vs current value</CardDescription>
         </CardHeader>
         <CardContent>
-          <ResponsiveContainer width="100%" height={300}>
+          <ResponsiveContainer width="100%" height={280}>
             <BarChart data={categoryData}>
-              <CartesianGrid strokeDasharray="3 3" />
-              <XAxis dataKey="name" />
-              <YAxis tickFormatter={(v) => `₦${(v / 1000000).toFixed(1)}M`} />
-              <Tooltip formatter={(v: number) => formatCurrency(v)} />
-              <Bar dataKey="cost" fill="hsl(var(--muted-foreground))" name="Acquisition Cost" radius={[4, 4, 0, 0]} />
-              <Bar dataKey="value" fill="hsl(var(--primary))" name="Current Value" radius={[4, 4, 0, 0]} />
+              <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
+              <XAxis dataKey="name" tick={{ fontSize: 11 }} />
+              <YAxis tickFormatter={(v) => `₦${(v / 1000000).toFixed(1)}M`} tick={{ fontSize: 11 }} />
+              <Tooltip formatter={(v: number) => formatCurrency(v)} contentStyle={{ borderRadius: '0.75rem', border: '1px solid hsl(var(--border))' }} />
+              <Legend />
+              <Bar dataKey="cost" fill="hsl(var(--muted-foreground))" name="Acquisition Cost" radius={[6, 6, 0, 0]} />
+              <Bar dataKey="value" fill="hsl(var(--primary))" name="Current Value" radius={[6, 6, 0, 0]} />
             </BarChart>
           </ResponsiveContainer>
         </CardContent>
       </Card>
 
-      <Card>
+      <Card className="border-border/50 bg-card/80 backdrop-blur-sm overflow-hidden">
         <CardHeader>
-          <CardTitle>Fixed Assets Register</CardTitle>
+          <CardTitle className="text-base sm:text-lg">Fixed Assets Register</CardTitle>
         </CardHeader>
         <CardContent className="p-0">
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Asset Name</TableHead>
-                <TableHead>Category</TableHead>
-                <TableHead>Acquired</TableHead>
-                <TableHead className="text-right">Cost</TableHead>
-                <TableHead className="text-right">Current Value</TableHead>
-                <TableHead className="text-right">Depreciation</TableHead>
-                <TableHead>Location</TableHead>
-                <TableHead>Status</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {fixedAssets.map(asset => (
-                <TableRow key={asset.id}>
-                  <TableCell className="font-medium">{asset.name}</TableCell>
-                  <TableCell><Badge variant="outline">{asset.category}</Badge></TableCell>
-                  <TableCell>{asset.acquisitionDate}</TableCell>
-                  <TableCell className="text-right">{formatCurrency(asset.acquisitionCost)}</TableCell>
-                  <TableCell className="text-right font-semibold">{formatCurrency(asset.currentValue)}</TableCell>
-                  <TableCell className="text-right text-red-600">{formatCurrency(asset.accumulatedDepreciation)}</TableCell>
-                  <TableCell className="text-muted-foreground">{asset.location}</TableCell>
-                  <TableCell>
-                    <Badge variant={asset.status === 'active' ? 'default' : 'destructive'}>{asset.status.replace('_', ' ')}</Badge>
-                  </TableCell>
+          <div className="overflow-x-auto">
+            <Table>
+              <TableHeader>
+                <TableRow className="bg-muted/30 hover:bg-muted/30">
+                  <TableHead className="text-xs font-semibold uppercase tracking-wider">Asset Name</TableHead>
+                  <TableHead className="text-xs font-semibold uppercase tracking-wider hidden sm:table-cell">Category</TableHead>
+                  <TableHead className="text-xs font-semibold uppercase tracking-wider hidden md:table-cell">Acquired</TableHead>
+                  <TableHead className="text-xs font-semibold uppercase tracking-wider text-right">Cost</TableHead>
+                  <TableHead className="text-xs font-semibold uppercase tracking-wider text-right">Current Value</TableHead>
+                  <TableHead className="text-xs font-semibold uppercase tracking-wider text-right hidden lg:table-cell">Depreciation</TableHead>
+                  <TableHead className="text-xs font-semibold uppercase tracking-wider hidden lg:table-cell">Location</TableHead>
+                  <TableHead className="text-xs font-semibold uppercase tracking-wider">Status</TableHead>
                 </TableRow>
-              ))}
-            </TableBody>
-          </Table>
+              </TableHeader>
+              <TableBody>
+                {fixedAssets.map(asset => (
+                  <TableRow key={asset.id} className="hover:bg-muted/20 transition-colors">
+                    <TableCell className="font-medium text-sm">{asset.name}</TableCell>
+                    <TableCell className="hidden sm:table-cell"><Badge variant="outline" className="text-[10px]">{asset.category}</Badge></TableCell>
+                    <TableCell className="text-xs sm:text-sm hidden md:table-cell">{asset.acquisitionDate}</TableCell>
+                    <TableCell className="text-right text-sm">{formatCurrency(asset.acquisitionCost)}</TableCell>
+                    <TableCell className="text-right font-semibold text-sm">{formatCurrency(asset.currentValue)}</TableCell>
+                    <TableCell className="text-right text-red-500 text-sm hidden lg:table-cell">{formatCurrency(asset.accumulatedDepreciation)}</TableCell>
+                    <TableCell className="text-muted-foreground text-xs hidden lg:table-cell">{asset.location}</TableCell>
+                    <TableCell>
+                      <Badge variant={asset.status === 'active' ? 'default' : 'destructive'} className="text-[10px] sm:text-xs">{asset.status.replace('_', ' ')}</Badge>
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </div>
         </CardContent>
       </Card>
     </div>

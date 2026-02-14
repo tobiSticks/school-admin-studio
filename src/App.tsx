@@ -18,6 +18,7 @@ import { SettingsProvider, SettingsPage } from "./modules/settings";
 import { BackupProvider, BackupsPage } from "./modules/backups";
 import { CustomizationProvider, CustomizationPage } from "./modules/customization";
 import { PaymentGatewayProvider, PaymentGatewayPage } from "./modules/payment-gateway";
+import LogoManagerPage from "./modules/logo-manager/pages/LogoManagerPage";
 import { NotificationProvider, NotificationPage } from "./modules/notifications";
 import AssignmentDashboard from "@/modules/academic-modules/assignment-module/pages/Dashboard";
 import { ExamDashboard } from "@/modules/academic-modules";
@@ -436,6 +437,7 @@ const App = () => {
                       <Route path="/promotion" element={<DashboardLayout><PromotionIndex /></DashboardLayout>} />
                       <Route path="/grades" element={<DashboardLayout><GradesView /></DashboardLayout>} />
                       <Route path="/school-shop" element={<DashboardLayout><SchoolShopDashboard /></DashboardLayout>} />
+                      <Route path="/logo-manager" element={<DashboardLayout><LogoManagerPage /></DashboardLayout>} />
                       <Route path="/analytics" element={<DashboardLayout><Analytics /></DashboardLayout>} />
                       <Route path="/wallet" element={<DashboardLayout><WalletPage /></DashboardLayout>} />
                       <Route path="/wallet/admin" element={<DashboardLayout><AdminWalletManagement /></DashboardLayout>} />

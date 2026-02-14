@@ -14,6 +14,100 @@ export type Database = {
   }
   public: {
     Tables: {
+      logo_audit_logs: {
+        Row: {
+          action: string
+          details: Json | null
+          id: string
+          performed_at: string
+          performed_by: string
+          school_id: string | null
+        }
+        Insert: {
+          action: string
+          details?: Json | null
+          id?: string
+          performed_at?: string
+          performed_by: string
+          school_id?: string | null
+        }
+        Update: {
+          action?: string
+          details?: Json | null
+          id?: string
+          performed_at?: string
+          performed_by?: string
+          school_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "logo_audit_logs_school_id_fkey"
+            columns: ["school_id"]
+            isOneToOne: false
+            referencedRelation: "schools"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      logo_versions: {
+        Row: {
+          created_at: string
+          file_name: string
+          file_size: number
+          file_url: string
+          height: number | null
+          id: string
+          is_active: boolean
+          is_favicon: boolean
+          is_print_logo: boolean
+          mime_type: string
+          notes: string | null
+          school_id: string | null
+          uploaded_by: string
+          width: number | null
+        }
+        Insert: {
+          created_at?: string
+          file_name: string
+          file_size: number
+          file_url: string
+          height?: number | null
+          id?: string
+          is_active?: boolean
+          is_favicon?: boolean
+          is_print_logo?: boolean
+          mime_type: string
+          notes?: string | null
+          school_id?: string | null
+          uploaded_by: string
+          width?: number | null
+        }
+        Update: {
+          created_at?: string
+          file_name?: string
+          file_size?: number
+          file_url?: string
+          height?: number | null
+          id?: string
+          is_active?: boolean
+          is_favicon?: boolean
+          is_print_logo?: boolean
+          mime_type?: string
+          notes?: string | null
+          school_id?: string | null
+          uploaded_by?: string
+          width?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "logo_versions_school_id_fkey"
+            columns: ["school_id"]
+            isOneToOne: false
+            referencedRelation: "schools"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       profiles: {
         Row: {
           avatar_url: string | null

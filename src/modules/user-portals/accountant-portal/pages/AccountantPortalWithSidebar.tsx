@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { ScrollingAnnouncementBar } from "@/modules/announcements/components/ScrollingAnnouncementBar";
 import { AccountantPortalProvider } from "../contexts/AccountantPortalContext";
 import AccountantPortalDashboard from "./Index";
 import GeneralLedgerPage from "./GeneralLedgerPage";
@@ -94,6 +95,16 @@ export function AccountantPortalWithSidebar() {
             </div>
           </div>
         </div>
+
+        {/* Announcement Bar */}
+        <ScrollingAnnouncementBar
+          canEdit={false}
+          announcements={[
+            { id: "1", title: "School Notice", content: "Welcome back! New term begins with exciting activities planned for all students.", category: "general", status: "active" },
+            { id: "2", title: "Upcoming Event", content: "Annual Inter-House Sports Competition scheduled for next week. All students are encouraged to participate.", category: "events", status: "active" },
+            { id: "3", title: "Important Update", content: "Parent-Teacher meeting scheduled for this Friday. Please check your portal for details.", category: "academic", status: "active" },
+          ]}
+        />
 
         {/* Main Content */}
         <div className="p-3 sm:p-5 md:p-8 max-w-7xl mx-auto">

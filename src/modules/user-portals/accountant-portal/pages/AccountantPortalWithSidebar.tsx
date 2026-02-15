@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { ScrollingAnnouncementBar } from "@/modules/announcements/components/ScrollingAnnouncementBar";
+import { HolidayAlertBar } from "@/modules/announcements/components/HolidayAlertBar";
 import { AccountantPortalProvider } from "../contexts/AccountantPortalContext";
 import AccountantPortalDashboard from "./Index";
 import GeneralLedgerPage from "./GeneralLedgerPage";
@@ -95,6 +96,9 @@ export function AccountantPortalWithSidebar() {
             </div>
           </div>
         </div>
+
+        {/* Holiday Alert Bar */}
+        <HolidayAlertBar />
 
         {/* Announcement Bar */}
         <ScrollingAnnouncementBar

@@ -6,9 +6,10 @@
  * Includes public holidays and religious observances information
  */
 
-import { Palmtree, Calendar } from "lucide-react";
+import { Palmtree, Calendar, Loader2 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { useHolidays } from "@/modules/announcements/hooks/useHolidays";
 
 interface HolidayPeriodProps {
   startDate: string;
@@ -34,13 +35,14 @@ const HolidayPeriod = ({ startDate, endDate }: HolidayPeriodProps) => {
     return diffWeeks;
   };
 
-  // Nigerian public holidays and religious observances (sample data)
-  const holidays = [
-    { name: "Independence Day", date: "October 1", type: "Public" },
-    { name: "Eid-ul-Fitr", date: "Variable", type: "Religious" },
-    { name: "Christmas Day", date: "December 25", type: "Public/Religious" },
-    { name: "Eid-ul-Adha", date: "Variable", type: "Religious" },
-  ];
+  const { holidays: dbHolidays, loading } = useHolidays();
+
+  // Map DB holidays for display, fallback to empty if loading
+  const holidays = dbHolidays.map((h) => ({
+    name: h.name,
+    date: new Date(h.date).toLocaleDateString("en-NG", { month: "long", day: "numeric" }),
+    type: h.type.charAt(0).toUpperCase() + h.type.slice(1),
+  }));
 
   return (
     <Card 

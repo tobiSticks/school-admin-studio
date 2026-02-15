@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { ScrollingAnnouncementBar } from "@/modules/announcements/components/ScrollingAnnouncementBar";
+import { HolidayAlertBar } from "@/modules/announcements/components/HolidayAlertBar";
 import {
   GraduationCap,
   LogOut,
@@ -252,6 +253,7 @@ export function PortalLayout({ children, activeTab = "overview", onTabChange, po
 
       {/* Main Content */}
       <main className="flex-1 overflow-auto">
+        <HolidayAlertBar />
         <ScrollingAnnouncementBar
           canEdit={false}
           announcements={[

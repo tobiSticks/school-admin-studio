@@ -1,5 +1,6 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
+import { ScrollingAnnouncementBar } from "@/modules/announcements/components/ScrollingAnnouncementBar";
 import {
   GraduationCap,
   LogOut,
@@ -250,7 +251,17 @@ export function PortalLayout({ children, activeTab = "overview", onTabChange, po
       </aside>
 
       {/* Main Content */}
-      <main className="flex-1 overflow-auto">{children}</main>
+      <main className="flex-1 overflow-auto">
+        <ScrollingAnnouncementBar
+          canEdit={false}
+          announcements={[
+            { id: "1", title: "School Notice", content: "Welcome back! New term begins with exciting activities planned for all students.", category: "general", status: "active" },
+            { id: "2", title: "Upcoming Event", content: "Annual Inter-House Sports Competition scheduled for next week. All students are encouraged to participate.", category: "events", status: "active" },
+            { id: "3", title: "Important Update", content: "Parent-Teacher meeting scheduled for this Friday. Please check your portal for details.", category: "academic", status: "active" },
+          ]}
+        />
+        {children}
+      </main>
     </div>
   );
 }

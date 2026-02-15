@@ -35,6 +35,7 @@ import { SuperAdminAuthProvider, SuperAdminLogin, SuperAdminDashboard, SuperAdmi
 import { TenantAuthProvider, TenantLogin, TenantDashboard } from "./modules/tenant";
 import { CCTVPage } from "./modules/cctv-module";
 import { AnnouncementPage } from "@/modules/announcements";
+import HolidayAlertPage from "@/modules/announcements/pages/HolidayAlertPage";
 import { SMSModule } from "@/modules/sms-module";
 import { GoogleClassroomModule } from "@/modules/google-classroom";
 import { CBTModule } from "@/modules/cbt-module";
@@ -429,6 +430,7 @@ const App = () => {
                       <Route path="/cybersentinel" element={<DashboardLayout><CyberSentinelDashboard /></DashboardLayout>} />
                       <Route path="/cctv-monitoring/*" element={<DashboardLayout><CCTVPage /></DashboardLayout>} />
                       <Route path="/announcement" element={<DashboardLayout><AnnouncementPage /></DashboardLayout>} />
+                      <Route path="/holiday-alert" element={<DashboardLayout><HolidayAlertPage /></DashboardLayout>} />
                       <Route path="/sms" element={<DashboardLayout><SMSModule /></DashboardLayout>} />
                       <Route path="/cbt" element={<DashboardLayout><CBTModule /></DashboardLayout>} />
                       <Route path="/google-classroom" element={<DashboardLayout><GoogleClassroomModule /></DashboardLayout>} />

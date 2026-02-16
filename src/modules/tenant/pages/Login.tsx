@@ -22,6 +22,7 @@ import { toast } from 'sonner';
 
 // Demo credentials for all portals
 const portalCredentials = [
+  { portal: 'Admin', email: 'admin@demo.com', password: 'admin123', icon: '⚙️' },
   { portal: 'Parent', email: 'parent@demo.com', password: 'parent123', icon: '👨‍👩‍👧' },
   { portal: 'Student', email: 'student@demo.com', password: 'student123', icon: '🎓' },
   { portal: 'Teacher', email: 'teacher@demo.com', password: 'teacher123', icon: '📚' },
@@ -31,7 +32,6 @@ const portalCredentials = [
   { portal: 'HOD', email: 'hod@demo.com', password: 'hod123456', icon: '🏛️' },
   { portal: 'Principal', email: 'principal@demo.com', password: 'principal123', icon: '👑' },
   { portal: 'Vice Principal', email: 'viceprincipal@demo.com', password: 'viceprincipal123', icon: '⭐' },
-  { portal: 'Admin', email: 'admin@demo.com', password: 'admin123', icon: '⚙️' },
   { portal: 'HR', email: 'hr@demo.com', password: 'hr123456', icon: '👥' },
   { portal: 'Exam Officer', email: 'examofficer@demo.com', password: 'examofficer123', icon: '📝' },
 ];

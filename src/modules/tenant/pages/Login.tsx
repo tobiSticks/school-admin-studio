@@ -1,6 +1,6 @@
 /**
  * Tenant Login Page
- * Secure authentication for school users using Lovable Cloud
+ * Luxury exclusive authentication for school users
  */
 
 import { useState } from 'react';
@@ -8,7 +8,7 @@ import { useNavigate } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
-import { Building2, Eye, EyeOff, Loader2, AlertCircle, UserPlus, Copy, Check, KeyRound, Sparkles, Wand2 } from 'lucide-react';
+import { Building2, Eye, EyeOff, Loader2, AlertCircle, UserPlus, Copy, Check, KeyRound, Sparkles, Wand2, Shield, Crown } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -17,24 +17,23 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Badge } from '@/components/ui/badge';
-import { Separator } from '@/components/ui/separator';
 import { useTenantAuth } from '../contexts/TenantAuthContext';
 import { toast } from 'sonner';
 
-// Demo credentials for all portals with icons
+// Demo credentials for all portals
 const portalCredentials = [
-  { portal: 'Parent', email: 'parent@demo.com', password: 'parent123', color: 'from-blue-500 to-blue-600', bgColor: 'bg-blue-500/10', textColor: 'text-blue-600' },
-  { portal: 'Student', email: 'student@demo.com', password: 'student123', color: 'from-green-500 to-green-600', bgColor: 'bg-green-500/10', textColor: 'text-green-600' },
-  { portal: 'Teacher', email: 'teacher@demo.com', password: 'teacher123', color: 'from-purple-500 to-purple-600', bgColor: 'bg-purple-500/10', textColor: 'text-purple-600' },
-  { portal: 'Librarian', email: 'librarian@demo.com', password: 'librarian123', color: 'from-amber-500 to-amber-600', bgColor: 'bg-amber-500/10', textColor: 'text-amber-600' },
-  { portal: 'Bursar', email: 'bursar@demo.com', password: 'bursar123', color: 'from-red-500 to-red-600', bgColor: 'bg-red-500/10', textColor: 'text-red-600' },
-  { portal: 'Accountant', email: 'accountant@demo.com', password: 'accountant123', color: 'from-teal-500 to-teal-600', bgColor: 'bg-teal-500/10', textColor: 'text-teal-600' },
-  { portal: 'HOD', email: 'hod@demo.com', password: 'hod123456', color: 'from-indigo-500 to-indigo-600', bgColor: 'bg-indigo-500/10', textColor: 'text-indigo-600' },
-  { portal: 'Principal', email: 'principal@demo.com', password: 'principal123', color: 'from-pink-500 to-pink-600', bgColor: 'bg-pink-500/10', textColor: 'text-pink-600' },
-  { portal: 'Vice Principal', email: 'viceprincipal@demo.com', password: 'viceprincipal123', color: 'from-rose-500 to-rose-600', bgColor: 'bg-rose-500/10', textColor: 'text-rose-600' },
-  { portal: 'Admin', email: 'admin@demo.com', password: 'admin123', color: 'from-orange-500 to-orange-600', bgColor: 'bg-orange-500/10', textColor: 'text-orange-600' },
-  { portal: 'HR', email: 'hr@demo.com', password: 'hr123456', color: 'from-cyan-500 to-cyan-600', bgColor: 'bg-cyan-500/10', textColor: 'text-cyan-600' },
-  { portal: 'Exam Officer', email: 'examofficer@demo.com', password: 'examofficer123', color: 'from-lime-500 to-lime-600', bgColor: 'bg-lime-500/10', textColor: 'text-lime-600' },
+  { portal: 'Parent', email: 'parent@demo.com', password: 'parent123', icon: '👨‍👩‍👧' },
+  { portal: 'Student', email: 'student@demo.com', password: 'student123', icon: '🎓' },
+  { portal: 'Teacher', email: 'teacher@demo.com', password: 'teacher123', icon: '📚' },
+  { portal: 'Librarian', email: 'librarian@demo.com', password: 'librarian123', icon: '📖' },
+  { portal: 'Bursar', email: 'bursar@demo.com', password: 'bursar123', icon: '💰' },
+  { portal: 'Accountant', email: 'accountant@demo.com', password: 'accountant123', icon: '📊' },
+  { portal: 'HOD', email: 'hod@demo.com', password: 'hod123456', icon: '🏛️' },
+  { portal: 'Principal', email: 'principal@demo.com', password: 'principal123', icon: '👑' },
+  { portal: 'Vice Principal', email: 'viceprincipal@demo.com', password: 'viceprincipal123', icon: '⭐' },
+  { portal: 'Admin', email: 'admin@demo.com', password: 'admin123', icon: '⚙️' },
+  { portal: 'HR', email: 'hr@demo.com', password: 'hr123456', icon: '👥' },
+  { portal: 'Exam Officer', email: 'examofficer@demo.com', password: 'examofficer123', icon: '📝' },
 ];
 
 const loginSchema = z.object({
@@ -47,9 +46,9 @@ const registerSchema = z.object({
   email: z.string().email('Please enter a valid email address'),
   password: z.string()
     .min(8, 'Password must be at least 8 characters')
-    .regex(/[A-Z]/, 'Password must contain at least one uppercase letter')
-    .regex(/[a-z]/, 'Password must contain at least one lowercase letter')
-    .regex(/[0-9]/, 'Password must contain at least one number'),
+    .regex(/[A-Z]/, 'Must contain an uppercase letter')
+    .regex(/[a-z]/, 'Must contain a lowercase letter')
+    .regex(/[0-9]/, 'Must contain a number'),
   confirmPassword: z.string(),
 }).refine((data) => data.password === data.confirmPassword, {
   message: "Passwords don't match",
@@ -74,28 +73,18 @@ export default function TenantLogin() {
 
   const seedDemoUsers = async (options: { silent?: boolean } = {}): Promise<boolean> => {
     setIsSeeding(true);
-
     try {
       const { data, error } = await supabase.functions.invoke('seed-demo-users');
-
       if (error) {
         if (!options.silent) toast.error('Failed to create demo users', { description: error.message });
         return false;
       }
-
       if (data?.success) {
         setUsersSeeded(true);
-        if (!options.silent) {
-          toast.success('Demo users created successfully!', {
-            description: 'You can now login with any of the demo credentials',
-          });
-        }
+        if (!options.silent) toast.success('Demo users created successfully!');
         return true;
       }
-
-      if (!options.silent) {
-        toast.error('Failed to create demo users', { description: data?.error || 'Unknown error' });
-      }
+      if (!options.silent) toast.error('Failed to create demo users', { description: data?.error || 'Unknown error' });
       return false;
     } catch (err) {
       if (!options.silent) toast.error('Failed to create demo users');
@@ -118,32 +107,20 @@ export default function TenantLogin() {
     loginForm.setValue('email', email);
     loginForm.setValue('password', password);
     setSelectedCredential(portal);
-    toast.success(`${portal} credentials applied`, {
-      description: 'Click Sign In to continue',
-    });
+    toast.success(`${portal} credentials applied`);
   };
 
-  const loginForm = useForm<LoginFormData>({
-    resolver: zodResolver(loginSchema),
-  });
-
-  const registerForm = useForm<RegisterFormData>({
-    resolver: zodResolver(registerSchema),
-  });
+  const loginForm = useForm<LoginFormData>({ resolver: zodResolver(loginSchema) });
+  const registerForm = useForm<RegisterFormData>({ resolver: zodResolver(registerSchema) });
 
   const onLoginSubmit = async (data: LoginFormData) => {
     setError(null);
-
     const firstAttempt = await login(data.email, data.password);
-    if (firstAttempt.success) {
-      navigate('/tenant');
-      return;
-    }
+    if (firstAttempt.success) { navigate('/tenant'); return; }
 
     const isInvalidCreds = (firstAttempt.error ?? '').toLowerCase().includes('invalid login credentials');
     const isDemoEmail = data.email.toLowerCase().endsWith('@demo.com');
 
-    // If a demo account hasn't been seeded yet, seed it automatically once and retry.
     if (isInvalidCreds && isDemoEmail && !usersSeeded) {
       const seeded = await seedDemoUsers({ silent: true });
       if (seeded) {
@@ -155,7 +132,6 @@ export default function TenantLogin() {
         }
       }
     }
-
     setError(firstAttempt.error || 'Login failed. Please try again.');
   };
 
@@ -163,373 +139,364 @@ export default function TenantLogin() {
     setError(null);
     setSuccess(null);
     setIsRegistering(true);
-
-    const result = await registerUser({
-      email: data.email,
-      password: data.password,
-      fullName: data.fullName,
-    });
-
+    const result = await registerUser({ email: data.email, password: data.password, fullName: data.fullName });
     if (result.success) {
-      setSuccess('Registration successful! You can now log in with your credentials.');
+      setSuccess('Registration successful! You can now log in.');
       registerForm.reset();
     } else {
-      setError(result.error || 'Registration failed. Please try again.');
+      setError(result.error || 'Registration failed.');
     }
-
     setIsRegistering(false);
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50/30 to-indigo-50/50 dark:from-slate-950 dark:via-slate-900 dark:to-slate-950">
-      {/* Decorative elements */}
-      <div className="absolute inset-0 overflow-hidden pointer-events-none">
-        <div className="absolute -top-40 -right-40 w-80 h-80 bg-primary/5 rounded-full blur-3xl" />
-        <div className="absolute -bottom-40 -left-40 w-80 h-80 bg-blue-500/5 rounded-full blur-3xl" />
+    <div className="min-h-screen relative overflow-hidden" style={{ background: 'linear-gradient(145deg, hsl(228 45% 5%), hsl(228 40% 10%), hsl(228 45% 7%))' }}>
+      {/* Ambient glow effects */}
+      <div className="absolute inset-0 pointer-events-none overflow-hidden">
+        <div className="absolute top-[-20%] left-[-10%] w-[600px] h-[600px] rounded-full opacity-20" style={{ background: 'radial-gradient(circle, hsl(217 91% 55% / 0.3), transparent 70%)' }} />
+        <div className="absolute bottom-[-20%] right-[-10%] w-[500px] h-[500px] rounded-full opacity-15" style={{ background: 'radial-gradient(circle, hsl(262 83% 58% / 0.3), transparent 70%)' }} />
+        <div className="absolute top-[40%] right-[20%] w-[300px] h-[300px] rounded-full opacity-10" style={{ background: 'radial-gradient(circle, hsl(45 90% 55% / 0.3), transparent 70%)' }} />
+        {/* Grid overlay */}
+        <div className="absolute inset-0 opacity-[0.03]" style={{ backgroundImage: 'linear-gradient(hsl(220 20% 80%) 1px, transparent 1px), linear-gradient(90deg, hsl(220 20% 80%) 1px, transparent 1px)', backgroundSize: '60px 60px' }} />
       </div>
 
-      <div className="relative min-h-screen flex flex-col items-center justify-start py-8 px-4">
-        {/* Logo and Title */}
-        <div className="text-center mb-8">
-          <div className="inline-flex items-center justify-center w-20 h-20 rounded-2xl bg-gradient-to-br from-primary via-blue-600 to-indigo-600 mb-4 shadow-xl shadow-primary/25">
-            <Building2 className="h-10 w-10 text-white" />
+      {/* Floating particles */}
+      <div className="absolute inset-0 pointer-events-none">
+        {[...Array(6)].map((_, i) => (
+          <div
+            key={i}
+            className="absolute w-1 h-1 rounded-full animate-pulse"
+            style={{
+              background: i % 2 === 0 ? 'hsl(217 91% 60% / 0.6)' : 'hsl(262 83% 60% / 0.6)',
+              top: `${15 + i * 14}%`,
+              left: `${10 + i * 15}%`,
+              animationDelay: `${i * 0.8}s`,
+              animationDuration: `${2 + i * 0.5}s`,
+            }}
+          />
+        ))}
+      </div>
+
+      <div className="relative min-h-screen flex flex-col items-center justify-start py-8 px-4 z-10">
+        {/* Logo and Branding */}
+        <div className="text-center mb-10">
+          <div className="relative inline-flex items-center justify-center w-24 h-24 mb-5">
+            {/* Outer glow ring */}
+            <div className="absolute inset-0 rounded-2xl animate-pulse" style={{ background: 'linear-gradient(135deg, hsl(217 91% 55% / 0.3), hsl(262 83% 58% / 0.3))', filter: 'blur(12px)' }} />
+            {/* Main icon container */}
+            <div className="relative w-20 h-20 rounded-2xl flex items-center justify-center border border-white/10" style={{ background: 'linear-gradient(135deg, hsl(217 91% 55%), hsl(262 83% 58%))' }}>
+              <Building2 className="h-10 w-10 text-white drop-shadow-lg" />
+            </div>
           </div>
-          <h1 className="text-3xl font-bold bg-gradient-to-r from-foreground to-foreground/70 bg-clip-text">
-            School Dashboard
+          <h1 className="text-4xl font-bold tracking-tight text-white mb-2" style={{ fontFamily: 'system-ui' }}>
+            iSOS
           </h1>
-          <p className="text-muted-foreground mt-1">iSOS School Management System</p>
+          <p className="text-sm tracking-[0.3em] uppercase font-medium" style={{ color: 'hsl(220 20% 60%)' }}>
+            School Management System
+          </p>
+          <div className="flex items-center justify-center gap-2 mt-3">
+            <Shield className="h-3.5 w-3.5" style={{ color: 'hsl(217 91% 60%)' }} />
+            <span className="text-xs" style={{ color: 'hsl(220 20% 50%)' }}>Enterprise-Grade Security</span>
+          </div>
         </div>
 
-        {/* Login Card */}
-        <Card className="w-full max-w-md border-0 shadow-2xl shadow-black/5 bg-card/80 backdrop-blur-xl">
-          <CardHeader className="space-y-1 pb-4">
-            <CardTitle className="text-xl font-semibold">Welcome back</CardTitle>
-            <CardDescription>
-              Sign in to access your school dashboard
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            {error && (
-              <Alert variant="destructive" className="mb-4">
-                <AlertCircle className="h-4 w-4" />
-                <AlertDescription>{error}</AlertDescription>
-              </Alert>
-            )}
+        {/* Login Card — Glass morphism */}
+        <div className="w-full max-w-md">
+          <div className="rounded-2xl border p-[1px]" style={{ borderColor: 'hsl(220 20% 20%)', background: 'linear-gradient(135deg, hsl(220 20% 18% / 0.5), hsl(220 20% 12% / 0.5))' }}>
+            <div className="rounded-2xl p-8 backdrop-blur-xl" style={{ background: 'hsl(228 35% 10% / 0.85)' }}>
+              <div className="space-y-1 mb-6">
+                <h2 className="text-xl font-semibold text-white">Welcome back</h2>
+                <p className="text-sm" style={{ color: 'hsl(220 15% 55%)' }}>Sign in to access your dashboard</p>
+              </div>
 
-            {success && (
-              <Alert className="mb-4 border-green-500/50 bg-green-500/10">
-                <Check className="h-4 w-4 text-green-500" />
-                <AlertDescription className="text-green-700 dark:text-green-400">{success}</AlertDescription>
-              </Alert>
-            )}
+              {error && (
+                <Alert variant="destructive" className="mb-4 border-red-500/30 bg-red-500/10">
+                  <AlertCircle className="h-4 w-4" />
+                  <AlertDescription>{error}</AlertDescription>
+                </Alert>
+              )}
 
-            <Tabs defaultValue="login" className="w-full">
-              <TabsList className="grid w-full grid-cols-2 mb-4">
-                <TabsTrigger value="login">Sign In</TabsTrigger>
-                <TabsTrigger value="register">Register</TabsTrigger>
-              </TabsList>
+              {success && (
+                <Alert className="mb-4 border-emerald-500/30 bg-emerald-500/10">
+                  <Check className="h-4 w-4 text-emerald-400" />
+                  <AlertDescription className="text-emerald-300">{success}</AlertDescription>
+                </Alert>
+              )}
 
-              <TabsContent value="login" className="space-y-4">
-                <form onSubmit={loginForm.handleSubmit(onLoginSubmit)} className="space-y-4">
-                  <div className="space-y-2">
-                    <Label htmlFor="login-email">Email Address</Label>
-                    <Input
-                      id="login-email"
-                      type="email"
-                      placeholder="user@school.edu"
-                      className="h-11"
-                      {...loginForm.register('email')}
-                      disabled={isLoading}
-                    />
-                    {loginForm.formState.errors.email && (
-                      <p className="text-xs text-destructive">{loginForm.formState.errors.email.message}</p>
-                    )}
-                  </div>
+              <Tabs defaultValue="login" className="w-full">
+                <TabsList className="grid w-full grid-cols-2 mb-5 bg-white/5 border border-white/5">
+                  <TabsTrigger value="login" className="data-[state=active]:bg-white/10 data-[state=active]:text-white text-white/50">Sign In</TabsTrigger>
+                  <TabsTrigger value="register" className="data-[state=active]:bg-white/10 data-[state=active]:text-white text-white/50">Register</TabsTrigger>
+                </TabsList>
 
-                  <div className="space-y-2">
-                    <Label htmlFor="login-password">Password</Label>
-                    <div className="relative">
+                <TabsContent value="login" className="space-y-4">
+                  <form onSubmit={loginForm.handleSubmit(onLoginSubmit)} className="space-y-4">
+                    <div className="space-y-2">
+                      <Label htmlFor="login-email" className="text-white/70 text-sm">Email Address</Label>
                       <Input
-                        id="login-password"
-                        type={showPassword ? 'text' : 'password'}
-                        placeholder="••••••••"
-                        className="h-11 pr-10"
-                        {...loginForm.register('password')}
+                        id="login-email"
+                        type="email"
+                        placeholder="user@school.edu"
+                        className="h-12 bg-white/5 border-white/10 text-white placeholder:text-white/25 focus-visible:ring-primary/50 focus-visible:border-primary/40"
+                        {...loginForm.register('email')}
                         disabled={isLoading}
                       />
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        size="icon"
-                        className="absolute right-0 top-0 h-11 w-11 hover:bg-transparent"
-                        onClick={() => setShowPassword(!showPassword)}
-                      >
-                        {showPassword ? (
-                          <EyeOff className="h-4 w-4 text-muted-foreground" />
-                        ) : (
-                          <Eye className="h-4 w-4 text-muted-foreground" />
-                        )}
-                      </Button>
+                      {loginForm.formState.errors.email && (
+                        <p className="text-xs text-red-400">{loginForm.formState.errors.email.message}</p>
+                      )}
                     </div>
-                    {loginForm.formState.errors.password && (
-                      <p className="text-xs text-destructive">{loginForm.formState.errors.password.message}</p>
-                    )}
-                  </div>
 
-                  <Button type="submit" className="w-full h-11 font-medium" disabled={isLoading || isSeeding}>
-                    {(isLoading || isSeeding) && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                    {isSeeding ? 'Creating Demo Users…' : 'Sign In'}
-                  </Button>
-                </form>
-              </TabsContent>
+                    <div className="space-y-2">
+                      <Label htmlFor="login-password" className="text-white/70 text-sm">Password</Label>
+                      <div className="relative">
+                        <Input
+                          id="login-password"
+                          type={showPassword ? 'text' : 'password'}
+                          placeholder="••••••••"
+                          className="h-12 bg-white/5 border-white/10 text-white placeholder:text-white/25 focus-visible:ring-primary/50 focus-visible:border-primary/40 pr-12"
+                          {...loginForm.register('password')}
+                          disabled={isLoading}
+                        />
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="icon"
+                          className="absolute right-0 top-0 h-12 w-12 hover:bg-transparent text-white/40 hover:text-white/70"
+                          onClick={() => setShowPassword(!showPassword)}
+                        >
+                          {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                        </Button>
+                      </div>
+                      {loginForm.formState.errors.password && (
+                        <p className="text-xs text-red-400">{loginForm.formState.errors.password.message}</p>
+                      )}
+                    </div>
 
-              <TabsContent value="register" className="space-y-4">
-                <form onSubmit={registerForm.handleSubmit(onRegisterSubmit)} className="space-y-4">
-                  <div className="space-y-2">
-                    <Label htmlFor="register-name">Full Name</Label>
-                    <Input
-                      id="register-name"
-                      type="text"
-                      placeholder="John Doe"
-                      className="h-11"
-                      {...registerForm.register('fullName')}
-                      disabled={isRegistering}
-                    />
-                    {registerForm.formState.errors.fullName && (
-                      <p className="text-xs text-destructive">{registerForm.formState.errors.fullName.message}</p>
-                    )}
-                  </div>
+                    <Button
+                      type="submit"
+                      className="w-full h-12 font-semibold text-white border-0 shadow-lg transition-all duration-300 hover:shadow-xl"
+                      style={{ background: 'linear-gradient(135deg, hsl(217 91% 50%), hsl(262 83% 55%))', boxShadow: '0 8px 32px hsl(217 91% 50% / 0.3)' }}
+                      disabled={isLoading || isSeeding}
+                    >
+                      {(isLoading || isSeeding) && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                      {isSeeding ? 'Creating Demo Users…' : 'Sign In'}
+                    </Button>
+                  </form>
+                </TabsContent>
 
-                  <div className="space-y-2">
-                    <Label htmlFor="register-email">Email Address</Label>
-                    <Input
-                      id="register-email"
-                      type="email"
-                      placeholder="user@school.edu"
-                      className="h-11"
-                      {...registerForm.register('email')}
-                      disabled={isRegistering}
-                    />
-                    {registerForm.formState.errors.email && (
-                      <p className="text-xs text-destructive">{registerForm.formState.errors.email.message}</p>
-                    )}
-                  </div>
-
-                  <div className="space-y-2">
-                    <Label htmlFor="register-password">Password</Label>
-                    <div className="relative">
+                <TabsContent value="register" className="space-y-4">
+                  <form onSubmit={registerForm.handleSubmit(onRegisterSubmit)} className="space-y-4">
+                    <div className="space-y-2">
+                      <Label htmlFor="register-name" className="text-white/70 text-sm">Full Name</Label>
                       <Input
-                        id="register-password"
-                        type={showPassword ? 'text' : 'password'}
-                        placeholder="••••••••"
-                        className="h-11 pr-10"
-                        {...registerForm.register('password')}
+                        id="register-name"
+                        type="text"
+                        placeholder="John Doe"
+                        className="h-12 bg-white/5 border-white/10 text-white placeholder:text-white/25 focus-visible:ring-primary/50 focus-visible:border-primary/40"
+                        {...registerForm.register('fullName')}
                         disabled={isRegistering}
                       />
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        size="icon"
-                        className="absolute right-0 top-0 h-11 w-11 hover:bg-transparent"
-                        onClick={() => setShowPassword(!showPassword)}
-                      >
-                        {showPassword ? (
-                          <EyeOff className="h-4 w-4 text-muted-foreground" />
-                        ) : (
-                          <Eye className="h-4 w-4 text-muted-foreground" />
-                        )}
-                      </Button>
+                      {registerForm.formState.errors.fullName && (
+                        <p className="text-xs text-red-400">{registerForm.formState.errors.fullName.message}</p>
+                      )}
                     </div>
-                    {registerForm.formState.errors.password && (
-                      <p className="text-xs text-destructive">{registerForm.formState.errors.password.message}</p>
-                    )}
-                    <p className="text-xs text-muted-foreground">
-                      8+ characters with uppercase, lowercase, and number
+
+                    <div className="space-y-2">
+                      <Label htmlFor="register-email" className="text-white/70 text-sm">Email Address</Label>
+                      <Input
+                        id="register-email"
+                        type="email"
+                        placeholder="user@school.edu"
+                        className="h-12 bg-white/5 border-white/10 text-white placeholder:text-white/25 focus-visible:ring-primary/50 focus-visible:border-primary/40"
+                        {...registerForm.register('email')}
+                        disabled={isRegistering}
+                      />
+                      {registerForm.formState.errors.email && (
+                        <p className="text-xs text-red-400">{registerForm.formState.errors.email.message}</p>
+                      )}
+                    </div>
+
+                    <div className="space-y-2">
+                      <Label htmlFor="register-password" className="text-white/70 text-sm">Password</Label>
+                      <div className="relative">
+                        <Input
+                          id="register-password"
+                          type={showPassword ? 'text' : 'password'}
+                          placeholder="••••••••"
+                          className="h-12 bg-white/5 border-white/10 text-white placeholder:text-white/25 focus-visible:ring-primary/50 focus-visible:border-primary/40 pr-12"
+                          {...registerForm.register('password')}
+                          disabled={isRegistering}
+                        />
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="icon"
+                          className="absolute right-0 top-0 h-12 w-12 hover:bg-transparent text-white/40 hover:text-white/70"
+                          onClick={() => setShowPassword(!showPassword)}
+                        >
+                          {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                        </Button>
+                      </div>
+                      {registerForm.formState.errors.password && (
+                        <p className="text-xs text-red-400">{registerForm.formState.errors.password.message}</p>
+                      )}
+                      <p className="text-xs text-white/30">8+ chars with uppercase, lowercase & number</p>
+                    </div>
+
+                    <div className="space-y-2">
+                      <Label htmlFor="register-confirm-password" className="text-white/70 text-sm">Confirm Password</Label>
+                      <div className="relative">
+                        <Input
+                          id="register-confirm-password"
+                          type={showConfirmPassword ? 'text' : 'password'}
+                          placeholder="••••••••"
+                          className="h-12 bg-white/5 border-white/10 text-white placeholder:text-white/25 focus-visible:ring-primary/50 focus-visible:border-primary/40 pr-12"
+                          {...registerForm.register('confirmPassword')}
+                          disabled={isRegistering}
+                        />
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="icon"
+                          className="absolute right-0 top-0 h-12 w-12 hover:bg-transparent text-white/40 hover:text-white/70"
+                          onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+                        >
+                          {showConfirmPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                        </Button>
+                      </div>
+                      {registerForm.formState.errors.confirmPassword && (
+                        <p className="text-xs text-red-400">{registerForm.formState.errors.confirmPassword.message}</p>
+                      )}
+                    </div>
+
+                    <Button
+                      type="submit"
+                      className="w-full h-12 font-semibold text-white border-0 shadow-lg"
+                      style={{ background: 'linear-gradient(135deg, hsl(217 91% 50%), hsl(262 83% 55%))', boxShadow: '0 8px 32px hsl(217 91% 50% / 0.3)' }}
+                      disabled={isRegistering}
+                    >
+                      {isRegistering && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                      <UserPlus className="mr-2 h-4 w-4" />
+                      Create Account
+                    </Button>
+                  </form>
+
+                  <div className="rounded-lg p-3 border border-white/5 bg-white/5">
+                    <p className="text-xs text-white/40">
+                      <strong className="text-white/60">Note:</strong> After registration, a school administrator will assign you to a school.
                     </p>
                   </div>
+                </TabsContent>
+              </Tabs>
 
-                  <div className="space-y-2">
-                    <Label htmlFor="register-confirm-password">Confirm Password</Label>
-                    <div className="relative">
-                      <Input
-                        id="register-confirm-password"
-                        type={showConfirmPassword ? 'text' : 'password'}
-                        placeholder="••••••••"
-                        className="h-11 pr-10"
-                        {...registerForm.register('confirmPassword')}
-                        disabled={isRegistering}
-                      />
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        size="icon"
-                        className="absolute right-0 top-0 h-11 w-11 hover:bg-transparent"
-                        onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                      >
-                        {showConfirmPassword ? (
-                          <EyeOff className="h-4 w-4 text-muted-foreground" />
-                        ) : (
-                          <Eye className="h-4 w-4 text-muted-foreground" />
-                        )}
-                      </Button>
-                    </div>
-                    {registerForm.formState.errors.confirmPassword && (
-                      <p className="text-xs text-destructive">{registerForm.formState.errors.confirmPassword.message}</p>
-                    )}
-                  </div>
-
-                  <Button type="submit" className="w-full h-11 font-medium" disabled={isRegistering}>
-                    {isRegistering && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                    <UserPlus className="mr-2 h-4 w-4" />
-                    Create Account
-                  </Button>
-                </form>
-
-                <div className="bg-muted/50 p-3 rounded-lg border">
-                  <p className="text-xs text-muted-foreground">
-                    <strong>Note:</strong> After registration, a school administrator will need to 
-                    assign you to a school before you can access school-specific features.
-                  </p>
-                </div>
-              </TabsContent>
-            </Tabs>
-
-            <div className="mt-4 text-center">
-              <Button
-                variant="link"
-                className="text-sm text-muted-foreground"
-                onClick={() => navigate('/')}
-              >
-                ← Back to Home
-              </Button>
+              <div className="mt-5 text-center">
+                <Button
+                  variant="link"
+                  className="text-sm text-white/40 hover:text-white/70"
+                  onClick={() => navigate('/')}
+                >
+                  ← Back to Home
+                </Button>
+              </div>
             </div>
-          </CardContent>
-        </Card>
+          </div>
+        </div>
 
-        {/* Demo Credentials Section */}
-        <div className="w-full max-w-4xl mt-10">
-          <div className="text-center mb-6">
-            <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-primary/10 text-primary mb-3">
-              <Sparkles className="h-4 w-4" />
-              <span className="text-sm font-medium">Demo Mode</span>
+        {/* Demo Credentials — Luxury grid */}
+        <div className="w-full max-w-4xl mt-12">
+          <div className="text-center mb-8">
+            <div className="inline-flex items-center gap-2 px-5 py-2 rounded-full border mb-4" style={{ borderColor: 'hsl(45 80% 50% / 0.3)', background: 'hsl(45 80% 50% / 0.08)' }}>
+              <Crown className="h-4 w-4" style={{ color: 'hsl(45 80% 55%)' }} />
+              <span className="text-sm font-medium" style={{ color: 'hsl(45 80% 65%)' }}>Demo Mode</span>
             </div>
-            <h2 className="text-xl font-semibold text-foreground">Quick Access Credentials</h2>
-            <p className="text-sm text-muted-foreground mt-1">
+            <h2 className="text-xl font-semibold text-white">Quick Access Credentials</h2>
+            <p className="text-sm mt-1" style={{ color: 'hsl(220 15% 50%)' }}>
               Click any card to auto-fill login credentials
             </p>
-            
-            {/* Setup Demo Users Button */}
+
             <Button
               onClick={() => seedDemoUsers()}
               disabled={isSeeding || usersSeeded}
-              className="mt-4 gap-2"
-              variant={usersSeeded ? "outline" : "default"}
+              className="mt-5 gap-2 border border-white/10 text-white hover:bg-white/10"
+              variant="outline"
+              style={usersSeeded ? {} : { background: 'linear-gradient(135deg, hsl(217 91% 50% / 0.2), hsl(262 83% 55% / 0.2))' }}
             >
               {isSeeding ? (
-                <>
-                  <Loader2 className="h-4 w-4 animate-spin" />
-                  Creating Demo Users...
-                </>
+                <><Loader2 className="h-4 w-4 animate-spin" /> Creating Demo Users...</>
               ) : usersSeeded ? (
-                <>
-                  <Check className="h-4 w-4 text-green-500" />
-                  Demo Users Ready
-                </>
+                <><Check className="h-4 w-4 text-emerald-400" /> Demo Users Ready</>
               ) : (
-                <>
-                  <Wand2 className="h-4 w-4" />
-                  Setup Demo Users (First Time)
-                </>
+                <><Wand2 className="h-4 w-4" /> Setup Demo Users</>
               )}
             </Button>
           </div>
 
           <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3">
             {portalCredentials.map((cred) => (
-              <Card
+              <div
                 key={cred.portal}
-                className={`group cursor-pointer transition-all duration-300 hover:scale-[1.02] hover:shadow-lg border-2 ${
-                  selectedCredential === cred.portal 
-                    ? 'border-primary shadow-lg ring-2 ring-primary/20' 
-                    : 'border-transparent hover:border-primary/30'
+                className={`group cursor-pointer rounded-xl border p-3 transition-all duration-300 hover:scale-[1.03] ${
+                  selectedCredential === cred.portal
+                    ? 'border-primary/50 shadow-lg'
+                    : 'border-white/5 hover:border-white/15'
                 }`}
+                style={{
+                  background: selectedCredential === cred.portal
+                    ? 'linear-gradient(135deg, hsl(217 91% 50% / 0.12), hsl(262 83% 55% / 0.08))'
+                    : 'hsl(228 30% 12% / 0.6)',
+                  boxShadow: selectedCredential === cred.portal ? '0 0 24px hsl(217 91% 55% / 0.15)' : 'none',
+                }}
                 onClick={() => fillCredentials(cred.email, cred.password, cred.portal)}
               >
-                <CardContent className="p-3">
-                  <div className="flex flex-col items-center text-center space-y-2">
-                    {/* Avatar/Icon */}
-                    <div className={`w-10 h-10 rounded-xl bg-gradient-to-br ${cred.color} flex items-center justify-center shadow-sm`}>
-                      <span className="text-white font-bold text-sm">
-                        {cred.portal.charAt(0)}
-                      </span>
-                    </div>
-                    
-                    {/* Portal Name */}
-                    <div>
-                      <h3 className="font-semibold text-xs">{cred.portal}</h3>
-                    </div>
+                <div className="flex flex-col items-center text-center space-y-2">
+                  <span className="text-2xl">{cred.icon}</span>
+                  <h3 className="font-medium text-xs text-white/80">{cred.portal}</h3>
 
-                    {/* Credentials on hover */}
-                    <div className="w-full space-y-1 pt-1 border-t">
-                      <div className="flex items-center justify-between gap-1">
-                        <code className="text-[9px] bg-muted px-1 py-0.5 rounded truncate flex-1 text-left">
-                          {cred.email.split('@')[0]}
-                        </code>
-                        <Button
-                          variant="ghost"
-                          size="icon"
-                          className="h-5 w-5 shrink-0"
-                          onClick={(e) => handleCopy(cred.email, `${cred.portal}-email`, e)}
-                        >
-                          {copiedField === `${cred.portal}-email` ? (
-                            <Check className="h-2.5 w-2.5 text-green-500" />
-                          ) : (
-                            <Copy className="h-2.5 w-2.5" />
-                          )}
-                        </Button>
-                      </div>
-                      <div className="flex items-center justify-between gap-1">
-                        <code className="text-[9px] bg-muted px-1 py-0.5 rounded truncate flex-1 text-left">
-                          {cred.password}
-                        </code>
-                        <Button
-                          variant="ghost"
-                          size="icon"
-                          className="h-5 w-5 shrink-0"
-                          onClick={(e) => handleCopy(cred.password, `${cred.portal}-password`, e)}
-                        >
-                          {copiedField === `${cred.portal}-password` ? (
-                            <Check className="h-2.5 w-2.5 text-green-500" />
-                          ) : (
-                            <Copy className="h-2.5 w-2.5" />
-                          )}
-                        </Button>
-                      </div>
+                  <div className="w-full space-y-1 pt-2 border-t border-white/5">
+                    <div className="flex items-center justify-between gap-1">
+                      <code className="text-[9px] px-1.5 py-0.5 rounded truncate flex-1 text-left text-white/50 bg-white/5">
+                        {cred.email.split('@')[0]}
+                      </code>
+                      <button
+                        className="shrink-0 p-0.5 rounded text-white/30 hover:text-white/70 transition-colors"
+                        onClick={(e) => handleCopy(cred.email, `${cred.portal}-email`, e)}
+                      >
+                        {copiedField === `${cred.portal}-email` ? <Check className="h-2.5 w-2.5 text-emerald-400" /> : <Copy className="h-2.5 w-2.5" />}
+                      </button>
                     </div>
-
-                    {/* Selected indicator */}
-                    {selectedCredential === cred.portal && (
-                      <Badge variant="default" className="text-[10px] h-5">
-                        Selected
-                      </Badge>
-                    )}
+                    <div className="flex items-center justify-between gap-1">
+                      <code className="text-[9px] px-1.5 py-0.5 rounded truncate flex-1 text-left text-white/50 bg-white/5">
+                        {cred.password}
+                      </code>
+                      <button
+                        className="shrink-0 p-0.5 rounded text-white/30 hover:text-white/70 transition-colors"
+                        onClick={(e) => handleCopy(cred.password, `${cred.portal}-password`, e)}
+                      >
+                        {copiedField === `${cred.portal}-password` ? <Check className="h-2.5 w-2.5 text-emerald-400" /> : <Copy className="h-2.5 w-2.5" />}
+                      </button>
+                    </div>
                   </div>
-                </CardContent>
-              </Card>
+
+                  {selectedCredential === cred.portal && (
+                    <Badge className="text-[10px] h-5 bg-primary/20 text-primary border-primary/30">
+                      Selected
+                    </Badge>
+                  )}
+                </div>
+              </div>
             ))}
           </div>
 
           {/* Info box */}
-          <div className="mt-6 p-4 rounded-xl bg-gradient-to-r from-amber-500/10 via-orange-500/10 to-red-500/10 border border-amber-500/20">
+          <div className="mt-8 p-4 rounded-xl border" style={{ borderColor: 'hsl(45 60% 40% / 0.2)', background: 'hsl(45 60% 40% / 0.05)' }}>
             <div className="flex items-start gap-3">
-              <div className="p-2 rounded-lg bg-amber-500/20">
-                <KeyRound className="h-4 w-4 text-amber-600" />
+              <div className="p-2 rounded-lg" style={{ background: 'hsl(45 60% 50% / 0.1)' }}>
+                <KeyRound className="h-4 w-4" style={{ color: 'hsl(45 60% 55%)' }} />
               </div>
               <div>
-                <h4 className="font-medium text-sm text-amber-800 dark:text-amber-400">Demo Credentials</h4>
-                <p className="text-xs text-muted-foreground mt-1">
-                  These are test accounts for demonstration purposes. Click any portal card above to quickly fill in the login form, 
-                  then click "Sign In" to access that portal's dashboard.
+                <h4 className="font-medium text-sm" style={{ color: 'hsl(45 60% 65%)' }}>Demo Credentials</h4>
+                <p className="text-xs mt-1" style={{ color: 'hsl(220 15% 45%)' }}>
+                  These are test accounts for demonstration purposes. Click any portal card above to quickly fill in the login form.
                 </p>
               </div>
             </div>
@@ -537,8 +504,8 @@ export default function TenantLogin() {
         </div>
 
         {/* Footer */}
-        <p className="text-center text-xs text-muted-foreground mt-8">
-          © 2024 iSOS School Management System. All rights reserved.
+        <p className="text-center text-xs mt-10" style={{ color: 'hsl(220 15% 35%)' }}>
+          © 2026 iSOS School Management System. All rights reserved.
         </p>
       </div>
     </div>

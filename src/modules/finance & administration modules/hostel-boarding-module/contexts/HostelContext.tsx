@@ -18,6 +18,7 @@ interface HostelContextType {
   updateStudent: (id: string, student: Partial<HostelStudent>) => void;
   addMaintenance: (request: Omit<MaintenanceRequest, "id">) => void;
   updateMaintenance: (id: string, request: Partial<MaintenanceRequest>) => void;
+  addInventory: (item: Omit<HostelInventory, "id">) => void;
   updateInventory: (id: string, item: Partial<HostelInventory>) => void;
 }
 
@@ -83,6 +84,11 @@ export const HostelProvider = ({ children }: { children: ReactNode }) => {
     setMaintenance(maintenance.map(req => req.id === id ? { ...req, ...updatedRequest } : req));
   };
 
+  const addInventory = (item: Omit<HostelInventory, "id">) => {
+    const newItem = { ...item, id: Date.now().toString() };
+    setInventory([...inventory, newItem]);
+  };
+
   const updateInventory = (id: string, updatedItem: Partial<HostelInventory>) => {
     setInventory(inventory.map(item => item.id === id ? { ...item, ...updatedItem } : item));
   };
@@ -104,6 +110,7 @@ export const HostelProvider = ({ children }: { children: ReactNode }) => {
         updateStudent,
         addMaintenance,
         updateMaintenance,
+        addInventory,
         updateInventory,
       }}
     >

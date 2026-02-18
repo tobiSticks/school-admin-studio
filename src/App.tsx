@@ -128,6 +128,7 @@ import {
   StudentNotFound,
   StaffManagementPage,
 } from "./modules/administratives";
+import { StudentInfoProvider } from "./modules/administratives/students-information/contexts/StudentInfoContext";
 import StudentListPage from "./modules/administratives/administrative-modules/pages/StudentListPage";
 import ParentDatabasePage from "./modules/administratives/administrative-modules/pages/ParentDatabasePage";
 import { EnrollmentProvider } from "./modules/administratives/administrative-modules/context/EnrollmentContext";
@@ -190,11 +191,11 @@ const AdminRoutes = () => (
         <Route path="parent-database" element={<ParentDatabasePage />} />
         <Route path="attendance" element={<StudentAttendancePage />} />
 
-        {/* Student Info Subroutes */}
-        <Route path="student-info" element={<StudentDashboard />} />
-        <Route path="student-info/classes" element={<StudentClasses />} />
-        <Route path="student-info/logs" element={<StudentLogs />} />
-        <Route path="student-info/list" element={<StudentList />} />
+        {/* Student Info Subroutes - wrapped in provider */}
+        <Route path="student-info" element={<StudentInfoProvider><StudentDashboard /></StudentInfoProvider>} />
+        <Route path="student-info/classes" element={<StudentInfoProvider><StudentClasses /></StudentInfoProvider>} />
+        <Route path="student-info/logs" element={<StudentInfoProvider><StudentLogs /></StudentInfoProvider>} />
+        <Route path="student-info/list" element={<StudentInfoProvider><StudentList /></StudentInfoProvider>} />
         <Route path="student-info/*" element={<StudentNotFound />} />
 
         {/* Staff Management */}

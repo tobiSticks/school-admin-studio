@@ -1,92 +1,66 @@
-import Layout from "../components/Layout";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { mockClasses } from "../lib/mockData";
-import { Users, TrendingUp, DollarSign, Award } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
+import { Users, TrendingUp, GraduationCap } from "lucide-react";
+import Layout from "../components/Layout";
+import { useStudentInfo } from "../contexts/StudentInfoContext";
 
 const Classes = () => {
+  const { classes } = useStudentInfo();
+
   return (
     <Layout>
-      <div className="space-y-6">
-        <div>
-          <h1 className="text-4xl font-bold">Class Information</h1>
-          <p className="text-muted-foreground mt-2">
-            View bulk information for entire classes
-          </p>
-        </div>
+      <div>
+        <h1 className="text-3xl font-bold">Class Information</h1>
+        <p className="text-muted-foreground mt-1">View class-level statistics and performance</p>
+      </div>
 
-        <div className="grid gap-6">
-          {mockClasses.map((classData) => (
-            <Card key={classData.className} className="transition-all hover:shadow-lg">
-              <CardHeader>
-                <div className="flex items-center justify-between">
-                  <CardTitle className="text-2xl">Class {classData.className}</CardTitle>
-                  <Badge variant="outline" className="text-primary border-primary">
-                    Active
-                  </Badge>
-                </div>
-              </CardHeader>
-              <CardContent>
-                <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
-                  <div className="flex items-start gap-4 p-4 rounded-lg bg-secondary">
-                    <div className="p-3 rounded-full bg-info/10">
-                      <Users className="h-6 w-6 text-info" />
-                    </div>
-                    <div>
-                      <p className="text-sm font-medium text-muted-foreground">Total Students</p>
-                      <p className="text-2xl font-bold mt-1">{classData.totalStudents}</p>
-                    </div>
-                  </div>
-
-                  <div className="flex items-start gap-4 p-4 rounded-lg bg-secondary">
-                    <div className="p-3 rounded-full bg-success/10">
-                      <Award className="h-6 w-6 text-success" />
-                    </div>
-                    <div>
-                      <p className="text-sm font-medium text-muted-foreground">Average Grade</p>
-                      <p className="text-2xl font-bold mt-1 text-success">
-                        {classData.averageGrade}
-                      </p>
-                    </div>
-                  </div>
-
-                  <div className="flex items-start gap-4 p-4 rounded-lg bg-secondary">
-                    <div className="p-3 rounded-full bg-warning/10">
-                      <TrendingUp className="h-6 w-6 text-warning" />
-                    </div>
-                    <div>
-                      <p className="text-sm font-medium text-muted-foreground">Attendance Rate</p>
-                      <p className="text-2xl font-bold mt-1">{classData.attendanceRate}%</p>
-                    </div>
-                  </div>
-
-                  <div className="flex items-start gap-4 p-4 rounded-lg bg-secondary">
-                    <div className="p-3 rounded-full bg-primary/10">
-                      <DollarSign className="h-6 w-6 text-primary" />
-                    </div>
-                    <div>
-                      <p className="text-sm font-medium text-muted-foreground">Payment Status</p>
-                      <p className="text-sm font-bold mt-1">{classData.paymentStatus}</p>
-                    </div>
+      <div className="grid gap-4">
+        {classes.map(c => (
+          <Card key={c.id} className="transition-all hover:shadow-lg">
+            <CardHeader className="pb-2">
+              <div className="flex items-center justify-between">
+                <CardTitle className="text-lg">Class {c.className}</CardTitle>
+                <Badge variant="outline">{c.department}</Badge>
+              </div>
+              <p className="text-sm text-muted-foreground">Class Teacher: {c.classTeacher}</p>
+            </CardHeader>
+            <CardContent>
+              <div className="grid gap-4 grid-cols-2 lg:grid-cols-4">
+                <div className="flex items-start gap-3 p-3 rounded-lg bg-secondary">
+                  <div className="p-2 rounded-full bg-primary/10"><Users className="h-5 w-5 text-primary" /></div>
+                  <div>
+                    <p className="text-xs text-muted-foreground">Students</p>
+                    <p className="text-xl font-bold">{c.totalStudents}</p>
+                    <p className="text-xs text-muted-foreground">M: {c.maleCount} / F: {c.femaleCount}</p>
                   </div>
                 </div>
-
-                <div className="mt-6">
-                  <div className="flex items-center justify-between mb-2">
-                    <span className="text-sm font-medium">Overall Class Performance</span>
-                    <span className="text-sm font-medium">{classData.attendanceRate}%</span>
-                  </div>
-                  <div className="w-full bg-secondary rounded-full h-3">
-                    <div
-                      className="bg-primary h-3 rounded-full transition-all"
-                      style={{ width: `${classData.attendanceRate}%` }}
-                    />
+                <div className="flex items-start gap-3 p-3 rounded-lg bg-secondary">
+                  <div className="p-2 rounded-full bg-primary/10"><TrendingUp className="h-5 w-5 text-primary" /></div>
+                  <div>
+                    <p className="text-xs text-muted-foreground">Attendance</p>
+                    <p className="text-xl font-bold">{c.averageAttendance}%</p>
                   </div>
                 </div>
-              </CardContent>
-            </Card>
-          ))}
-        </div>
+                <div className="flex items-start gap-3 p-3 rounded-lg bg-secondary">
+                  <div className="p-2 rounded-full bg-primary/10"><GraduationCap className="h-5 w-5 text-primary" /></div>
+                  <div>
+                    <p className="text-xs text-muted-foreground">Avg Score</p>
+                    <p className="text-xl font-bold">{c.averageScore}%</p>
+                  </div>
+                </div>
+              </div>
+              <div className="mt-4">
+                <div className="flex items-center justify-between mb-1">
+                  <span className="text-xs font-medium">Overall Performance</span>
+                  <span className="text-xs font-medium">{c.averageScore}%</span>
+                </div>
+                <div className="w-full bg-secondary rounded-full h-2">
+                  <div className="bg-primary h-2 rounded-full transition-all" style={{ width: `${c.averageScore}%` }} />
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        ))}
       </div>
     </Layout>
   );

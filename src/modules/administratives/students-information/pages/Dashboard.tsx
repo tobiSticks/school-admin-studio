@@ -1,100 +1,89 @@
-import Layout from "../components/Layout";
-import StatCard from "../components/StatCard";
-import { Users, GraduationCap, TrendingUp, AlertCircle } from "lucide-react";
+import { Users, GraduationCap, TrendingUp, AlertCircle, UserCheck, UserX } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { mockStudents, mockClasses, mockLogs } from "../lib/mockData";
+import { Badge } from "@/components/ui/badge";
+import StatCard from "../components/StatCard";
+import Layout from "../components/Layout";
+import { useStudentInfo } from "../contexts/StudentInfoContext";
 
 const Dashboard = () => {
-  const totalStudents = mockStudents.length;
-  const totalClasses = mockClasses.length;
-  const averageAttendance = Math.round(
-    mockStudents.reduce((sum, student) => sum + student.attendance, 0) / mockStudents.length
-  );
-  const recentLogs = mockLogs.slice(0, 5);
+  const { stats, filteredStudents, auditLogs } = useStudentInfo();
+  const recentLogs = auditLogs.slice(0, 6);
+  const recentStudents = filteredStudents.slice(0, 5);
 
   return (
     <Layout>
-      <div className="space-y-8">
-        <div>
-          <h1 className="text-4xl font-bold">Dashboard</h1>
-          <p className="text-muted-foreground mt-2">
-            Welcome to the Student Information System
-          </p>
-        </div>
+      <div>
+        <h1 className="text-3xl font-bold">Student Information Dashboard</h1>
+        <p className="text-muted-foreground mt-1">Overview of all student data and recent activity</p>
+      </div>
 
-        <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
-          <StatCard
-            title="Total Students"
-            value={totalStudents}
-            icon={Users}
-            variant="info"
-          />
-          <StatCard
-            title="Total Classes"
-            value={totalClasses}
-            icon={GraduationCap}
-            variant="default"
-          />
-          <StatCard
-            title="Average Attendance"
-            value={`${averageAttendance}%`}
-            icon={TrendingUp}
-            variant="success"
-          />
-          <StatCard
-            title="Pending Actions"
-            value={2}
-            icon={AlertCircle}
-            variant="warning"
-          />
-        </div>
+      <div className="grid gap-4 grid-cols-2 lg:grid-cols-4">
+        <StatCard title="Total Students" value={stats.total} icon={Users} variant="info" />
+        <StatCard title="Active Students" value={stats.active} icon={UserCheck} variant="success" />
+        <StatCard title="Avg. Attendance" value={`${stats.averageAttendance}%`} icon={TrendingUp} variant="success" />
+        <StatCard title="Suspended" value={stats.suspended} icon={AlertCircle} variant="warning" />
+      </div>
 
-        <div className="grid gap-6 lg:grid-cols-2">
-          <Card>
-            <CardHeader>
-              <CardTitle>Recent Students</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="space-y-4">
-                {mockStudents.map((student) => (
-                  <div
-                    key={student.id}
-                    className="flex items-center justify-between p-4 rounded-lg bg-secondary/50 hover:bg-secondary transition-colors"
-                  >
-                    <div>
-                      <p className="font-semibold">{student.fullName}</p>
-                      <p className="text-sm text-muted-foreground">
-                        {student.class} • {student.id}
-                      </p>
-                    </div>
-                    <div className="text-right">
-                      <p className="text-sm font-medium">Attendance</p>
-                      <p className="text-lg font-bold text-success">{student.attendance}%</p>
-                    </div>
-                  </div>
-                ))}
+      <div className="grid gap-4 grid-cols-2 lg:grid-cols-4">
+        <Card>
+          <CardContent className="p-4">
+            <div className="flex items-center gap-3">
+              <div className="p-2 rounded-full bg-primary/10"><GraduationCap className="h-5 w-5 text-primary" /></div>
+              <div>
+                <p className="text-xs text-muted-foreground">Graduated</p>
+                <p className="text-xl font-bold">{stats.graduated}</p>
               </div>
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardHeader>
-              <CardTitle>Recent Activity</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="space-y-4">
-                {recentLogs.map((log) => (
-                  <div key={log.id} className="border-l-2 border-primary pl-4 py-2">
-                    <p className="font-medium text-sm">{log.action}</p>
-                    <p className="text-xs text-muted-foreground mt-1">
-                      {log.staffName} • {log.timestamp}
-                    </p>
-                  </div>
-                ))}
+            </div>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardContent className="p-4">
+            <div className="flex items-center gap-3">
+              <div className="p-2 rounded-full bg-primary/10"><Users className="h-5 w-5 text-primary" /></div>
+              <div>
+                <p className="text-xs text-muted-foreground">Male / Female</p>
+                <p className="text-xl font-bold">{stats.maleCount} / {stats.femaleCount}</p>
               </div>
-            </CardContent>
-          </Card>
-        </div>
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+
+      <div className="grid gap-6 lg:grid-cols-2">
+        <Card>
+          <CardHeader><CardTitle className="text-base">Recent Students</CardTitle></CardHeader>
+          <CardContent>
+            <div className="space-y-3">
+              {recentStudents.map(student => (
+                <div key={student.id} className="flex items-center justify-between p-3 rounded-lg bg-secondary/50 hover:bg-secondary transition-colors">
+                  <div>
+                    <p className="font-semibold text-sm">{student.lastName} {student.firstName}</p>
+                    <p className="text-xs text-muted-foreground">{student.className} • {student.studentId}</p>
+                  </div>
+                  <div className="text-right">
+                    <Badge variant="outline" className={student.attendancePercentage >= 90 ? 'bg-emerald-500/10 text-emerald-600 border-emerald-300' : 'bg-amber-500/10 text-amber-600 border-amber-300'}>
+                      {student.attendancePercentage}%
+                    </Badge>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader><CardTitle className="text-base">Recent Activity</CardTitle></CardHeader>
+          <CardContent>
+            <div className="space-y-3">
+              {recentLogs.map(log => (
+                <div key={log.id} className="border-l-2 border-primary pl-3 py-1.5">
+                  <p className="font-medium text-sm">{log.action}</p>
+                  <p className="text-xs text-muted-foreground">{log.staffName} • {log.timestamp}</p>
+                </div>
+              ))}
+            </div>
+          </CardContent>
+        </Card>
       </div>
     </Layout>
   );

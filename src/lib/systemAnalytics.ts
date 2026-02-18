@@ -63,20 +63,21 @@ export interface SystemAnalytics {
 }
 
 export const calculateSystemAnalytics = (): SystemAnalytics => {
-  // E-Learning Stats
   const eLearningStats = calculatePlatformStats();
 
-  // Student Analytics
+  // Student Analytics - adapted for new StudentProfile type
   const totalStudents = mockStudents.length;
   const averageAttendance = Math.round(
-    mockStudents.reduce((sum, s) => sum + s.attendance, 0) / totalStudents
+    mockStudents.reduce((sum, s) => sum + s.attendancePercentage, 0) / totalStudents
   );
 
-  // Performance Distribution
+  // Performance Distribution from academicRecords
   const gradeCount: Record<string, number> = {};
   mockStudents.forEach(student => {
-    student.performanceReport.forEach(report => {
-      gradeCount[report.grade] = (gradeCount[report.grade] || 0) + 1;
+    student.academicRecords.forEach(record => {
+      record.subjects.forEach(subj => {
+        gradeCount[subj.grade] = (gradeCount[subj.grade] || 0) + 1;
+      });
     });
   });
   const performanceDistribution = Object.entries(gradeCount).map(([grade, count]) => ({
@@ -85,29 +86,29 @@ export const calculateSystemAnalytics = (): SystemAnalytics => {
   }));
 
   // Payment Status Analysis
-  const paymentStatusCount = { Paid: 0, Partial: 0, Pending: 0 };
+  const paymentStatusCount = { paid: 0, partial: 0, pending: 0 };
   let totalPaymentDue = 0;
   let totalPaymentCollected = 0;
 
   mockStudents.forEach(student => {
     student.paymentHistory.forEach(payment => {
-      if (payment.status === 'Paid') {
-        paymentStatusCount.Paid++;
-        totalPaymentCollected += payment.amount;
-      } else if (payment.status === 'Partial') {
-        paymentStatusCount.Partial++;
-        totalPaymentCollected += payment.amount * 0.5; // Assuming 50% paid
+      if (payment.status === 'paid') {
+        paymentStatusCount.paid++;
+        totalPaymentCollected += payment.amountPaid;
+      } else if (payment.status === 'partial') {
+        paymentStatusCount.partial++;
+        totalPaymentCollected += payment.amountPaid;
       } else {
-        paymentStatusCount.Pending++;
+        paymentStatusCount.pending++;
       }
       totalPaymentDue += payment.amount;
     });
   });
 
   const paymentStatus = Object.entries(paymentStatusCount).map(([status, count]) => ({
-    status,
+    status: status.charAt(0).toUpperCase() + status.slice(1),
     count,
-    percentage: Math.round((count / (mockStudents.length * 3)) * 100),
+    percentage: Math.round((count / Math.max(mockStudents.length * 3, 1)) * 100),
   }));
 
   // Shop Analytics
@@ -130,11 +131,9 @@ export const calculateSystemAnalytics = (): SystemAnalytics => {
     items: data.items,
   }));
 
-  // Low Stock Items
   const lowStockItems = mockProducts.filter(p => p.stock <= p.reorderLevel).length;
   const totalInventoryValue = mockProducts.reduce((sum, p) => sum + p.price * p.stock, 0);
 
-  // Top Selling Products
   const productSales: Record<string, { revenue: number; units: number }> = {};
   mockSales.forEach(sale => {
     if (!productSales[sale.productName]) {
@@ -166,7 +165,6 @@ export const calculateSystemAnalytics = (): SystemAnalytics => {
     { status: 'Sanctioned', count: usersByStatus.sanctioned },
   ];
 
-  // Activity Analytics
   const staffActivity: Record<string, number> = {};
   mockLogs.forEach(log => {
     staffActivity[log.staffName] = (staffActivity[log.staffName] || 0) + 1;
@@ -177,19 +175,18 @@ export const calculateSystemAnalytics = (): SystemAnalytics => {
     .sort((a, b) => b.actions - a.actions)
     .slice(0, 5);
 
-  // Simulated Time-based Data
   const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'];
   const attendanceTrend = months.map((month, i) => ({
     month,
     rate: Math.round(85 + Math.random() * 10 + i * 0.5),
   }));
 
-  const monthlyRevenue = months.map((month, i) => ({
+  const monthlyRevenue = months.map((month) => ({
     month,
     amount: Math.round((totalRevenue / 6) * (0.8 + Math.random() * 0.4)),
   }));
 
-  const paymentCollection = months.map((month, i) => ({
+  const paymentCollection = months.map((month) => ({
     month,
     collected: Math.round(40000 + Math.random() * 10000),
     pending: Math.round(10000 + Math.random() * 5000),
@@ -205,18 +202,20 @@ export const calculateSystemAnalytics = (): SystemAnalytics => {
     activities: Math.floor(Math.random() * 50) + (i > 4 && i < 10 ? 100 : 20),
   }));
 
-  // Class Performance
+  // Class Performance - adapted for new ClassInfo type
   const classPerformance = mockClasses.map(c => ({
     className: c.className,
-    averageGrade: c.averageGrade,
-    attendance: c.attendanceRate,
+    averageGrade: `${c.averageScore}%`,
+    attendance: c.averageAttendance,
   }));
 
-  // Subject Distribution (simulated from performance reports)
+  // Subject Distribution from academic records
   const subjectData: Record<string, number> = {};
   mockStudents.forEach(student => {
-    student.performanceReport.forEach(report => {
-      subjectData[report.subject] = (subjectData[report.subject] || 0) + 1;
+    student.academicRecords.forEach(record => {
+      record.subjects.forEach(subj => {
+        subjectData[subj.name] = (subjectData[subj.name] || 0) + 1;
+      });
     });
   });
 

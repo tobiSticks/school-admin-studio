@@ -15,6 +15,7 @@ interface StudentInfoContextType {
   updateStudentStatus: (id: string, status: StudentStatus, reason: string) => void;
   addAuditLog: (entry: Omit<AuditLogEntry, 'id' | 'timestamp'>) => void;
   getStudentById: (id: string) => StudentProfile | undefined;
+  addStudents: (newStudents: StudentProfile[]) => void;
   stats: {
     total: number;
     active: number;
@@ -81,6 +82,10 @@ export const StudentInfoProvider = ({ children }: { children: React.ReactNode })
   }, [updateStudent, addAuditLog, students]);
 
   const getStudentById = useCallback((id: string) => students.find(s => s.id === id), [students]);
+
+  const addStudents = useCallback((newStudents: StudentProfile[]) => {
+    setStudents(prev => [...prev, ...newStudents]);
+  }, []);
 
   const filteredStudents = useMemo(() => {
     let result = [...students];
@@ -166,6 +171,7 @@ export const StudentInfoProvider = ({ children }: { children: React.ReactNode })
         updateStudent,
         updateStudentStatus,
         addAuditLog,
+        addStudents,
         getStudentById,
         stats,
       }}

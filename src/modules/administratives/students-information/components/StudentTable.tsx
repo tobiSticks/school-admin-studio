@@ -2,17 +2,18 @@ import { useState, useMemo } from "react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Separator } from "@/components/ui/separator";
-import { Search, Filter, Download, Upload, User, ChevronUp, ChevronDown, Eye, Edit, FileText, Heart, Shield, GraduationCap, CreditCard, UserCheck, X, AlertTriangle, CheckCircle } from "lucide-react";
+import { Search, Filter, Download, Upload, User, ChevronUp, ChevronDown, Eye, Edit, FileText, Heart, Shield, GraduationCap, CreditCard, UserCheck, X, AlertTriangle, CheckCircle, ChevronLeft, ChevronRight } from "lucide-react";
 import { useStudentInfo } from "../contexts/StudentInfoContext";
 import type { StudentProfile, StudentStatus } from "../types/student-info";
 import { toast } from "sonner";
+import ImportDialog from "./ImportDialog";
 
 const statusColors: Record<StudentStatus, string> = {
   active: "bg-emerald-500/10 text-emerald-600 border-emerald-300",
@@ -21,6 +22,8 @@ const statusColors: Record<StudentStatus, string> = {
   transferred: "bg-amber-500/10 text-amber-600 border-amber-300",
   withdrawn: "bg-gray-500/10 text-gray-600 border-gray-300",
 };
+
+const ITEMS_PER_PAGE = 10;
 
 const StudentTable = () => {
   const {
@@ -34,6 +37,7 @@ const StudentTable = () => {
     updateStudentStatus,
     addAuditLog,
     stats,
+    addStudents,
   } = useStudentInfo();
 
   const [showFilters, setShowFilters] = useState(false);
@@ -42,9 +46,18 @@ const StudentTable = () => {
   const [editData, setEditData] = useState<Partial<StudentProfile>>({});
   const [statusDialogOpen, setStatusDialogOpen] = useState(false);
   const [statusChange, setStatusChange] = useState<{ status: StudentStatus; reason: string }>({ status: 'active', reason: '' });
+  const [importOpen, setImportOpen] = useState(false);
+  const [currentPage, setCurrentPage] = useState(1);
 
   const uniqueDepartments = useMemo(() => [...new Set(classes.map(c => c.department))], [classes]);
   const uniqueClasses = useMemo(() => [...new Set(classes.map(c => c.className))], [classes]);
+
+  // Pagination
+  const totalPages = Math.max(1, Math.ceil(filteredStudents.length / ITEMS_PER_PAGE));
+  const paginatedStudents = filteredStudents.slice((currentPage - 1) * ITEMS_PER_PAGE, currentPage * ITEMS_PER_PAGE);
+
+  // Reset page when filters change
+  useMemo(() => { setCurrentPage(1); }, [filters]);
 
   const handleSort = (field: typeof filters.sortBy) => {
     setFilters(prev => ({
@@ -119,6 +132,45 @@ const StudentTable = () => {
     toast.success(`Exported ${filteredStudents.length} records`);
   };
 
+  const handleImport = (rows: any[]) => {
+    const newStudents: StudentProfile[] = rows.map((row, i) => ({
+      id: `imp_${Date.now()}_${i}`,
+      studentId: `STD/${new Date().getFullYear()}/${String(stats.total + i + 1).padStart(3, '0')}`,
+      firstName: row.firstName || '',
+      lastName: row.lastName || '',
+      middleName: row.middleName || '',
+      gender: row.gender as 'Male' | 'Female',
+      dateOfBirth: row.dateOfBirth || '',
+      placeOfBirth: row.placeOfBirth || '',
+      nationality: row.nationality || 'Nigerian',
+      stateOfOrigin: row.stateOfOrigin || '',
+      lga: row.lga || '',
+      religion: row.religion || '',
+      language: row.language || 'English',
+      address: row.address || '',
+      phone: row.phone || '',
+      email: row.email || '',
+      photo: null,
+      className: row.className || '',
+      department: row.department || '',
+      admissionDate: new Date().toISOString().split('T')[0],
+      admissionNumber: row.admissionNumber || '',
+      status: 'active' as const,
+      previousSchool: row.previousSchool || '',
+      guardians: [],
+      medicalRecord: { id: `m_${Date.now()}_${i}`, bloodGroup: '', genotype: '', allergies: [], conditions: [], medications: [], emergencyContact: '', emergencyPhone: '', lastCheckupDate: '', notes: '' },
+      documents: [],
+      academicRecords: [],
+      paymentHistory: [],
+      attendancePercentage: 0,
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
+      lastModifiedBy: 'Import',
+    }));
+    addStudents(newStudents);
+    addAuditLog({ staffName: 'Current User', staffRole: 'Admin', action: 'Bulk import', details: `Imported ${newStudents.length} student records from CSV`, category: 'access' });
+  };
+
   const resetFilters = () => {
     setFilters({ search: '', status: 'all', className: '', department: '', gender: '', sortBy: 'name', sortOrder: 'asc' });
   };
@@ -138,16 +190,13 @@ const StudentTable = () => {
         </div>
         <div className="flex gap-2">
           <Button variant="outline" size="sm" onClick={() => setShowFilters(!showFilters)}>
-            <Filter className="h-4 w-4 mr-2" />
-            Filters
+            <Filter className="h-4 w-4 mr-2" />Filters
           </Button>
           <Button variant="outline" size="sm" onClick={handleExport}>
-            <Download className="h-4 w-4 mr-2" />
-            Export
+            <Download className="h-4 w-4 mr-2" />Export
           </Button>
-          <Button variant="outline" size="sm" onClick={() => toast.info('CSV/Excel import coming soon')}>
-            <Upload className="h-4 w-4 mr-2" />
-            Import
+          <Button variant="outline" size="sm" onClick={() => setImportOpen(true)}>
+            <Upload className="h-4 w-4 mr-2" />Import
           </Button>
         </div>
       </div>
@@ -198,7 +247,7 @@ const StudentTable = () => {
 
       {/* Results Info */}
       <div className="flex items-center justify-between text-sm text-muted-foreground">
-        <span>Showing {filteredStudents.length} of {stats.total} students</span>
+        <span>Showing {(currentPage - 1) * ITEMS_PER_PAGE + 1}-{Math.min(currentPage * ITEMS_PER_PAGE, filteredStudents.length)} of {filteredStudents.length} students</span>
       </div>
 
       {/* Table */}
@@ -227,7 +276,7 @@ const StudentTable = () => {
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {filteredStudents.map(student => (
+                {paginatedStudents.map(student => (
                   <TableRow key={student.id} className="cursor-pointer hover:bg-muted/50" onClick={() => openProfile(student)}>
                     <TableCell className="font-mono text-xs">{student.studentId}</TableCell>
                     <TableCell>
@@ -256,9 +305,7 @@ const StudentTable = () => {
                       </div>
                     </TableCell>
                     <TableCell>
-                      <Badge variant="outline" className={statusColors[student.status]}>
-                        {student.status}
-                      </Badge>
+                      <Badge variant="outline" className={statusColors[student.status]}>{student.status}</Badge>
                     </TableCell>
                     <TableCell>
                       <div className="flex gap-1" onClick={e => e.stopPropagation()}>
@@ -279,8 +326,49 @@ const StudentTable = () => {
               </TableBody>
             </Table>
           </div>
+
+          {/* Pagination */}
+          {totalPages > 1 && (
+            <div className="flex items-center justify-between px-4 py-3 border-t">
+              <p className="text-xs text-muted-foreground">Page {currentPage} of {totalPages}</p>
+              <div className="flex gap-1">
+                <Button variant="outline" size="icon" className="h-8 w-8" disabled={currentPage === 1} onClick={() => setCurrentPage(p => p - 1)}>
+                  <ChevronLeft className="h-4 w-4" />
+                </Button>
+                {Array.from({ length: Math.min(totalPages, 5) }, (_, i) => {
+                  let page: number;
+                  if (totalPages <= 5) {
+                    page = i + 1;
+                  } else if (currentPage <= 3) {
+                    page = i + 1;
+                  } else if (currentPage >= totalPages - 2) {
+                    page = totalPages - 4 + i;
+                  } else {
+                    page = currentPage - 2 + i;
+                  }
+                  return (
+                    <Button
+                      key={page}
+                      variant={currentPage === page ? "default" : "outline"}
+                      size="icon"
+                      className="h-8 w-8"
+                      onClick={() => setCurrentPage(page)}
+                    >
+                      {page}
+                    </Button>
+                  );
+                })}
+                <Button variant="outline" size="icon" className="h-8 w-8" disabled={currentPage === totalPages} onClick={() => setCurrentPage(p => p + 1)}>
+                  <ChevronRight className="h-4 w-4" />
+                </Button>
+              </div>
+            </div>
+          )}
         </CardContent>
       </Card>
+
+      {/* Import Dialog */}
+      <ImportDialog open={importOpen} onOpenChange={setImportOpen} onImport={handleImport} />
 
       {/* Student Profile Dialog */}
       <Dialog open={profileOpen} onOpenChange={setProfileOpen}>
@@ -407,7 +495,7 @@ const StudentTable = () => {
 
                     {/* Guardians Tab */}
                     <TabsContent value="guardians" className="mt-4 space-y-4">
-                      {selectedStudent.guardians.map(g => (
+                      {selectedStudent.guardians.length > 0 ? selectedStudent.guardians.map(g => (
                         <Card key={g.id}>
                           <CardContent className="p-4">
                             <div className="flex items-center justify-between mb-3">
@@ -426,7 +514,9 @@ const StudentTable = () => {
                             </div>
                           </CardContent>
                         </Card>
-                      ))}
+                      )) : (
+                        <p className="text-center text-muted-foreground py-8">No guardian records available</p>
+                      )}
                     </TabsContent>
 
                     {/* Medical Tab */}
@@ -482,18 +572,16 @@ const StudentTable = () => {
 
                     {/* Academic Tab */}
                     <TabsContent value="academic" className="mt-4 space-y-4">
-                      {selectedStudent.academicRecords.map(record => (
+                      {selectedStudent.academicRecords.length > 0 ? selectedStudent.academicRecords.map(record => (
                         <Card key={record.id}>
-                          <CardHeader className="p-4 pb-2">
-                            <div className="flex items-center justify-between">
-                              <CardTitle className="text-sm">{record.session} - {record.term}</CardTitle>
+                          <CardContent className="p-4">
+                            <div className="flex items-center justify-between mb-3">
+                              <p className="font-semibold text-sm">{record.session} - {record.term}</p>
                               <div className="flex gap-2">
                                 <Badge variant="outline">Avg: {record.average.toFixed(1)}%</Badge>
                                 <Badge variant="outline">Pos: {record.position}/{record.totalStudents}</Badge>
                               </div>
                             </div>
-                          </CardHeader>
-                          <CardContent className="p-4 pt-0">
                             <div className="grid grid-cols-2 md:grid-cols-3 gap-2">
                               {record.subjects.map(subj => (
                                 <div key={subj.name} className="flex items-center justify-between p-2 rounded bg-secondary text-sm">
@@ -508,12 +596,14 @@ const StudentTable = () => {
                             <p className="text-xs text-muted-foreground mt-3 italic">"{record.teacherRemarks}"</p>
                           </CardContent>
                         </Card>
-                      ))}
+                      )) : (
+                        <p className="text-center text-muted-foreground py-8">No academic records available</p>
+                      )}
                     </TabsContent>
 
                     {/* Finance Tab */}
                     <TabsContent value="finance" className="mt-4 space-y-3">
-                      {selectedStudent.paymentHistory.map(p => (
+                      {selectedStudent.paymentHistory.length > 0 ? selectedStudent.paymentHistory.map(p => (
                         <div key={p.id} className="flex items-center justify-between p-3 rounded-lg bg-secondary">
                           <div>
                             <p className="font-medium text-sm">{p.term}</p>
@@ -525,7 +615,9 @@ const StudentTable = () => {
                             <Badge variant="outline" className={p.status === 'paid' ? 'bg-emerald-500/10 text-emerald-600 border-emerald-300' : p.status === 'partial' ? 'bg-amber-500/10 text-amber-600 border-amber-300' : 'bg-red-500/10 text-red-600 border-red-300'}>{p.status}</Badge>
                           </div>
                         </div>
-                      ))}
+                      )) : (
+                        <p className="text-center text-muted-foreground py-8">No payment records available</p>
+                      )}
                     </TabsContent>
 
                     {/* Documents Tab */}
@@ -535,7 +627,7 @@ const StudentTable = () => {
                           <Upload className="h-3.5 w-3.5 mr-1" />Upload Document
                         </Button>
                       </div>
-                      {selectedStudent.documents.map(doc => (
+                      {selectedStudent.documents.length > 0 ? selectedStudent.documents.map(doc => (
                         <div key={doc.id} className="flex items-center justify-between p-3 rounded-lg bg-secondary">
                           <div className="flex items-center gap-3">
                             <FileText className="h-5 w-5 text-primary" />
@@ -546,7 +638,9 @@ const StudentTable = () => {
                           </div>
                           <Button variant="ghost" size="sm"><Download className="h-3.5 w-3.5" /></Button>
                         </div>
-                      ))}
+                      )) : (
+                        <p className="text-center text-muted-foreground py-8">No documents available</p>
+                      )}
                     </TabsContent>
                   </Tabs>
                 </div>

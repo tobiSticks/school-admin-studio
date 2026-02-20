@@ -9,6 +9,7 @@ import { FinanceSettingsTab } from "../components/FinanceSettingsTab";
 import { CommunicationSettingsTab } from "../components/CommunicationSettingsTab";
 import { SecuritySettingsTab } from "../components/SecuritySettingsTab";
 import { ModulesSettingsTab } from "../components/ModulesSettingsTab";
+import { AdmissionSettingsTab } from "../components/AdmissionSettingsTab";
 import { SyncSettings } from "@/components/settings/SyncSettings";
 import { 
   School, 
@@ -20,7 +21,8 @@ import {
   Save,
   RotateCcw,
   Settings,
-  RefreshCw
+  RefreshCw,
+  Hash
 } from "lucide-react";
 import {
   AlertDialog,
@@ -104,7 +106,7 @@ const SettingsPage = () => {
       </div>
 
       <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
-        <TabsList className="grid w-full grid-cols-4 md:grid-cols-7 h-auto gap-1 bg-muted/50 p-1">
+        <TabsList className="grid w-full grid-cols-4 md:grid-cols-8 h-auto gap-1 bg-muted/50 p-1">
           <TabsTrigger 
             value="school" 
             className="flex flex-col sm:flex-row items-center gap-1 sm:gap-2 py-2 px-2 text-xs sm:text-sm"
@@ -118,6 +120,13 @@ const SettingsPage = () => {
           >
             <GraduationCap className="h-4 w-4 shrink-0" />
             <span className="truncate">Academic</span>
+          </TabsTrigger>
+          <TabsTrigger 
+            value="admission" 
+            className="flex flex-col sm:flex-row items-center gap-1 sm:gap-2 py-2 px-2 text-xs sm:text-sm"
+          >
+            <Hash className="h-4 w-4 shrink-0" />
+            <span className="truncate">Admission</span>
           </TabsTrigger>
           <TabsTrigger 
             value="finance" 
@@ -162,6 +171,10 @@ const SettingsPage = () => {
 
         <TabsContent value="academic">
           <AcademicSettingsTab />
+        </TabsContent>
+
+        <TabsContent value="admission">
+          <AdmissionSettingsTab />
         </TabsContent>
 
         <TabsContent value="finance">

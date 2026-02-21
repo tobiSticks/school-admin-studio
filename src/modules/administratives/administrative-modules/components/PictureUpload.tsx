@@ -1,7 +1,13 @@
-import { useState, useRef } from "react";
-import { Camera, Upload, User } from "lucide-react";
+import { useState, useRef, useCallback } from "react";
+import { Camera, Upload, User, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 
 interface PictureUploadProps {
   onImageChange?: (image: string | null) => void;
@@ -9,8 +15,11 @@ interface PictureUploadProps {
 
 const PictureUpload = ({ onImageChange }: PictureUploadProps) => {
   const [image, setImage] = useState<string | null>(null);
+  const [cameraOpen, setCameraOpen] = useState(false);
+  const [stream, setStream] = useState<MediaStream | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
-  const cameraInputRef = useRef<HTMLInputElement>(null);
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const canvasRef = useRef<HTMLCanvasElement>(null);
 
   const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -25,59 +34,137 @@ const PictureUpload = ({ onImageChange }: PictureUploadProps) => {
     }
   };
 
+  const stopCamera = useCallback(() => {
+    if (stream) {
+      stream.getTracks().forEach((track) => track.stop());
+      setStream(null);
+    }
+  }, [stream]);
+
+  const handleOpenCamera = async () => {
+    try {
+      const mediaStream = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: "user", width: 640, height: 480 },
+      });
+      setStream(mediaStream);
+      setCameraOpen(true);
+      // Attach stream after dialog renders
+      setTimeout(() => {
+        if (videoRef.current) {
+          videoRef.current.srcObject = mediaStream;
+        }
+      }, 100);
+    } catch (error) {
+      console.error("Camera access error:", error);
+      // Fallback: open file picker with camera preference
+      if (fileInputRef.current) {
+        fileInputRef.current.setAttribute("capture", "user");
+        fileInputRef.current.click();
+        fileInputRef.current.removeAttribute("capture");
+      }
+    }
+  };
+
+  const handleCapture = () => {
+    if (videoRef.current && canvasRef.current) {
+      const video = videoRef.current;
+      const canvas = canvasRef.current;
+      canvas.width = video.videoWidth;
+      canvas.height = video.videoHeight;
+      const ctx = canvas.getContext("2d");
+      if (ctx) {
+        ctx.drawImage(video, 0, 0);
+        const dataUrl = canvas.toDataURL("image/jpeg", 0.9);
+        setImage(dataUrl);
+        onImageChange?.(dataUrl);
+      }
+    }
+    stopCamera();
+    setCameraOpen(false);
+  };
+
+  const handleCloseCamera = () => {
+    stopCamera();
+    setCameraOpen(false);
+  };
+
   return (
-    <Card className="p-6">
-      <h3 className="text-lg font-semibold mb-4 text-card-foreground">Student Picture</h3>
-      <div className="flex flex-col md:flex-row gap-6 items-start">
-        <div className="flex-shrink-0">
-          <div className="w-48 h-48 border-2 border-dashed border-border rounded-lg flex items-center justify-center bg-muted/30 overflow-hidden">
-            {image ? (
-              <img src={image} alt="Student" className="w-full h-full object-cover" />
-            ) : (
-              <User className="h-20 w-20 text-muted-foreground" />
-            )}
+    <>
+      <Card className="p-6">
+        <h3 className="text-lg font-semibold mb-4 text-card-foreground">Student Picture</h3>
+        <div className="flex flex-col md:flex-row gap-6 items-start">
+          <div className="flex-shrink-0">
+            <div className="w-48 h-48 border-2 border-dashed border-border rounded-lg flex items-center justify-center bg-muted/30 overflow-hidden">
+              {image ? (
+                <img src={image} alt="Student" className="w-full h-full object-cover" />
+              ) : (
+                <User className="h-20 w-20 text-muted-foreground" />
+              )}
+            </div>
+          </div>
+          <div className="flex flex-col gap-3 flex-1">
+            <p className="text-sm text-muted-foreground mb-2">
+              Upload or take a passport-sized photograph of the student
+            </p>
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept="image/*"
+              className="hidden"
+              onChange={handleFileUpload}
+            />
+            <Button
+              type="button"
+              variant="outline"
+              className="w-full md:w-auto"
+              onClick={() => fileInputRef.current?.click()}
+            >
+              <Upload className="mr-2 h-4 w-4" />
+              Upload Picture
+            </Button>
+            <Button
+              type="button"
+              variant="outline"
+              className="w-full md:w-auto"
+              onClick={handleOpenCamera}
+            >
+              <Camera className="mr-2 h-4 w-4" />
+              Take Picture
+            </Button>
           </div>
         </div>
-        <div className="flex flex-col gap-3 flex-1">
-          <p className="text-sm text-muted-foreground mb-2">
-            Upload or take a passport-sized photograph of the student
-          </p>
-          <input
-            ref={fileInputRef}
-            type="file"
-            accept="image/*"
-            className="hidden"
-            onChange={handleFileUpload}
-          />
-          <input
-            ref={cameraInputRef}
-            type="file"
-            accept="image/*"
-            capture="user"
-            className="hidden"
-            onChange={handleFileUpload}
-          />
-          <Button
-            type="button"
-            variant="outline"
-            className="w-full md:w-auto"
-            onClick={() => fileInputRef.current?.click()}
-          >
-            <Upload className="mr-2 h-4 w-4" />
-            Upload Picture
-          </Button>
-          <Button
-            type="button"
-            variant="outline"
-            className="w-full md:w-auto"
-            onClick={() => cameraInputRef.current?.click()}
-          >
-            <Camera className="mr-2 h-4 w-4" />
-            Take Picture
-          </Button>
-        </div>
-      </div>
-    </Card>
+      </Card>
+
+      <Dialog open={cameraOpen} onOpenChange={(open) => !open && handleCloseCamera()}>
+        <DialogContent className="sm:max-w-lg">
+          <DialogHeader>
+            <DialogTitle>Take Picture</DialogTitle>
+          </DialogHeader>
+          <div className="flex flex-col items-center gap-4">
+            <div className="w-full aspect-[4/3] bg-black rounded-lg overflow-hidden">
+              <video
+                ref={videoRef}
+                autoPlay
+                playsInline
+                muted
+                className="w-full h-full object-cover"
+              />
+            </div>
+            <canvas ref={canvasRef} className="hidden" />
+            <div className="flex gap-3">
+              <Button type="button" variant="outline" onClick={handleCloseCamera}>
+                <X className="mr-2 h-4 w-4" />
+                Cancel
+              </Button>
+              <Button type="button" onClick={handleCapture}>
+                <Camera className="mr-2 h-4 w-4" />
+                Capture
+              </Button>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
+    </>
   );
 };
 

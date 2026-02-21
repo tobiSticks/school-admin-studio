@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Settings2, RefreshCw, Eye } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
+import { FormBuilderSettings } from "./FormBuilderSettings";
 
 interface AdmissionNumberConfig {
   prefix: string;
@@ -239,6 +240,8 @@ export const AdmissionSettingsTab = () => {
           </Button>
         </CardContent>
       </Card>
+      {/* Form Builder */}
+      <FormBuilderSettings />
     </div>
   );
 };

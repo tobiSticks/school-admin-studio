@@ -67,6 +67,18 @@ const menuItems = [
   { name: "Analytics", icon: BarChart3, link: "/analytics" },
   { name: "Notifications", icon: Bell, link: "/notifications" },
   {
+    name: "User Management",
+    icon: Users,
+    dropdown: [
+      { name: "User Registration", link: "/user-management/registration" },
+      { name: "Role-Based Access Control", link: "/user-management/rbac" },
+      { name: "User Profile Management", link: "/user-management/profiles" },
+      { name: "User Activity Monitoring", link: "/user-management/activity" },
+      { name: "Password Management", link: "/user-management/passwords" },
+      { name: "User Deactivation/Activation", link: "/user-management/status" },
+    ],
+  },
+  {
     name: "Administrative Modules",
     icon: UserCog,
     dropdown: [

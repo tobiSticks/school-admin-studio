@@ -1,4 +1,4 @@
-import { useState, useRef, useCallback } from "react";
+import { useState, useRef, useCallback, useEffect } from "react";
 import { Camera, Upload, User, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -41,6 +41,13 @@ const PictureUpload = ({ onImageChange }: PictureUploadProps) => {
     }
   }, [stream]);
 
+  // Attach stream to video element whenever both are available
+  useEffect(() => {
+    if (cameraOpen && stream && videoRef.current) {
+      videoRef.current.srcObject = stream;
+    }
+  }, [cameraOpen, stream]);
+
   const handleOpenCamera = async () => {
     try {
       const mediaStream = await navigator.mediaDevices.getUserMedia({
@@ -48,15 +55,8 @@ const PictureUpload = ({ onImageChange }: PictureUploadProps) => {
       });
       setStream(mediaStream);
       setCameraOpen(true);
-      // Attach stream after dialog renders
-      setTimeout(() => {
-        if (videoRef.current) {
-          videoRef.current.srcObject = mediaStream;
-        }
-      }, 100);
     } catch (error) {
       console.error("Camera access error:", error);
-      // Fallback: open file picker with camera preference
       if (fileInputRef.current) {
         fileInputRef.current.setAttribute("capture", "user");
         fileInputRef.current.click();
@@ -143,7 +143,12 @@ const PictureUpload = ({ onImageChange }: PictureUploadProps) => {
           <div className="flex flex-col items-center gap-4">
             <div className="w-full aspect-[4/3] bg-black rounded-lg overflow-hidden">
               <video
-                ref={videoRef}
+                ref={(el) => {
+                  videoRef.current = el;
+                  if (el && stream) {
+                    el.srcObject = stream;
+                  }
+                }}
                 autoPlay
                 playsInline
                 muted

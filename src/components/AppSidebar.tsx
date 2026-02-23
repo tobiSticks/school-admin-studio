@@ -71,6 +71,7 @@ const menuItems = [
     icon: Users,
     dropdown: [
       { name: "User Registration", link: "/user-management/registration" },
+      { name: "Staff Documentation", link: "/user-management/staff-documentation" },
       { name: "Role-Based Access Control", link: "/user-management/rbac" },
       { name: "User Profile Management", link: "/user-management/profiles" },
       { name: "User Activity Monitoring", link: "/user-management/activity" },

@@ -21,6 +21,7 @@ import { PaymentGatewayProvider, PaymentGatewayPage } from "./modules/payment-ga
 import LogoManagerPage from "./modules/logo-manager/pages/LogoManagerPage";
 import { NotificationProvider, NotificationPage } from "./modules/notifications";
 import UserRegistration from "./pages/user-management/UserRegistration";
+import StaffDocumentation from "./pages/user-management/StaffDocumentation";
 import AssignmentDashboard from "@/modules/academic-modules/assignment-module/pages/Dashboard";
 import { ExamDashboard } from "@/modules/academic-modules";
 import { ResultsDashboard } from "@/modules/academic-modules";
@@ -451,6 +452,7 @@ const App = () => {
 
                       {/* User Management */}
                       <Route path="/user-management/registration" element={<DashboardLayout><UserRegistration /></DashboardLayout>} />
+                      <Route path="/user-management/staff-documentation" element={<DashboardLayout><StaffDocumentation /></DashboardLayout>} />
 
                       {/* User Portals - Protected by PortalProtectedRoute */}
                       <Route path="/communication/parent-portal" element={

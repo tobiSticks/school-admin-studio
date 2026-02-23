@@ -41,7 +41,8 @@ serve(async (req) => {
     const { data: isSuperAdmin } = await supabaseAdmin.rpc("is_super_admin", { _user_id: caller.id });
     
     const body = await req.json();
-    const { email, password, full_name, portal_role, school_id } = body;
+    const { email, password, full_name, portal_role } = body;
+    let school_id = body.school_id || null;
 
     if (!email || !password || !full_name || !portal_role) {
       return new Response(JSON.stringify({ error: "Missing required fields: email, password, full_name, portal_role" }), {
@@ -50,10 +51,15 @@ serve(async (req) => {
       });
     }
 
-    // If not super admin, check school admin
+    // If not super admin, auto-detect school and verify admin
     if (!isSuperAdmin) {
+      // Auto-detect school_id from caller's assignments
       if (!school_id) {
-        return new Response(JSON.stringify({ error: "School ID required for non-super-admin" }), {
+        const { data: callerSchool } = await supabaseAdmin.rpc("get_user_school_id", { _user_id: caller.id });
+        school_id = callerSchool;
+      }
+      if (!school_id) {
+        return new Response(JSON.stringify({ error: "Could not determine your school. Please contact a super admin." }), {
           status: 403,
           headers: { ...corsHeaders, "Content-Type": "application/json" },
         });

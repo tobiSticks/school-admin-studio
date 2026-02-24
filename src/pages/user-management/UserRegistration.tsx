@@ -34,7 +34,9 @@ const PORTAL_ROLES = [
 ] as const;
 
 const registrationSchema = z.object({
-  full_name: z.string().trim().min(2, "Name must be at least 2 characters").max(100),
+  first_name: z.string().trim().min(2, "First name must be at least 2 characters").max(50),
+  middle_name: z.string().trim().max(50).optional().or(z.literal("")),
+  surname: z.string().trim().min(2, "Surname must be at least 2 characters").max(50),
   email: z.string().trim().email("Invalid email address").max(255),
   password: z.string().min(8, "Password must be at least 8 characters").max(72),
   portal_role: z.string().min(1, "Please select a role"),
@@ -51,7 +53,7 @@ export default function UserRegistration() {
 
   const form = useForm<RegistrationForm>({
     resolver: zodResolver(registrationSchema),
-    defaultValues: { full_name: "", email: "", password: "", portal_role: "" },
+    defaultValues: { first_name: "", middle_name: "", surname: "", email: "", password: "", portal_role: "" },
   });
 
   // Fetch registered portal users
@@ -98,11 +100,15 @@ export default function UserRegistration() {
       const { data: { session } } = await supabase.auth.getSession();
       if (!session) throw new Error("You must be logged in");
 
+      const fullName = [values.first_name, values.middle_name, values.surname]
+        .filter(Boolean)
+        .join(" ");
+
       const response = await supabase.functions.invoke("register-user", {
           body: {
           email: values.email,
           password: values.password,
-          full_name: values.full_name,
+          full_name: fullName,
           portal_role: values.portal_role,
         },
       });
@@ -172,17 +178,41 @@ export default function UserRegistration() {
             </DialogHeader>
             <Form {...form}>
               <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4 pt-2">
-                <FormField
-                  control={form.control}
-                  name="full_name"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel className="flex items-center gap-1.5"><User className="h-3.5 w-3.5" /> Full Name</FormLabel>
-                      <FormControl><Input placeholder="e.g. Adebayo Johnson" {...field} /></FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                  <FormField
+                    control={form.control}
+                    name="first_name"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel className="flex items-center gap-1.5"><User className="h-3.5 w-3.5" /> First Name</FormLabel>
+                        <FormControl><Input placeholder="e.g. Adebayo" {...field} /></FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <FormField
+                    control={form.control}
+                    name="middle_name"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Middle Name <span className="text-muted-foreground text-xs">(optional)</span></FormLabel>
+                        <FormControl><Input placeholder="e.g. Oluwa" {...field} /></FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <FormField
+                    control={form.control}
+                    name="surname"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Surname</FormLabel>
+                        <FormControl><Input placeholder="e.g. Johnson" {...field} /></FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                </div>
                 <FormField
                   control={form.control}
                   name="email"

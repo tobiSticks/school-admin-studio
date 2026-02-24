@@ -14,6 +14,53 @@ export type Database = {
   }
   public: {
     Tables: {
+      document_audit_logs: {
+        Row: {
+          action: string
+          details: Json | null
+          entity_id: string | null
+          entity_type: string
+          id: string
+          ip_address: string | null
+          performed_at: string
+          performed_by: string
+          performer_name: string
+          school_id: string
+        }
+        Insert: {
+          action: string
+          details?: Json | null
+          entity_id?: string | null
+          entity_type: string
+          id?: string
+          ip_address?: string | null
+          performed_at?: string
+          performed_by: string
+          performer_name: string
+          school_id: string
+        }
+        Update: {
+          action?: string
+          details?: Json | null
+          entity_id?: string | null
+          entity_type?: string
+          id?: string
+          ip_address?: string | null
+          performed_at?: string
+          performed_by?: string
+          performer_name?: string
+          school_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "document_audit_logs_school_id_fkey"
+            columns: ["school_id"]
+            isOneToOne: false
+            referencedRelation: "schools"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       holidays: {
         Row: {
           created_at: string
@@ -268,13 +315,16 @@ export type Database = {
           file_size: number | null
           file_url: string | null
           id: string
+          is_latest: boolean | null
           issue_date: string | null
           issuing_authority: string | null
           notes: string | null
+          parent_document_id: string | null
           school_id: string
           status: string
           updated_at: string
           user_id: string
+          version: number | null
         }
         Insert: {
           created_at?: string
@@ -287,13 +337,16 @@ export type Database = {
           file_size?: number | null
           file_url?: string | null
           id?: string
+          is_latest?: boolean | null
           issue_date?: string | null
           issuing_authority?: string | null
           notes?: string | null
+          parent_document_id?: string | null
           school_id: string
           status?: string
           updated_at?: string
           user_id: string
+          version?: number | null
         }
         Update: {
           created_at?: string
@@ -306,17 +359,179 @@ export type Database = {
           file_size?: number | null
           file_url?: string | null
           id?: string
+          is_latest?: boolean | null
           issue_date?: string | null
           issuing_authority?: string | null
           notes?: string | null
+          parent_document_id?: string | null
           school_id?: string
           status?: string
           updated_at?: string
           user_id?: string
+          version?: number | null
         }
         Relationships: [
           {
+            foreignKeyName: "staff_documents_parent_document_id_fkey"
+            columns: ["parent_document_id"]
+            isOneToOne: false
+            referencedRelation: "staff_documents"
+            referencedColumns: ["id"]
+          },
+          {
             foreignKeyName: "staff_documents_school_id_fkey"
+            columns: ["school_id"]
+            isOneToOne: false
+            referencedRelation: "schools"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      staff_profiles: {
+        Row: {
+          alternate_phone: string | null
+          bank_account_number: string | null
+          bank_name: string | null
+          blood_group: string | null
+          course_of_study: string | null
+          created_at: string
+          created_by: string
+          date_of_birth: string | null
+          date_of_confirmation: string | null
+          date_of_employment: string | null
+          department: string | null
+          designation: string | null
+          employment_type: string | null
+          first_name: string
+          gender: string | null
+          genotype: string | null
+          highest_qualification: string | null
+          id: string
+          institution: string | null
+          lga: string | null
+          marital_status: string | null
+          middle_name: string | null
+          nationality: string | null
+          nhf_id: string | null
+          nok_address: string | null
+          nok_email: string | null
+          nok_name: string | null
+          nok_phone: string | null
+          nok_relationship: string | null
+          pension_id: string | null
+          personal_email: string | null
+          phone: string | null
+          photo_url: string | null
+          professional_body: string | null
+          religion: string | null
+          residential_address: string | null
+          salary_grade: string | null
+          school_id: string
+          staff_id_number: string | null
+          state_of_origin: string | null
+          surname: string
+          tax_id: string | null
+          updated_at: string
+          user_id: string
+          year_of_graduation: string | null
+        }
+        Insert: {
+          alternate_phone?: string | null
+          bank_account_number?: string | null
+          bank_name?: string | null
+          blood_group?: string | null
+          course_of_study?: string | null
+          created_at?: string
+          created_by: string
+          date_of_birth?: string | null
+          date_of_confirmation?: string | null
+          date_of_employment?: string | null
+          department?: string | null
+          designation?: string | null
+          employment_type?: string | null
+          first_name: string
+          gender?: string | null
+          genotype?: string | null
+          highest_qualification?: string | null
+          id?: string
+          institution?: string | null
+          lga?: string | null
+          marital_status?: string | null
+          middle_name?: string | null
+          nationality?: string | null
+          nhf_id?: string | null
+          nok_address?: string | null
+          nok_email?: string | null
+          nok_name?: string | null
+          nok_phone?: string | null
+          nok_relationship?: string | null
+          pension_id?: string | null
+          personal_email?: string | null
+          phone?: string | null
+          photo_url?: string | null
+          professional_body?: string | null
+          religion?: string | null
+          residential_address?: string | null
+          salary_grade?: string | null
+          school_id: string
+          staff_id_number?: string | null
+          state_of_origin?: string | null
+          surname: string
+          tax_id?: string | null
+          updated_at?: string
+          user_id: string
+          year_of_graduation?: string | null
+        }
+        Update: {
+          alternate_phone?: string | null
+          bank_account_number?: string | null
+          bank_name?: string | null
+          blood_group?: string | null
+          course_of_study?: string | null
+          created_at?: string
+          created_by?: string
+          date_of_birth?: string | null
+          date_of_confirmation?: string | null
+          date_of_employment?: string | null
+          department?: string | null
+          designation?: string | null
+          employment_type?: string | null
+          first_name?: string
+          gender?: string | null
+          genotype?: string | null
+          highest_qualification?: string | null
+          id?: string
+          institution?: string | null
+          lga?: string | null
+          marital_status?: string | null
+          middle_name?: string | null
+          nationality?: string | null
+          nhf_id?: string | null
+          nok_address?: string | null
+          nok_email?: string | null
+          nok_name?: string | null
+          nok_phone?: string | null
+          nok_relationship?: string | null
+          pension_id?: string | null
+          personal_email?: string | null
+          phone?: string | null
+          photo_url?: string | null
+          professional_body?: string | null
+          religion?: string | null
+          residential_address?: string | null
+          salary_grade?: string | null
+          school_id?: string
+          staff_id_number?: string | null
+          state_of_origin?: string | null
+          surname?: string
+          tax_id?: string | null
+          updated_at?: string
+          user_id?: string
+          year_of_graduation?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "staff_profiles_school_id_fkey"
             columns: ["school_id"]
             isOneToOne: false
             referencedRelation: "schools"

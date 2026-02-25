@@ -563,6 +563,71 @@ export type Database = {
         }
         Relationships: []
       }
+      user_activity_logs: {
+        Row: {
+          action: string
+          action_category: string
+          details: Json | null
+          entity_id: string | null
+          entity_type: string | null
+          id: string
+          ip_address: string | null
+          page_url: string | null
+          performed_at: string
+          portal: string | null
+          school_id: string
+          session_id: string | null
+          user_agent: string | null
+          user_id: string
+          user_name: string
+          user_role: string | null
+        }
+        Insert: {
+          action: string
+          action_category?: string
+          details?: Json | null
+          entity_id?: string | null
+          entity_type?: string | null
+          id?: string
+          ip_address?: string | null
+          page_url?: string | null
+          performed_at?: string
+          portal?: string | null
+          school_id: string
+          session_id?: string | null
+          user_agent?: string | null
+          user_id: string
+          user_name: string
+          user_role?: string | null
+        }
+        Update: {
+          action?: string
+          action_category?: string
+          details?: Json | null
+          entity_id?: string | null
+          entity_type?: string | null
+          id?: string
+          ip_address?: string | null
+          page_url?: string | null
+          performed_at?: string
+          portal?: string | null
+          school_id?: string
+          session_id?: string | null
+          user_agent?: string | null
+          user_id?: string
+          user_name?: string
+          user_role?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "user_activity_logs_school_id_fkey"
+            columns: ["school_id"]
+            isOneToOne: false
+            referencedRelation: "schools"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       user_portal_roles: {
         Row: {
           created_at: string

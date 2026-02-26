@@ -1,4 +1,4 @@
-import { Activity, Download, RefreshCw } from "lucide-react";
+import { Activity, Download, RefreshCw, LayoutDashboard, Table2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -6,6 +6,7 @@ import { ActivityStatsCards } from "./activity-monitoring/ActivityStatsCards";
 import { ActivityFiltersBar } from "./activity-monitoring/ActivityFiltersBar";
 import { ActivityLogTable } from "./activity-monitoring/ActivityLogTable";
 import { LiveActivityFeed } from "./activity-monitoring/LiveActivityFeed";
+import { OnlineUsersPanel } from "./activity-monitoring/OnlineUsersPanel";
 import { useActivityMonitoring } from "./activity-monitoring/useActivityMonitoring";
 
 const UserActivityMonitoring = () => {
@@ -23,7 +24,7 @@ const UserActivityMonitoring = () => {
   } = useActivityMonitoring();
 
   return (
-    <div className="space-y-6 p-4 md:p-6 max-w-[1400px] mx-auto">
+    <div className="space-y-4 p-4 md:p-6 max-w-[1600px] mx-auto">
       {/* Header */}
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div className="flex items-center gap-3">
@@ -31,17 +32,13 @@ const UserActivityMonitoring = () => {
             <Activity className="h-6 w-6 text-primary" />
           </div>
           <div>
-            <h1 className="text-2xl font-bold text-foreground">User Activity Monitoring</h1>
+            <h1 className="text-2xl font-bold text-foreground">Activity Monitor</h1>
             <p className="text-sm text-muted-foreground">
-              Track and audit all user activities across every portal in real-time
+              Real-time user activity across all portals
             </p>
           </div>
         </div>
         <div className="flex gap-2">
-          <Button variant="outline" size="sm" onClick={fetchLogs} disabled={loading}>
-            <RefreshCw className={`h-4 w-4 mr-1.5 ${loading ? "animate-spin" : ""}`} />
-            Refresh
-          </Button>
           <Button variant="outline" size="sm" onClick={exportToCSV} disabled={logs.length === 0}>
             <Download className="h-4 w-4 mr-1.5" />
             Export CSV
@@ -49,20 +46,45 @@ const UserActivityMonitoring = () => {
         </div>
       </div>
 
-      {/* Stats */}
-      <ActivityStatsCards logs={logs} totalCount={totalCount} />
+      {/* Real-time Stats */}
+      <ActivityStatsCards />
 
-      {/* Tabs */}
-      <Tabs defaultValue="logs" className="space-y-4">
+      {/* Main Content */}
+      <Tabs defaultValue="dashboard" className="space-y-4">
         <TabsList>
-          <TabsTrigger value="logs">Activity Logs</TabsTrigger>
-          <TabsTrigger value="live">Live Feed</TabsTrigger>
+          <TabsTrigger value="dashboard" className="gap-1.5">
+            <LayoutDashboard className="h-3.5 w-3.5" />
+            Live Dashboard
+          </TabsTrigger>
+          <TabsTrigger value="logs" className="gap-1.5">
+            <Table2 className="h-3.5 w-3.5" />
+            Search & Filter
+          </TabsTrigger>
         </TabsList>
+
+        <TabsContent value="dashboard" className="space-y-4">
+          <div className="grid grid-cols-1 lg:grid-cols-4 gap-4" style={{ minHeight: "600px" }}>
+            {/* Live Feed - takes 3/4 width */}
+            <div className="lg:col-span-3">
+              <LiveActivityFeed maxItems={100} />
+            </div>
+            {/* Online Users Sidebar */}
+            <div className="lg:col-span-1">
+              <OnlineUsersPanel />
+            </div>
+          </div>
+        </TabsContent>
 
         <TabsContent value="logs" className="space-y-4">
           <Card className="border-border">
             <CardHeader className="pb-3">
-              <CardTitle className="text-base">Filters</CardTitle>
+              <div className="flex items-center justify-between">
+                <CardTitle className="text-base">Filters</CardTitle>
+                <Button variant="outline" size="sm" onClick={fetchLogs} disabled={loading}>
+                  <RefreshCw className={`h-4 w-4 mr-1.5 ${loading ? "animate-spin" : ""}`} />
+                  Refresh
+                </Button>
+              </div>
             </CardHeader>
             <CardContent>
               <ActivityFiltersBar filters={filters} onFilterChange={setFilters} />
@@ -77,10 +99,6 @@ const UserActivityMonitoring = () => {
             pageSize={pageSize}
             onPageChange={setPage}
           />
-        </TabsContent>
-
-        <TabsContent value="live">
-          <LiveActivityFeed />
         </TabsContent>
       </Tabs>
     </div>

@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { Users, User, Circle } from "lucide-react";
+import { Users, User, Circle, Globe, Monitor } from "lucide-react";
+import { formatDistanceToNow } from "date-fns";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { ScrollArea } from "@/components/ui/scroll-area";
@@ -12,7 +13,22 @@ interface ActiveUser {
   portal: string | null;
   last_action: string;
   last_seen: string;
+  page_url: string | null;
+  action_category: string;
 }
+
+const formatPageUrl = (url: string | null): string => {
+  if (!url) return "";
+  // Extract meaningful page name from URL path
+  const path = url.replace(/^https?:\/\/[^/]+/, "");
+  const segments = path.split("/").filter(Boolean);
+  if (segments.length === 0) return "Dashboard";
+  // Convert last segment to readable name
+  return segments
+    .slice(-2)
+    .map((s) => s.replace(/-/g, " ").replace(/\b\w/g, (c) => c.toUpperCase()))
+    .join(" › ");
+};
 
 export const OnlineUsersPanel = () => {
   const [activeUsers, setActiveUsers] = useState<ActiveUser[]>([]);
@@ -22,7 +38,7 @@ export const OnlineUsersPanel = () => {
 
     const { data } = await supabase
       .from("user_activity_logs")
-      .select("user_id, user_name, user_role, portal, action, performed_at")
+      .select("user_id, user_name, user_role, portal, action, action_category, page_url, performed_at")
       .gte("performed_at", fiveMinutesAgo)
       .order("performed_at", { ascending: false })
       .limit(200);
@@ -39,6 +55,8 @@ export const OnlineUsersPanel = () => {
             portal: log.portal,
             last_action: log.action,
             last_seen: log.performed_at,
+            page_url: log.page_url,
+            action_category: log.action_category,
           });
         }
       });
@@ -96,15 +114,26 @@ export const OnlineUsersPanel = () => {
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-1.5">
                         <span className="text-sm font-medium text-foreground truncate">{user.user_name}</span>
-                      </div>
-                      <div className="flex items-center gap-1.5">
                         {user.portal && (
                           <Badge variant="outline" className="text-[9px] px-1 py-0 h-3.5">
                             {user.portal}
                           </Badge>
                         )}
+                      </div>
+                      {user.page_url && (
+                        <div className="flex items-center gap-1 mt-0.5">
+                          <Monitor className="h-2.5 w-2.5 text-primary/60 shrink-0" />
+                          <span className="text-[11px] text-primary/80 font-medium truncate">
+                            {formatPageUrl(user.page_url)}
+                          </span>
+                        </div>
+                      )}
+                      <div className="flex items-center gap-1.5 mt-0.5">
                         <span className="text-[10px] text-muted-foreground truncate">
                           {user.last_action}
+                        </span>
+                        <span className="text-[9px] text-muted-foreground/60">
+                          · {formatDistanceToNow(new Date(user.last_seen), { addSuffix: true })}
                         </span>
                       </div>
                     </div>

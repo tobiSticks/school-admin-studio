@@ -181,17 +181,19 @@ export const LiveActivityFeed = ({ maxItems = 50, compact = false, onNewActivity
                         </span>
                         <p className="text-sm text-foreground/80">{log.action}</p>
                       </div>
+                      {log.page_url && (
+                        <div className="flex items-center gap-1 mt-0.5">
+                          <Globe className="h-2.5 w-2.5 text-primary/60 shrink-0" />
+                          <span className="text-[11px] text-primary/70 font-medium truncate max-w-[300px]">
+                            {log.page_url.replace(/^https?:\/\/[^/]+/, "")}
+                          </span>
+                        </div>
+                      )}
                       <div className="flex items-center gap-3 mt-1">
                         <span className="text-[10px] text-muted-foreground flex items-center gap-1">
                           <Clock className="h-2.5 w-2.5" />
                           {formatDistanceToNow(new Date(log.performed_at), { addSuffix: true })}
                         </span>
-                        {log.page_url && !compact && (
-                          <span className="text-[10px] text-muted-foreground flex items-center gap-1 truncate max-w-[200px]">
-                            <Globe className="h-2.5 w-2.5 shrink-0" />
-                            {log.page_url}
-                          </span>
-                        )}
                         {log.action_category !== "general" && (
                           <Badge variant="outline" className="text-[9px] px-1 py-0 h-4">
                             {CATEGORY_LABELS[log.action_category] || log.action_category}

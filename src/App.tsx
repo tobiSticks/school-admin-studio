@@ -54,6 +54,7 @@ import MultiRoleIndex from "@/modules/multi-role-management/pages/Index";
 import { MySchoolsOverview } from "@/components/schools/MySchoolsOverview";
 
 import PromotionIndex from "./modules/promotion/pages/Index";
+import DepartmentManagement from "./modules/department-management/pages/DepartmentManagement";
 import GradesView from "./modules/promotion/pages/GradesView";
 import { SchoolShopDashboard } from "./modules/school-shop";
 
@@ -452,6 +453,7 @@ const App = () => {
                       <Route path="/payment-gateway" element={<DashboardLayout><PaymentGatewayPage /></DashboardLayout>} />
                       <Route path="/payment-gateways" element={<DashboardLayout><PaymentGatewayPage /></DashboardLayout>} />
                       <Route path="/notifications" element={<DashboardLayout><NotificationProvider><NotificationPage /></NotificationProvider></DashboardLayout>} />
+                      <Route path="/departments" element={<DashboardLayout><DepartmentManagement /></DashboardLayout>} />
 
                       {/* User Management */}
                       <Route path="/user-management/registration" element={<DashboardLayout><UserRegistration /></DashboardLayout>} />

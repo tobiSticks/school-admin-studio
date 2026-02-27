@@ -14,6 +14,104 @@ export type Database = {
   }
   public: {
     Tables: {
+      department_members: {
+        Row: {
+          department_id: string
+          designation: string | null
+          id: string
+          joined_at: string
+          role_in_department: string | null
+          school_id: string
+          staff_name: string
+          user_id: string
+        }
+        Insert: {
+          department_id: string
+          designation?: string | null
+          id?: string
+          joined_at?: string
+          role_in_department?: string | null
+          school_id: string
+          staff_name: string
+          user_id: string
+        }
+        Update: {
+          department_id?: string
+          designation?: string | null
+          id?: string
+          joined_at?: string
+          role_in_department?: string | null
+          school_id?: string
+          staff_name?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "department_members_department_id_fkey"
+            columns: ["department_id"]
+            isOneToOne: false
+            referencedRelation: "departments"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "department_members_school_id_fkey"
+            columns: ["school_id"]
+            isOneToOne: false
+            referencedRelation: "schools"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      departments: {
+        Row: {
+          color: string | null
+          created_at: string
+          created_by: string
+          description: string | null
+          hod_name: string | null
+          hod_user_id: string | null
+          id: string
+          is_active: boolean
+          name: string
+          school_id: string
+          updated_at: string
+        }
+        Insert: {
+          color?: string | null
+          created_at?: string
+          created_by: string
+          description?: string | null
+          hod_name?: string | null
+          hod_user_id?: string | null
+          id?: string
+          is_active?: boolean
+          name: string
+          school_id: string
+          updated_at?: string
+        }
+        Update: {
+          color?: string | null
+          created_at?: string
+          created_by?: string
+          description?: string | null
+          hod_name?: string | null
+          hod_user_id?: string | null
+          id?: string
+          is_active?: boolean
+          name?: string
+          school_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "departments_school_id_fkey"
+            columns: ["school_id"]
+            isOneToOne: false
+            referencedRelation: "schools"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       document_audit_logs: {
         Row: {
           action: string

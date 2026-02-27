@@ -66,6 +66,7 @@ const menuItems = [
   { name: "Wallet", icon: Wallet, link: "/wallet" },
   { name: "Analytics", icon: BarChart3, link: "/analytics" },
   { name: "Notifications", icon: Bell, link: "/notifications" },
+  { name: "Department", icon: Building2, link: "/departments" },
   {
     name: "User Management",
     icon: Users,

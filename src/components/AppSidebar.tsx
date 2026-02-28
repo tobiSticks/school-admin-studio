@@ -225,7 +225,7 @@ export function AppSidebar() {
                       <CollapsibleContent className="transition-all duration-300">
                         <SidebarMenuSub className="ml-6 mt-1 space-y-0.5 border-l-2 border-sidebar-border/30 pl-3">
                           {item.dropdown.map((subItem) => (
-                            <SidebarMenuSubItem key={subItem.name} className="overflow-hidden">
+                            <SidebarMenuSubItem key={subItem.name}>
                               <SidebarMenuSubButton asChild>
                                 <NavLink
                                   to={subItem.link}

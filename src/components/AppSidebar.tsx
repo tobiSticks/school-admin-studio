@@ -73,7 +73,6 @@ const menuItems = [
     dropdown: [
       { name: "User Registration", link: "/user-management/registration" },
       { name: "Staff Documentation", link: "/user-management/staff-documentation" },
-      { name: "Role-Based Access Control", link: "/user-management/rbac" },
       { name: "User Profile Management", link: "/user-management/profiles" },
       { name: "User Activity Monitoring", link: "/user-management/activity" },
       { name: "Password Management", link: "/user-management/passwords" },
@@ -243,7 +242,7 @@ export function AppSidebar() {
                                       {isActive && (
                                         <div className="absolute left-0 top-1/2 h-4 w-1 -translate-y-1/2 rounded-r-full bg-sidebar-primary animate-pulse" />
                                       )}
-                                      <span className="relative block text-sm transition-all duration-500 ease-in-out group-hover/submenu:whitespace-normal group-hover/submenu:break-words">
+                                      <span className="relative block text-sm whitespace-normal break-words transition-all duration-500 ease-in-out">
                                         {subItem.name}
                                       </span>
                                     </>

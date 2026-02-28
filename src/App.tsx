@@ -186,30 +186,32 @@ import { UserPortalAuthProvider, PortalLoginPage, PortalProtectedRoute } from ".
 
 // --- ADMIN ROUTES ---
 const AdminRoutes = () => (
-  <ParentProvider>
-    <EnrollmentProvider>
-      <Routes>
-        {/* Enrollment & Attendance */}
-        <Route index element={<AdmissionEnrollmentPage />} />
-        <Route path="admission" element={<AdmissionEnrollmentPage />} />
-        <Route path="student-list" element={<StudentListPage />} />
-        <Route path="parent-database" element={<ParentDatabasePage />} />
-        <Route path="attendance" element={<StudentAttendancePage />} />
+  <StudentInfoProvider>
+    <ParentProvider>
+      <EnrollmentProvider>
+        <Routes>
+          {/* Enrollment & Attendance */}
+          <Route index element={<AdmissionEnrollmentPage />} />
+          <Route path="admission" element={<AdmissionEnrollmentPage />} />
+          <Route path="student-list" element={<StudentListPage />} />
+          <Route path="parent-database" element={<ParentDatabasePage />} />
+          <Route path="attendance" element={<StudentAttendancePage />} />
 
-        {/* Student Info Subroutes - wrapped in provider */}
-        <Route path="student-info" element={<StudentInfoProvider><StudentDashboard /></StudentInfoProvider>} />
-        <Route path="student-info/classes" element={<StudentInfoProvider><StudentClasses /></StudentInfoProvider>} />
-        <Route path="student-info/logs" element={<StudentInfoProvider><StudentLogs /></StudentInfoProvider>} />
-        <Route path="student-info/list" element={<StudentInfoProvider><StudentList /></StudentInfoProvider>} />
-        <Route path="student-info/*" element={<StudentNotFound />} />
+          {/* Student Info Subroutes - provider is now at top level */}
+          <Route path="student-info" element={<StudentDashboard />} />
+          <Route path="student-info/classes" element={<StudentClasses />} />
+          <Route path="student-info/logs" element={<StudentLogs />} />
+          <Route path="student-info/list" element={<StudentList />} />
+          <Route path="student-info/*" element={<StudentNotFound />} />
 
-        {/* Staff Management */}
-        <Route path="staff" element={<StaffManagementPage />} />
+          {/* Staff Management */}
+          <Route path="staff" element={<StaffManagementPage />} />
 
-        <Route path="*" element={<NotFound />} />
-      </Routes>
-    </EnrollmentProvider>
-  </ParentProvider>
+          <Route path="*" element={<NotFound />} />
+        </Routes>
+      </EnrollmentProvider>
+    </ParentProvider>
+  </StudentInfoProvider>
 );
 
 // --- ACADEMIC ROUTES ---

@@ -3,12 +3,6 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
-import {
   AlertDialog,
   AlertDialogAction,
   AlertDialogCancel,
@@ -21,7 +15,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { FileText, Download, Pen, Trash2, Eye, Clock, CheckCircle2, FileIcon } from "lucide-react";
 import { format } from "date-fns";
-import { SignaturePad } from "./SignaturePad";
+import { DocumentViewer } from "./DocumentViewer";
 import type { EasySignDocument } from "../types";
 
 interface DocumentCardProps {
@@ -33,8 +27,8 @@ interface DocumentCardProps {
 }
 
 export function DocumentCard({ doc, currentUserId, onSign, onDelete, onDownload }: DocumentCardProps) {
-  const [showSign, setShowSign] = useState(false);
-  const [showSigs, setShowSigs] = useState(false);
+  const [showViewer, setShowViewer] = useState(false);
+  const [viewerUrl, setViewerUrl] = useState<string | null>(null);
   const [downloading, setDownloading] = useState(false);
 
   const alreadySigned = doc.signatures?.some((s) => s.signer_id === currentUserId);
@@ -65,14 +59,22 @@ export function DocumentCard({ doc, currentUserId, onSign, onDelete, onDownload 
     setDownloading(false);
   };
 
+  const handleOpenViewer = async () => {
+    const url = await onDownload(doc.file_url);
+    setViewerUrl(url);
+    setShowViewer(true);
+  };
+
   const handleSign = async (sigData: string) => {
-    const ok = await onSign(doc.id, sigData);
-    if (ok) setShowSign(false);
+    return onSign(doc.id, sigData);
   };
 
   return (
     <>
-      <Card className="group hover:shadow-lg transition-all duration-300 border-border/60 hover:border-primary/30">
+      <Card
+        className="group hover:shadow-lg transition-all duration-300 border-border/60 hover:border-primary/30 cursor-pointer"
+        onClick={handleOpenViewer}
+      >
         <CardContent className="p-5">
           <div className="flex items-start gap-4">
             <div className="flex-shrink-0 p-3 rounded-xl bg-muted/50 group-hover:bg-primary/5 transition-colors">
@@ -94,18 +96,16 @@ export function DocumentCard({ doc, currentUserId, onSign, onDelete, onDownload 
             </div>
           </div>
 
-          <div className="flex flex-wrap gap-2 mt-4 pt-3 border-t border-border/40">
+          <div className="flex flex-wrap gap-2 mt-4 pt-3 border-t border-border/40" onClick={(e) => e.stopPropagation()}>
             <Button variant="outline" size="sm" onClick={handleDownload} disabled={downloading}>
               <Download className="h-3.5 w-3.5 mr-1" /> Download
             </Button>
+            <Button variant="outline" size="sm" onClick={handleOpenViewer}>
+              <Eye className="h-3.5 w-3.5 mr-1" /> Open
+            </Button>
             {!alreadySigned && (
-              <Button size="sm" onClick={() => setShowSign(true)} className="bg-primary hover:bg-primary/90">
+              <Button size="sm" onClick={handleOpenViewer} className="bg-primary hover:bg-primary/90">
                 <Pen className="h-3.5 w-3.5 mr-1" /> Sign
-              </Button>
-            )}
-            {sigCount > 0 && (
-              <Button variant="ghost" size="sm" onClick={() => setShowSigs(true)}>
-                <Eye className="h-3.5 w-3.5 mr-1" /> View Signatures
               </Button>
             )}
             {doc.uploaded_by === currentUserId && (
@@ -135,43 +135,16 @@ export function DocumentCard({ doc, currentUserId, onSign, onDelete, onDownload 
         </CardContent>
       </Card>
 
-      {/* Sign Dialog */}
-      <Dialog open={showSign} onOpenChange={setShowSign}>
-        <DialogContent className="sm:max-w-lg">
-          <DialogHeader>
-            <DialogTitle>Sign: {doc.file_name}</DialogTitle>
-          </DialogHeader>
-          <SignaturePad onSave={handleSign} onCancel={() => setShowSign(false)} />
-        </DialogContent>
-      </Dialog>
-
-      {/* View Signatures Dialog */}
-      <Dialog open={showSigs} onOpenChange={setShowSigs}>
-        <DialogContent className="sm:max-w-lg">
-          <DialogHeader>
-            <DialogTitle>Signatures for {doc.file_name}</DialogTitle>
-          </DialogHeader>
-          <div className="space-y-4 max-h-[400px] overflow-y-auto">
-            {doc.signatures?.map((sig) => (
-              <div key={sig.id} className="border rounded-lg p-4 space-y-2">
-                <div className="flex justify-between items-center">
-                  <div>
-                    <p className="font-medium text-foreground">{sig.signer_name}</p>
-                    {sig.signer_email && <p className="text-xs text-muted-foreground">{sig.signer_email}</p>}
-                  </div>
-                  <p className="text-xs text-muted-foreground">
-                    {format(new Date(sig.signed_at), "MMM dd, yyyy h:mm a")}
-                  </p>
-                </div>
-                <img src={sig.signature_data} alt={`Signature by ${sig.signer_name}`} className="max-h-[80px] border rounded" />
-              </div>
-            ))}
-            {(!doc.signatures || doc.signatures.length === 0) && (
-              <p className="text-center text-muted-foreground py-6">No signatures yet</p>
-            )}
-          </div>
-        </DialogContent>
-      </Dialog>
+      {/* Document Viewer */}
+      <DocumentViewer
+        open={showViewer}
+        onClose={() => setShowViewer(false)}
+        fileUrl={viewerUrl}
+        fileName={doc.file_name}
+        onSign={handleSign}
+        alreadySigned={!!alreadySigned}
+        onDownload={handleDownload}
+      />
     </>
   );
 }

@@ -67,7 +67,10 @@ export function useEasySign() {
   };
 
   const uploadDocument = useCallback(async (file: File) => {
-    if (!schoolId || !currentUser) return null;
+    if (!schoolId || !currentUser) {
+      toast({ title: "Upload failed", description: "No school or user context found. Please log in again.", variant: "destructive" });
+      return null;
+    }
 
     const fileExt = file.name.split(".").pop();
     const filePath = `${schoolId}/${Date.now()}-${file.name}`;

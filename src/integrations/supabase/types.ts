@@ -159,6 +159,97 @@ export type Database = {
           },
         ]
       }
+      easysign_documents: {
+        Row: {
+          created_at: string
+          file_name: string
+          file_size: number
+          file_type: string
+          file_url: string
+          id: string
+          school_id: string
+          status: string
+          updated_at: string
+          uploaded_by: string
+          uploader_name: string
+        }
+        Insert: {
+          created_at?: string
+          file_name: string
+          file_size: number
+          file_type: string
+          file_url: string
+          id?: string
+          school_id: string
+          status?: string
+          updated_at?: string
+          uploaded_by: string
+          uploader_name: string
+        }
+        Update: {
+          created_at?: string
+          file_name?: string
+          file_size?: number
+          file_type?: string
+          file_url?: string
+          id?: string
+          school_id?: string
+          status?: string
+          updated_at?: string
+          uploaded_by?: string
+          uploader_name?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "easysign_documents_school_id_fkey"
+            columns: ["school_id"]
+            isOneToOne: false
+            referencedRelation: "schools"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      easysign_signatures: {
+        Row: {
+          document_id: string
+          id: string
+          ip_address: string | null
+          signature_data: string
+          signed_at: string
+          signer_email: string | null
+          signer_id: string
+          signer_name: string
+        }
+        Insert: {
+          document_id: string
+          id?: string
+          ip_address?: string | null
+          signature_data: string
+          signed_at?: string
+          signer_email?: string | null
+          signer_id: string
+          signer_name: string
+        }
+        Update: {
+          document_id?: string
+          id?: string
+          ip_address?: string | null
+          signature_data?: string
+          signed_at?: string
+          signer_email?: string | null
+          signer_id?: string
+          signer_name?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "easysign_signatures_document_id_fkey"
+            columns: ["document_id"]
+            isOneToOne: false
+            referencedRelation: "easysign_documents"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       holidays: {
         Row: {
           created_at: string

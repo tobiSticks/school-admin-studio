@@ -16,12 +16,20 @@ export default function EasySignPage() {
   const fileRef = useRef<HTMLInputElement>(null);
 
   const handleFiles = async (files: FileList | null) => {
-    if (!files) return;
+    if (!files || files.length === 0) return;
+    console.log("[EasySign] handleFiles called with", files.length, "files");
     setUploading(true);
-    for (let i = 0; i < files.length; i++) {
-      await uploadDocument(files[i]);
+    try {
+      for (let i = 0; i < files.length; i++) {
+        console.log("[EasySign] Uploading file:", files[i].name, files[i].size);
+        await uploadDocument(files[i]);
+      }
+    } catch (err) {
+      console.error("[EasySign] Upload error:", err);
+    } finally {
+      setUploading(false);
+      if (fileRef.current) fileRef.current.value = "";
     }
-    setUploading(false);
   };
 
   const handleDrop = (e: React.DragEvent) => {

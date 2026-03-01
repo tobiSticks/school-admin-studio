@@ -67,7 +67,9 @@ export function useEasySign() {
   };
 
   const uploadDocument = useCallback(async (file: File) => {
+    console.log("[EasySign] uploadDocument called, schoolId:", schoolId, "currentUser:", currentUser?.id);
     if (!schoolId || !currentUser) {
+      console.error("[EasySign] No school or user context", { schoolId, currentUser });
       toast({ title: "Upload failed", description: "No school or user context found. Please log in again.", variant: "destructive" });
       return null;
     }

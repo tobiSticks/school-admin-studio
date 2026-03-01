@@ -185,11 +185,19 @@ export function DocumentViewer({
             <Button variant="ghost" size="sm" className="h-8 text-xs" onClick={onDownload}>
               <Download className="h-3.5 w-3.5 mr-1" /> Download
             </Button>
-            {!alreadySigned && isPdf && (
+            {!alreadySigned && (
               <Button
                 size="sm"
                 className={`h-8 text-xs ${sigMode ? "bg-amber-500 hover:bg-amber-600 text-white" : ""}`}
-                onClick={() => setSigMode(!sigMode)}
+                onClick={() => {
+                  if (isPdf) {
+                    setSigMode(!sigMode);
+                  } else {
+                    // For non-PDF docs, open signature pad directly
+                    setPendingSigPos({ pageIndex: 0, x: 50, y: 90 });
+                    setShowSigPad(true);
+                  }
+                }}
                 disabled={signing}
               >
                 <Pen className="h-3.5 w-3.5 mr-1" />

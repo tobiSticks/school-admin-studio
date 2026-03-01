@@ -13,8 +13,11 @@ import {
 } from "lucide-react";
 import { SignaturePad } from "./SignaturePad";
 import * as pdfjsLib from "pdfjs-dist";
+import { DialogTitle, DialogDescription } from "@/components/ui/dialog";
+import { VisuallyHidden } from "@radix-ui/react-visually-hidden";
 
-pdfjsLib.GlobalWorkerOptions.workerSrc = `https://cdnjs.cloudflare.com/ajax/libs/pdf.js/${pdfjsLib.version}/pdf.worker.min.mjs`;
+const PDFJS_VERSION = "4.10.38";
+pdfjsLib.GlobalWorkerOptions.workerSrc = `https://cdnjs.cloudflare.com/ajax/libs/pdf.js/${PDFJS_VERSION}/pdf.worker.min.mjs`;
 
 interface PlacedSignature {
   pageIndex: number;
@@ -57,9 +60,16 @@ export function DocumentViewer({
   const containerRef = useRef<HTMLDivElement>(null);
   const displayCanvasRef = useRef<HTMLCanvasElement>(null);
 
+  const fileExt = fileName.split(".").pop()?.toLowerCase() || "";
+  const isWordDoc = ["doc", "docx"].includes(fileExt);
+  const isPdf = fileExt === "pdf";
+
   // Load PDF
   useEffect(() => {
-    if (!open || !fileUrl) return;
+    if (!open || !fileUrl || !isPdf) {
+      if (open && !isPdf) setLoading(false);
+      return;
+    }
     setLoading(true);
     setError(null);
     setPages([]);
@@ -85,14 +95,14 @@ export function DocumentViewer({
         setPages(rendered);
       } catch (err: any) {
         console.error("PDF load error:", err);
-        setError("Could not load this document. Only PDF files can be previewed.");
+        setError("Could not load this PDF document.");
       } finally {
         setLoading(false);
       }
     };
 
     loadPdf();
-  }, [open, fileUrl]);
+  }, [open, fileUrl, isPdf]);
 
   // Render current page to display canvas
   useEffect(() => {
@@ -138,40 +148,47 @@ export function DocumentViewer({
 
   return (
     <Dialog open={open} onOpenChange={(v) => !v && onClose()}>
-      <DialogContent className="max-w-[95vw] w-full max-h-[95vh] h-full p-0 gap-0 flex flex-col">
+      <DialogContent className="max-w-[95vw] w-full max-h-[95vh] h-full p-0 gap-0 flex flex-col" aria-describedby={undefined}>
+        <VisuallyHidden>
+          <DialogTitle>{fileName}</DialogTitle>
+        </VisuallyHidden>
         {/* Toolbar */}
         <div className="flex items-center justify-between px-4 py-2 border-b bg-card shrink-0">
           <div className="flex items-center gap-2 min-w-0">
             <h3 className="font-semibold text-foreground truncate text-sm">{fileName}</h3>
-            {totalPages > 0 && (
+            {isPdf && totalPages > 0 && (
               <span className="text-xs text-muted-foreground whitespace-nowrap">
                 Page {currentPage + 1} of {totalPages}
               </span>
             )}
           </div>
           <div className="flex items-center gap-1">
-            <Button variant="ghost" size="icon" className="h-8 w-8" onClick={zoomOut}>
-              <ZoomOut className="h-4 w-4" />
-            </Button>
-            <span className="text-xs text-muted-foreground w-12 text-center">{Math.round(zoom * 100)}%</span>
-            <Button variant="ghost" size="icon" className="h-8 w-8" onClick={zoomIn}>
-              <ZoomIn className="h-4 w-4" />
-            </Button>
-            <div className="w-px h-5 bg-border mx-1" />
-            <Button variant="ghost" size="icon" className="h-8 w-8" onClick={prevPage} disabled={currentPage === 0}>
-              <ChevronLeft className="h-4 w-4" />
-            </Button>
-            <Button variant="ghost" size="icon" className="h-8 w-8" onClick={nextPage} disabled={currentPage >= totalPages - 1}>
-              <ChevronRight className="h-4 w-4" />
-            </Button>
-            <div className="w-px h-5 bg-border mx-1" />
+            {isPdf && (
+              <>
+                <Button variant="ghost" size="icon" className="h-8 w-8" onClick={zoomOut}>
+                  <ZoomOut className="h-4 w-4" />
+                </Button>
+                <span className="text-xs text-muted-foreground w-12 text-center">{Math.round(zoom * 100)}%</span>
+                <Button variant="ghost" size="icon" className="h-8 w-8" onClick={zoomIn}>
+                  <ZoomIn className="h-4 w-4" />
+                </Button>
+                <div className="w-px h-5 bg-border mx-1" />
+                <Button variant="ghost" size="icon" className="h-8 w-8" onClick={prevPage} disabled={currentPage === 0}>
+                  <ChevronLeft className="h-4 w-4" />
+                </Button>
+                <Button variant="ghost" size="icon" className="h-8 w-8" onClick={nextPage} disabled={currentPage >= totalPages - 1}>
+                  <ChevronRight className="h-4 w-4" />
+                </Button>
+                <div className="w-px h-5 bg-border mx-1" />
+              </>
+            )}
             <Button variant="ghost" size="sm" className="h-8 text-xs" onClick={onDownload}>
               <Download className="h-3.5 w-3.5 mr-1" /> Download
             </Button>
-            {!alreadySigned && (
+            {!alreadySigned && isPdf && (
               <Button
                 size="sm"
-                className={`h-8 text-xs ${sigMode ? "bg-amber-500 hover:bg-amber-600" : ""}`}
+                className={`h-8 text-xs ${sigMode ? "bg-amber-500 hover:bg-amber-600 text-white" : ""}`}
                 onClick={() => setSigMode(!sigMode)}
                 disabled={signing}
               >
@@ -200,7 +217,18 @@ export function DocumentViewer({
               </Button>
             </div>
           )}
-          {!loading && !error && pages.length > 0 && (
+
+          {/* Word document viewer using Google Docs Viewer */}
+          {!loading && isWordDoc && fileUrl && (
+            <iframe
+              src={`https://docs.google.com/gview?url=${encodeURIComponent(fileUrl)}&embedded=true`}
+              className="w-full h-full rounded bg-white border-0"
+              title={fileName}
+            />
+          )}
+
+          {/* PDF viewer */}
+          {!loading && !error && isPdf && pages.length > 0 && (
             <div className="relative inline-block shadow-lg" style={{ cursor: sigMode ? "crosshair" : "default" }}>
               <canvas
                 ref={displayCanvasRef}
@@ -211,7 +239,6 @@ export function DocumentViewer({
                 }}
                 className="bg-white rounded"
               />
-              {/* Render placed signatures on current page */}
               {placedSignatures
                 .filter((s) => s.pageIndex === currentPage)
                 .map((sig, i) => (
@@ -248,7 +275,10 @@ export function DocumentViewer({
 
         {/* Signature Pad Dialog */}
         <Dialog open={showSigPad} onOpenChange={setShowSigPad}>
-          <DialogContent className="sm:max-w-lg">
+          <DialogContent className="sm:max-w-lg" aria-describedby={undefined}>
+            <VisuallyHidden>
+              <DialogTitle>Draw your signature</DialogTitle>
+            </VisuallyHidden>
             <SignaturePad onSave={handleSigSave} onCancel={() => { setShowSigPad(false); setPendingSigPos(null); }} />
           </DialogContent>
         </Dialog>

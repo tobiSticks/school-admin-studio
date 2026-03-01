@@ -44,6 +44,7 @@ import { SMSModule } from "@/modules/sms-module";
 import { GoogleClassroomModule } from "@/modules/google-classroom";
 import { CBTModule } from "@/modules/cbt-module";
 import Analytics from "@/pages/Analytics";
+import EasySignPage from "@/modules/easysign/pages/EasySignPage";
 
 // --- video conference --- 
 import Home from "./modules/video conference/pages/Home";
@@ -450,6 +451,7 @@ const App = () => {
                       <Route path="/school-shop" element={<DashboardLayout><SchoolShopDashboard /></DashboardLayout>} />
                       <Route path="/logo-manager" element={<DashboardLayout><LogoManagerPage /></DashboardLayout>} />
                       <Route path="/analytics" element={<DashboardLayout><Analytics /></DashboardLayout>} />
+                      <Route path="/easysign" element={<DashboardLayout><EasySignPage /></DashboardLayout>} />
                       <Route path="/wallet" element={<DashboardLayout><WalletPage /></DashboardLayout>} />
                       <Route path="/wallet/admin" element={<DashboardLayout><AdminWalletManagement /></DashboardLayout>} />
                       <Route path="/payment-gateway" element={<DashboardLayout><PaymentGatewayPage /></DashboardLayout>} />

@@ -91,7 +91,7 @@ export const defaultFormConfig: EnrollmentFormConfig = {
       id: 'mother_info',
       title: "Mother's Information",
       visible: true,
-      order: 5,
+      order: 3,
       fields: [
         { id: 'motherSurname', label: 'Surname', type: 'text', required: false, visible: true, placeholder: 'Enter surname', formDataKey: 'motherSurname' },
         { id: 'motherFirstName', label: 'First Name', type: 'text', required: false, visible: true, placeholder: 'Enter first name', formDataKey: 'motherFirstName' },
@@ -106,10 +106,22 @@ export const defaultFormConfig: EnrollmentFormConfig = {
       ],
     },
     {
+      id: 'pickup_info',
+      title: 'After-School Pickup Information',
+      visible: true,
+      order: 4,
+      fields: [
+        { id: 'pickupPerson', label: 'Who picks the child after school?', type: 'select', required: false, visible: true, options: ['Father', 'Mother', 'Both', 'Others'], formDataKey: 'pickupPerson' },
+        { id: 'pickupOtherName', label: 'If Others, specify name', type: 'text', required: false, visible: true, placeholder: 'Enter full name', formDataKey: 'pickupOtherName' },
+        { id: 'pickupOtherPhone', label: 'If Others, phone number', type: 'tel', required: false, visible: true, placeholder: 'Enter phone number', formDataKey: 'pickupOtherPhone' },
+        { id: 'pickupOtherRelationship', label: 'If Others, relationship to child', type: 'text', required: false, visible: true, placeholder: 'e.g. Uncle, Driver, Nanny', formDataKey: 'pickupOtherRelationship' },
+      ],
+    },
+    {
       id: 'disability_info',
       title: 'Disability Information',
       visible: true,
-      order: 4,
+      order: 5,
       fields: [
         { id: 'hasDisability', label: 'Does your child have any disability?', type: 'radio', required: false, visible: true, options: ['Yes', 'No'], formDataKey: 'hasDisability' },
         { id: 'hasLearningDisability', label: 'Does your child have learning disability?', type: 'radio', required: false, visible: true, options: ['Yes', 'No'], formDataKey: 'hasLearningDisability' },

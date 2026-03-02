@@ -250,6 +250,146 @@ export type Database = {
           },
         ]
       }
+      enrolled_students: {
+        Row: {
+          age: number
+          auto_admission_number: string
+          class_completed: string
+          class_sought: string
+          created_at: string
+          dob: string
+          enrolled_by: string
+          enrollment_date: string
+          father_email: string
+          father_name: string
+          father_nationality: string
+          father_occupation: string
+          father_phone: string
+          father_residence: string
+          father_state: string
+          father_workplace: string
+          first_name: string
+          has_disability: string
+          has_learning_disability: string
+          id: string
+          language: string
+          lga: string
+          manual_admission_number: string
+          middle_name: string
+          mother_email: string
+          mother_name: string
+          mother_nationality: string
+          mother_occupation: string
+          mother_phone: string
+          mother_state: string
+          mother_workplace: string
+          nationality: string
+          picture: string | null
+          place_of_birth: string
+          previous_schools: string
+          religion: string
+          school_id: string
+          sex: string
+          state_of_origin: string
+          surname: string
+          updated_at: string
+        }
+        Insert: {
+          age?: number
+          auto_admission_number?: string
+          class_completed?: string
+          class_sought?: string
+          created_at?: string
+          dob?: string
+          enrolled_by: string
+          enrollment_date?: string
+          father_email?: string
+          father_name?: string
+          father_nationality?: string
+          father_occupation?: string
+          father_phone?: string
+          father_residence?: string
+          father_state?: string
+          father_workplace?: string
+          first_name: string
+          has_disability?: string
+          has_learning_disability?: string
+          id?: string
+          language?: string
+          lga?: string
+          manual_admission_number?: string
+          middle_name?: string
+          mother_email?: string
+          mother_name?: string
+          mother_nationality?: string
+          mother_occupation?: string
+          mother_phone?: string
+          mother_state?: string
+          mother_workplace?: string
+          nationality?: string
+          picture?: string | null
+          place_of_birth?: string
+          previous_schools?: string
+          religion?: string
+          school_id: string
+          sex?: string
+          state_of_origin?: string
+          surname: string
+          updated_at?: string
+        }
+        Update: {
+          age?: number
+          auto_admission_number?: string
+          class_completed?: string
+          class_sought?: string
+          created_at?: string
+          dob?: string
+          enrolled_by?: string
+          enrollment_date?: string
+          father_email?: string
+          father_name?: string
+          father_nationality?: string
+          father_occupation?: string
+          father_phone?: string
+          father_residence?: string
+          father_state?: string
+          father_workplace?: string
+          first_name?: string
+          has_disability?: string
+          has_learning_disability?: string
+          id?: string
+          language?: string
+          lga?: string
+          manual_admission_number?: string
+          middle_name?: string
+          mother_email?: string
+          mother_name?: string
+          mother_nationality?: string
+          mother_occupation?: string
+          mother_phone?: string
+          mother_state?: string
+          mother_workplace?: string
+          nationality?: string
+          picture?: string | null
+          place_of_birth?: string
+          previous_schools?: string
+          religion?: string
+          school_id?: string
+          sex?: string
+          state_of_origin?: string
+          surname?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "enrolled_students_school_id_fkey"
+            columns: ["school_id"]
+            isOneToOne: false
+            referencedRelation: "schools"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       holidays: {
         Row: {
           created_at: string

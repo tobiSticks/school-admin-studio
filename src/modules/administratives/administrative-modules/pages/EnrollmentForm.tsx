@@ -63,7 +63,8 @@ const DynamicField = ({
           </RadioGroup>
         </div>
       );
-    default:
+    default: {
+      const isAgeField = field.id === 'age';
       return (
         <div className={`space-y-2 ${colClass}`}>
           <Label htmlFor={field.id}>{labelText}</Label>
@@ -71,11 +72,14 @@ const DynamicField = ({
             id={field.id}
             type={field.type === 'number' ? 'number' : field.type === 'date' ? 'date' : field.type === 'email' ? 'email' : field.type === 'tel' ? 'tel' : 'text'}
             value={value}
-            onChange={(e) => onChange(e.target.value)}
-            placeholder={field.placeholder}
+            onChange={(e) => !isAgeField && onChange(e.target.value)}
+            placeholder={isAgeField ? 'Auto-calculated from DOB' : field.placeholder}
+            readOnly={isAgeField}
+            className={isAgeField ? 'bg-muted cursor-not-allowed' : ''}
           />
         </div>
       );
+    }
   }
 };
 

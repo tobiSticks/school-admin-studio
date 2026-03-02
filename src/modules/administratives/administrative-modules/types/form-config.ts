@@ -1,4 +1,4 @@
-export type FieldType = 'text' | 'number' | 'date' | 'select' | 'textarea' | 'radio' | 'email' | 'tel' | 'nigerian_state';
+export type FieldType = 'text' | 'number' | 'date' | 'select' | 'textarea' | 'radio' | 'email' | 'tel' | 'nigerian_state' | 'language';
 
 export interface FormFieldConfig {
   id: string;
@@ -59,7 +59,7 @@ export const defaultFormConfig: EnrollmentFormConfig = {
         { id: 'age', label: 'Age', type: 'number', required: false, visible: true, placeholder: 'Enter age', formDataKey: 'age' },
         { id: 'dob', label: 'Date of Birth', type: 'date', required: true, visible: true, formDataKey: 'dob' },
         { id: 'placeOfBirth', label: 'Place of Birth', type: 'text', required: false, visible: true, placeholder: 'Enter place of birth', formDataKey: 'placeOfBirth' },
-        { id: 'language', label: 'Language Spoken', type: 'text', required: false, visible: true, placeholder: 'Enter language', formDataKey: 'language' },
+        { id: 'language', label: 'Language Spoken', type: 'language', required: false, visible: true, placeholder: 'Select language', formDataKey: 'language' },
         { id: 'stateOfOrigin', label: 'State of Origin', type: 'nigerian_state', required: false, visible: true, placeholder: 'Select state', formDataKey: 'stateOfOrigin' },
         { id: 'lga', label: 'Local Government', type: 'text', required: false, visible: true, placeholder: 'Enter LGA', formDataKey: 'lga' },
         { id: 'nationality', label: 'Nationality', type: 'text', required: false, visible: true, placeholder: 'Enter nationality', formDataKey: 'nationality' },

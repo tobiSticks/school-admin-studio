@@ -3,6 +3,7 @@ import AdmissionHeader from '../components/AdmissionHeader';
 import PictureUpload from '../components/PictureUpload';
 import AdmissionNumberSection from '../components/AdmissionNumberSection';
 import NigerianStateCombobox from '../components/NigerianStateCombobox';
+import LanguageCombobox from '../components/LanguageCombobox';
 import { Card } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -29,6 +30,13 @@ const DynamicField = ({
   const colClass = field.colSpan === 3 ? 'md:col-span-3' : field.colSpan === 2 ? 'md:col-span-2' : '';
 
   switch (field.type) {
+    case 'language':
+      return (
+        <div className={`space-y-2 ${colClass}`}>
+          <Label htmlFor={field.id}>{labelText}</Label>
+          <LanguageCombobox id={field.id} value={value} onChange={onChange} placeholder={field.placeholder} />
+        </div>
+      );
     case 'nigerian_state':
       return (
         <div className={`space-y-2 ${colClass}`}>

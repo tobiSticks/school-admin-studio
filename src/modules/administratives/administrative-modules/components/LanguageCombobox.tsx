@@ -4,6 +4,7 @@ import { cn } from "@/lib/utils";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Badge } from "@/components/ui/badge";
 
 const LANGUAGES = [
   // Global languages
@@ -25,11 +26,16 @@ interface LanguageComboboxProps {
   placeholder?: string;
 }
 
-const LanguageCombobox = ({ value, onChange, id, placeholder = "Select language" }: LanguageComboboxProps) => {
+// Value is stored as comma-separated string e.g. "English, Yoruba, Hausa"
+const parseSelected = (value: string): string[] =>
+  value ? value.split(",").map((s) => s.trim()).filter(Boolean) : [];
+
+const LanguageCombobox = ({ value, onChange, id, placeholder = "Select language(s)" }: LanguageComboboxProps) => {
   const [open, setOpen] = useState(false);
   const [search, setSearch] = useState("");
-  const isCustomValue = !!value && !LANGUAGES.some((l) => l.toLowerCase() === value.toLowerCase());
-  const [manualMode, setManualMode] = useState(isCustomValue);
+  const selected = parseSelected(value);
+  const hasCustom = selected.some((s) => !LANGUAGES.some((l) => l.toLowerCase() === s.toLowerCase()));
+  const [manualMode, setManualMode] = useState(false);
 
   const filtered = useMemo(
     () =>
@@ -39,7 +45,22 @@ const LanguageCombobox = ({ value, onChange, id, placeholder = "Select language"
     [search]
   );
 
-  const displayValue = LANGUAGES.find((l) => l.toLowerCase() === value?.toLowerCase());
+  const isSelected = (lang: string) =>
+    selected.some((s) => s.toLowerCase() === lang.toLowerCase());
+
+  const toggleLang = (lang: string) => {
+    if (isSelected(lang)) {
+      const next = selected.filter((s) => s.toLowerCase() !== lang.toLowerCase());
+      onChange(next.join(", "));
+    } else {
+      onChange([...selected, lang].join(", "));
+    }
+  };
+
+  const handleDone = () => {
+    setOpen(false);
+    setSearch("");
+  };
 
   if (manualMode) {
     return (
@@ -48,7 +69,7 @@ const LanguageCombobox = ({ value, onChange, id, placeholder = "Select language"
           id={id}
           value={value || ""}
           onChange={(e) => onChange(e.target.value)}
-          placeholder="Enter language"
+          placeholder="Enter languages (comma-separated)"
           className="flex-1"
         />
         <Button
@@ -57,16 +78,19 @@ const LanguageCombobox = ({ value, onChange, id, placeholder = "Select language"
           size="icon"
           className="shrink-0"
           title="Switch to language dropdown"
-          onClick={() => {
-            setManualMode(false);
-            if (isCustomValue) onChange("");
-          }}
+          onClick={() => setManualMode(false)}
         >
           <ChevronsUpDown className="h-4 w-4" />
         </Button>
       </div>
     );
   }
+
+  const displayLabel = selected.length > 0
+    ? selected.length <= 2
+      ? selected.join(", ")
+      : `${selected.slice(0, 2).join(", ")} +${selected.length - 2}`
+    : null;
 
   return (
     <div className="flex gap-2">
@@ -77,9 +101,9 @@ const LanguageCombobox = ({ value, onChange, id, placeholder = "Select language"
             variant="outline"
             role="combobox"
             aria-expanded={open}
-            className="flex-1 justify-between font-normal h-10"
+            className="flex-1 justify-between font-normal h-auto min-h-10 whitespace-normal text-left"
           >
-            {displayValue || <span className="text-muted-foreground">{placeholder}</span>}
+            {displayLabel || <span className="text-muted-foreground">{placeholder}</span>}
             <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
           </Button>
         </PopoverTrigger>
@@ -93,6 +117,15 @@ const LanguageCombobox = ({ value, onChange, id, placeholder = "Select language"
               className="border-0 p-0 h-8 focus-visible:ring-0 shadow-none"
             />
           </div>
+          {selected.length > 0 && (
+            <div className="flex flex-wrap gap-1 px-3 py-2 border-b">
+              {selected.map((lang) => (
+                <Badge key={lang} variant="secondary" className="text-xs cursor-pointer" onClick={() => toggleLang(lang)}>
+                  {lang} ×
+                </Badge>
+              ))}
+            </div>
+          )}
           <div className="max-h-[200px] overflow-y-auto p-1">
             {filtered.length === 0 ? (
               <p className="py-4 text-center text-sm text-muted-foreground">No language found.</p>
@@ -103,21 +136,22 @@ const LanguageCombobox = ({ value, onChange, id, placeholder = "Select language"
                   type="button"
                   className={cn(
                     "relative flex w-full cursor-default select-none items-center rounded-sm py-1.5 pl-8 pr-2 text-sm outline-none hover:bg-accent hover:text-accent-foreground",
-                    value?.toLowerCase() === lang.toLowerCase() && "bg-accent text-accent-foreground"
+                    isSelected(lang) && "bg-accent text-accent-foreground"
                   )}
-                  onClick={() => {
-                    onChange(lang);
-                    setOpen(false);
-                    setSearch("");
-                  }}
+                  onClick={() => toggleLang(lang)}
                 >
                   <span className="absolute left-2 flex h-3.5 w-3.5 items-center justify-center">
-                    {value?.toLowerCase() === lang.toLowerCase() && <Check className="h-4 w-4" />}
+                    {isSelected(lang) && <Check className="h-4 w-4" />}
                   </span>
                   {lang}
                 </button>
               ))
             )}
+          </div>
+          <div className="border-t px-3 py-2">
+            <Button type="button" size="sm" className="w-full" onClick={handleDone}>
+              Done
+            </Button>
           </div>
         </PopoverContent>
       </Popover>
@@ -126,7 +160,7 @@ const LanguageCombobox = ({ value, onChange, id, placeholder = "Select language"
         variant="outline"
         size="icon"
         className="shrink-0"
-        title="Enter language manually"
+        title="Enter languages manually"
         onClick={() => setManualMode(true)}
       >
         <Pencil className="h-4 w-4" />

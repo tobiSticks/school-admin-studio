@@ -102,6 +102,7 @@ export const defaultFormConfig: EnrollmentFormConfig = {
         { id: 'motherPhone', label: 'Phone', type: 'tel', required: false, visible: true, placeholder: 'Enter phone number', formDataKey: 'motherPhone' },
         { id: 'motherEmail', label: 'Email', type: 'email', required: false, visible: true, placeholder: 'Enter email address', formDataKey: 'motherEmail' },
         { id: 'motherWorkplace', label: 'Workplace Address', type: 'text', required: false, visible: true, placeholder: 'Enter workplace address', colSpan: 3, formDataKey: 'motherWorkplace' },
+        { id: 'motherResidence', label: 'Residential Address', type: 'text', required: false, visible: true, placeholder: 'Enter residential address', colSpan: 3, formDataKey: 'motherResidence' },
       ],
     },
     {

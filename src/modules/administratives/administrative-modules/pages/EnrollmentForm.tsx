@@ -250,6 +250,7 @@ const EnrollmentForm = () => {
     setFormData(prev => ({
       ...prev,
       motherWorkplace: prev.fatherWorkplace || '',
+      motherResidence: prev.fatherResidence || '',
     }));
   }, []);
 
@@ -257,7 +258,7 @@ const EnrollmentForm = () => {
     setFormData(prev => ({
       ...prev,
       fatherWorkplace: prev.motherWorkplace || '',
-      fatherResidence: prev.motherResidence || prev.motherWorkplace || '',
+      fatherResidence: prev.motherResidence || '',
     }));
   }, []);
 
@@ -284,7 +285,7 @@ const EnrollmentForm = () => {
     if (visibleFields.length === 0) return null;
 
     // Separate address fields from other fields
-    const addressFieldIds = ['fatherWorkplace', 'fatherResidence', 'motherWorkplace'];
+    const addressFieldIds = ['fatherWorkplace', 'fatherResidence', 'motherWorkplace', 'motherResidence'];
     const regularFields = visibleFields.filter(f => !addressFieldIds.includes(f.id));
     const addressFields = visibleFields.filter(f => addressFieldIds.includes(f.id));
 

@@ -17,7 +17,7 @@ import {
 } from '@/components/ui/table';
 
 export const StudentListView = () => {
-  const { students } = useEnrollment();
+  const { students, isLoading } = useEnrollment();
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedStudentId, setSelectedStudentId] = useState<string | null>(null);
   const [viewDialogOpen, setViewDialogOpen] = useState(false);
@@ -60,7 +60,11 @@ export const StudentListView = () => {
             </div>
           </div>
 
-          {students.length === 0 ? (
+          {isLoading ? (
+            <div className="text-center py-12">
+              <p className="text-lg text-muted-foreground">Loading students...</p>
+            </div>
+          ) : students.length === 0 ? (
             <div className="text-center py-12">
               <User className="h-16 w-16 mx-auto mb-4 text-muted-foreground opacity-20" />
               <p className="text-lg text-muted-foreground">No students enrolled yet</p>

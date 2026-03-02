@@ -1,4 +1,4 @@
-export type FieldType = 'text' | 'number' | 'date' | 'select' | 'textarea' | 'radio' | 'email' | 'tel' | 'nigerian_state' | 'language' | 'religion';
+export type FieldType = 'text' | 'number' | 'date' | 'select' | 'textarea' | 'radio' | 'email' | 'tel' | 'nigerian_state' | 'language' | 'religion' | 'nigerian_class';
 
 export interface FormFieldConfig {
   id: string;
@@ -65,8 +65,8 @@ export const defaultFormConfig: EnrollmentFormConfig = {
         { id: 'nationality', label: 'Nationality', type: 'text', required: false, visible: true, placeholder: 'Enter nationality', formDataKey: 'nationality' },
         { id: 'religion', label: 'Religion', type: 'religion', required: false, visible: true, placeholder: 'Select religion', formDataKey: 'religion' },
         { id: 'previousSchools', label: 'Previous School(s) Attended', type: 'textarea', required: false, visible: true, placeholder: 'Provide details and dates', colSpan: 3, formDataKey: 'previousSchools' },
-        { id: 'classCompleted', label: 'Class Just Completed', type: 'text', required: false, visible: true, placeholder: 'e.g., Primary 5', formDataKey: 'classCompleted' },
-        { id: 'classSought', label: 'Class Into Which Admission Is Sought', type: 'text', required: false, visible: true, placeholder: 'e.g., Primary 6', colSpan: 2, formDataKey: 'classSought' },
+        { id: 'classCompleted', label: 'Class Just Completed', type: 'nigerian_class', required: false, visible: true, placeholder: 'Select class', formDataKey: 'classCompleted' },
+        { id: 'classSought', label: 'Class Into Which Admission Is Sought', type: 'nigerian_class', required: false, visible: true, placeholder: 'Select class', colSpan: 2, formDataKey: 'classSought' },
       ],
     },
     {

@@ -20,13 +20,13 @@ const CLASSES = [
   "Primary 5",
   "Primary 6",
   // Junior Secondary
-  "JSS 1",
-  "JSS 2",
-  "JSS 3",
+  "JS 1",
+  "JS 2",
+  "JS 3",
   // Senior Secondary
-  "SSS 1",
-  "SSS 2",
-  "SSS 3",
+  "SS 1",
+  "SS 2",
+  "SS 3",
 ];
 
 interface NigerianClassComboboxProps {

@@ -15,6 +15,7 @@ import NotFound from "./pages/NotFound";
 import Alumni from "./pages/Alumni";
 import ChatPage from "./pages/Chat";
 import { SettingsProvider, SettingsPage } from "./modules/settings";
+import { ThemeProvider } from "./contexts/ThemeContext";
 import { BackupProvider, BackupsPage } from "./modules/backups";
 import { CustomizationProvider, CustomizationPage } from "./modules/customization";
 import { PaymentGatewayProvider, PaymentGatewayPage } from "./modules/payment-gateway";
@@ -353,7 +354,8 @@ const App = () => {
 
   return (
     <QueryClientProvider client={queryClient}>
-      <OfflineProvider>
+       <OfflineProvider>
+        <ThemeProvider>
         <SettingsProvider>
           <BackupProvider>
             <CustomizationProvider>
@@ -589,6 +591,7 @@ const App = () => {
             </CustomizationProvider>
           </BackupProvider>
         </SettingsProvider>
+        </ThemeProvider>
       </OfflineProvider>
     </QueryClientProvider>
   );

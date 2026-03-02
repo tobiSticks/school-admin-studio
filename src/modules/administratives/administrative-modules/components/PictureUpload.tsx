@@ -104,7 +104,7 @@ const PictureUpload = ({ onImageChange }: PictureUploadProps) => {
           </div>
           <div className="flex flex-col gap-3 flex-1">
             <p className="text-sm text-muted-foreground mb-2">
-              Upload or take a passport-sized photograph of the student
+              {image ? 'Picture uploaded. You can change or recapture it.' : 'Upload or take a passport-sized photograph of the student'}
             </p>
             <input
               ref={fileInputRef}
@@ -120,7 +120,7 @@ const PictureUpload = ({ onImageChange }: PictureUploadProps) => {
               onClick={() => fileInputRef.current?.click()}
             >
               <Upload className="mr-2 h-4 w-4" />
-              Upload Picture
+              {image ? 'Re-upload Picture' : 'Upload Picture'}
             </Button>
             <Button
               type="button"
@@ -129,8 +129,19 @@ const PictureUpload = ({ onImageChange }: PictureUploadProps) => {
               onClick={handleOpenCamera}
             >
               <Camera className="mr-2 h-4 w-4" />
-              Take Picture
+              {image ? 'Recapture Picture' : 'Take Picture'}
             </Button>
+            {image && (
+              <Button
+                type="button"
+                variant="ghost"
+                className="w-full md:w-auto text-destructive hover:text-destructive"
+                onClick={() => { setImage(null); onImageChange?.(null); }}
+              >
+                <X className="mr-2 h-4 w-4" />
+                Remove Picture
+              </Button>
+            )}
           </div>
         </div>
       </Card>

@@ -6,6 +6,7 @@ import NigerianStateCombobox from '../components/NigerianStateCombobox';
 import LanguageCombobox from '../components/LanguageCombobox';
 import ReligionCombobox from '../components/ReligionCombobox';
 import NigerianClassCombobox from '../components/NigerianClassCombobox';
+import OccupationCombobox from '../components/OccupationCombobox';
 import { Card } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -51,6 +52,13 @@ const DynamicField = ({
         <div className={`space-y-2 ${colClass}`}>
           <Label htmlFor={field.id}>{labelText}</Label>
           <NigerianClassCombobox id={field.id} value={value} onChange={onChange} placeholder={field.placeholder} />
+        </div>
+      );
+    case 'occupation':
+      return (
+        <div className={`space-y-2 ${colClass}`}>
+          <Label htmlFor={field.id}>{labelText}</Label>
+          <OccupationCombobox id={field.id} value={value} onChange={onChange} placeholder={field.placeholder} />
         </div>
       );
     case 'nigerian_state':
@@ -197,7 +205,7 @@ const EnrollmentForm = () => {
       previousSchools: formData.previousSchools || '',
       classCompleted: formData.classCompleted || '',
       classSought: formData.classSought || '',
-      fatherName: formData.fatherName || '',
+      fatherName: [formData.fatherSurname, formData.fatherFirstName, formData.fatherMiddleName].filter(Boolean).join(' ') || '',
       fatherOccupation: formData.fatherOccupation || '',
       fatherState: formData.fatherState || '',
       fatherNationality: formData.fatherNationality || '',
@@ -205,7 +213,7 @@ const EnrollmentForm = () => {
       fatherEmail: formData.fatherEmail || '',
       fatherWorkplace: formData.fatherWorkplace || '',
       fatherResidence: formData.fatherResidence || '',
-      motherName: formData.motherName || '',
+      motherName: [formData.motherSurname, formData.motherFirstName, formData.motherMiddleName].filter(Boolean).join(' ') || '',
       motherOccupation: formData.motherOccupation || '',
       motherState: formData.motherState || '',
       motherNationality: formData.motherNationality || '',

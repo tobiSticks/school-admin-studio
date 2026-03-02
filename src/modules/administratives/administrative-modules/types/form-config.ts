@@ -1,4 +1,4 @@
-export type FieldType = 'text' | 'number' | 'date' | 'select' | 'textarea' | 'radio' | 'email' | 'tel' | 'nigerian_state' | 'language' | 'religion' | 'nigerian_class';
+export type FieldType = 'text' | 'number' | 'date' | 'select' | 'textarea' | 'radio' | 'email' | 'tel' | 'nigerian_state' | 'language' | 'religion' | 'nigerian_class' | 'occupation';
 
 export interface FormFieldConfig {
   id: string;
@@ -70,26 +70,38 @@ export const defaultFormConfig: EnrollmentFormConfig = {
       ],
     },
     {
-      id: 'parent_info',
-      title: 'Parent/Guardian Information',
+      id: 'father_info',
+      title: "Father/Guardian's Information",
       visible: true,
       order: 3,
       fields: [
-        { id: 'fatherName', label: "Father/Guardian's Name", type: 'text', required: false, visible: true, placeholder: 'Enter full name', formDataKey: 'fatherName' },
-        { id: 'fatherOccupation', label: 'Occupation', type: 'text', required: false, visible: true, placeholder: 'Enter occupation', formDataKey: 'fatherOccupation' },
+        { id: 'fatherSurname', label: 'Surname', type: 'text', required: false, visible: true, placeholder: 'Enter surname', formDataKey: 'fatherSurname' },
+        { id: 'fatherFirstName', label: 'First Name', type: 'text', required: false, visible: true, placeholder: 'Enter first name', formDataKey: 'fatherFirstName' },
+        { id: 'fatherMiddleName', label: 'Middle Name', type: 'text', required: false, visible: true, placeholder: 'Enter middle name', formDataKey: 'fatherMiddleName' },
+        { id: 'fatherOccupation', label: 'Occupation', type: 'occupation', required: false, visible: true, placeholder: 'Select occupation', formDataKey: 'fatherOccupation' },
         { id: 'fatherState', label: 'State of Origin', type: 'nigerian_state', required: false, visible: true, placeholder: 'Select state', formDataKey: 'fatherState' },
         { id: 'fatherNationality', label: 'Nationality', type: 'text', required: false, visible: true, placeholder: 'Enter nationality', formDataKey: 'fatherNationality' },
         { id: 'fatherPhone', label: 'Phone', type: 'tel', required: false, visible: true, placeholder: 'Enter phone number', formDataKey: 'fatherPhone' },
         { id: 'fatherEmail', label: 'Email', type: 'email', required: false, visible: true, placeholder: 'Enter email address', formDataKey: 'fatherEmail' },
-        { id: 'fatherWorkplace', label: 'Workplace Address', type: 'text', required: false, visible: true, placeholder: 'Enter workplace address', colSpan: 2, formDataKey: 'fatherWorkplace' },
-        { id: 'fatherResidence', label: 'Residential Address', type: 'text', required: false, visible: true, placeholder: 'Enter residential address', colSpan: 2, formDataKey: 'fatherResidence' },
-        { id: 'motherName', label: "Mother's Name", type: 'text', required: false, visible: true, placeholder: 'Enter full name', formDataKey: 'motherName' },
-        { id: 'motherOccupation', label: 'Occupation', type: 'text', required: false, visible: true, placeholder: 'Enter occupation', formDataKey: 'motherOccupation' },
+        { id: 'fatherWorkplace', label: 'Workplace Address', type: 'text', required: false, visible: true, placeholder: 'Enter workplace address', colSpan: 3, formDataKey: 'fatherWorkplace' },
+        { id: 'fatherResidence', label: 'Residential Address', type: 'text', required: false, visible: true, placeholder: 'Enter residential address', colSpan: 3, formDataKey: 'fatherResidence' },
+      ],
+    },
+    {
+      id: 'mother_info',
+      title: "Mother's Information",
+      visible: true,
+      order: 5,
+      fields: [
+        { id: 'motherSurname', label: 'Surname', type: 'text', required: false, visible: true, placeholder: 'Enter surname', formDataKey: 'motherSurname' },
+        { id: 'motherFirstName', label: 'First Name', type: 'text', required: false, visible: true, placeholder: 'Enter first name', formDataKey: 'motherFirstName' },
+        { id: 'motherMiddleName', label: 'Middle Name', type: 'text', required: false, visible: true, placeholder: 'Enter middle name', formDataKey: 'motherMiddleName' },
+        { id: 'motherOccupation', label: 'Occupation', type: 'occupation', required: false, visible: true, placeholder: 'Select occupation', formDataKey: 'motherOccupation' },
         { id: 'motherState', label: 'State of Origin', type: 'nigerian_state', required: false, visible: true, placeholder: 'Select state', formDataKey: 'motherState' },
         { id: 'motherNationality', label: 'Nationality', type: 'text', required: false, visible: true, placeholder: 'Enter nationality', formDataKey: 'motherNationality' },
         { id: 'motherPhone', label: 'Phone', type: 'tel', required: false, visible: true, placeholder: 'Enter phone number', formDataKey: 'motherPhone' },
         { id: 'motherEmail', label: 'Email', type: 'email', required: false, visible: true, placeholder: 'Enter email address', formDataKey: 'motherEmail' },
-        { id: 'motherWorkplace', label: 'Workplace Address', type: 'text', required: false, visible: true, placeholder: 'Enter workplace address', colSpan: 2, formDataKey: 'motherWorkplace' },
+        { id: 'motherWorkplace', label: 'Workplace Address', type: 'text', required: false, visible: true, placeholder: 'Enter workplace address', colSpan: 3, formDataKey: 'motherWorkplace' },
       ],
     },
     {

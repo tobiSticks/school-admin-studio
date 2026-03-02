@@ -1,4 +1,4 @@
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useCallback } from 'react';
 import AdmissionHeader from '../components/AdmissionHeader';
 import PictureUpload from '../components/PictureUpload';
 import AdmissionNumberSection from '../components/AdmissionNumberSection';
@@ -14,6 +14,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Button } from '@/components/ui/button';
+import { Checkbox } from '@/components/ui/checkbox';
 import { Save } from 'lucide-react';
 import { toast } from 'sonner';
 import { useEnrollment } from '../context/EnrollmentContext';
@@ -245,6 +246,21 @@ const EnrollmentForm = () => {
     setAutoAdmissionNumber('');
   };
 
+  const copyAddressFromFather = useCallback(() => {
+    setFormData(prev => ({
+      ...prev,
+      motherWorkplace: prev.fatherWorkplace || '',
+    }));
+  }, []);
+
+  const copyAddressFromMother = useCallback(() => {
+    setFormData(prev => ({
+      ...prev,
+      fatherWorkplace: prev.motherWorkplace || '',
+      fatherResidence: prev.motherResidence || prev.motherWorkplace || '',
+    }));
+  }, []);
+
   const renderSection = (section: FormSectionConfig) => {
     // Special sections handled by dedicated components
     if (section.id === 'admission_numbers') {
@@ -267,11 +283,16 @@ const EnrollmentForm = () => {
     const visibleFields = section.fields.filter(f => f.visible);
     if (visibleFields.length === 0) return null;
 
+    // Separate address fields from other fields
+    const addressFieldIds = ['fatherWorkplace', 'fatherResidence', 'motherWorkplace'];
+    const regularFields = visibleFields.filter(f => !addressFieldIds.includes(f.id));
+    const addressFields = visibleFields.filter(f => addressFieldIds.includes(f.id));
+
     return (
       <Card key={section.id} className="p-6">
         <h3 className="text-lg font-semibold mb-6">{section.title}</h3>
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-          {visibleFields.map(field => (
+          {regularFields.map(field => (
             <DynamicField
               key={field.id}
               field={field}
@@ -280,6 +301,48 @@ const EnrollmentForm = () => {
             />
           ))}
         </div>
+
+        {/* Address fields with "Same as" option */}
+        {addressFields.length > 0 && (
+          <div className="mt-4 space-y-4">
+            {section.id === 'mother_info' && (
+              <div className="flex items-center space-x-2">
+                <Checkbox
+                  id="sameAsFatherAddress"
+                  onCheckedChange={(checked) => {
+                    if (checked) copyAddressFromFather();
+                  }}
+                />
+                <Label htmlFor="sameAsFatherAddress" className="font-normal cursor-pointer text-sm text-muted-foreground">
+                  Same as Father/Guardian's address
+                </Label>
+              </div>
+            )}
+            {section.id === 'father_info' && (
+              <div className="flex items-center space-x-2">
+                <Checkbox
+                  id="sameAsMotherAddress"
+                  onCheckedChange={(checked) => {
+                    if (checked) copyAddressFromMother();
+                  }}
+                />
+                <Label htmlFor="sameAsMotherAddress" className="font-normal cursor-pointer text-sm text-muted-foreground">
+                  Same as Mother's address
+                </Label>
+              </div>
+            )}
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+              {addressFields.map(field => (
+                <DynamicField
+                  key={field.id}
+                  field={field}
+                  value={formData[field.formDataKey] || ''}
+                  onChange={(val) => handleInputChange(field.formDataKey, val)}
+                />
+              ))}
+            </div>
+          </div>
+        )}
       </Card>
     );
   };

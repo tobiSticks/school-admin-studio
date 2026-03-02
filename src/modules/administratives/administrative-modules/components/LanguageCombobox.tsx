@@ -7,16 +7,17 @@ import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 
 const LANGUAGES = [
-  // Global languages
-  "English", "French", "Spanish", "Arabic", "Portuguese", "Mandarin Chinese",
-  "Hindi", "German", "Italian", "Russian", "Japanese", "Korean",
-  "Dutch", "Turkish", "Swahili",
+  "English",
   // Nigerian languages
   "Hausa", "Yoruba", "Igbo", "Fulfulde", "Kanuri", "Ibibio",
   "Tiv", "Ijaw", "Nupe", "Edo", "Efik", "Urhobo",
   "Igala", "Idoma", "Ebira", "Jukun", "Gwari", "Isoko",
   "Ekoi", "Ogoni", "Anang", "Berom", "Esan", "Bini",
   "Pidgin English",
+  // Other global languages
+  "French", "Spanish", "Arabic", "Portuguese", "Mandarin Chinese",
+  "Hindi", "German", "Italian", "Russian", "Japanese", "Korean",
+  "Dutch", "Turkish", "Swahili",
 ];
 
 interface LanguageComboboxProps {

@@ -100,7 +100,7 @@ export const StudentListView = () => {
                           )}
                         </div>
                       </TableCell>
-                      <TableCell className="font-medium">{student.id}</TableCell>
+                      <TableCell className="font-medium">{student.manualAdmissionNumber || student.autoAdmissionNumber || student.id}</TableCell>
                       <TableCell>
                         {student.surname} {student.firstName} {student.middleName}
                       </TableCell>

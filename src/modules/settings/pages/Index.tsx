@@ -11,6 +11,7 @@ import { SecuritySettingsTab } from "../components/SecuritySettingsTab";
 import { ModulesSettingsTab } from "../components/ModulesSettingsTab";
 import { AdmissionSettingsTab } from "../components/AdmissionSettingsTab";
 import { SyncSettings } from "@/components/settings/SyncSettings";
+import { ThemeSettingsTab } from "../components/ThemeSettingsTab";
 import { 
   School, 
   GraduationCap, 
@@ -22,7 +23,8 @@ import {
   RotateCcw,
   Settings,
   RefreshCw,
-  UserPlus
+  UserPlus,
+  Palette
 } from "lucide-react";
 import {
   AlertDialog,
@@ -106,7 +108,7 @@ const SettingsPage = () => {
       </div>
 
       <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
-        <TabsList className="grid w-full grid-cols-4 md:grid-cols-8 h-auto gap-1 bg-muted/50 p-1">
+        <TabsList className="grid w-full grid-cols-4 md:grid-cols-9 h-auto gap-1 bg-muted/50 p-1">
           <TabsTrigger 
             value="school" 
             className="flex flex-col sm:flex-row items-center gap-1 sm:gap-2 py-2 px-2 text-xs sm:text-sm"
@@ -163,6 +165,13 @@ const SettingsPage = () => {
             <UserPlus className="h-4 w-4 shrink-0" />
             <span className="truncate">Admission</span>
           </TabsTrigger>
+          <TabsTrigger 
+            value="themes" 
+            className="flex flex-col sm:flex-row items-center gap-1 sm:gap-2 py-2 px-2 text-xs sm:text-sm"
+          >
+            <Palette className="h-4 w-4 shrink-0" />
+            <span className="truncate">Themes</span>
+          </TabsTrigger>
         </TabsList>
 
         <TabsContent value="school">
@@ -195,6 +204,10 @@ const SettingsPage = () => {
 
         <TabsContent value="admission">
           <AdmissionSettingsTab />
+        </TabsContent>
+
+        <TabsContent value="themes">
+          <ThemeSettingsTab />
         </TabsContent>
       </Tabs>
     </div>

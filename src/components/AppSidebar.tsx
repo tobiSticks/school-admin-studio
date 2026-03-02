@@ -29,6 +29,7 @@ import {
   MessageCircle,
   LogOut,
   PenTool,
+  Search,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
@@ -64,6 +65,7 @@ import { ChevronDown } from "lucide-react";
 const menuItems = [
   { name: "Dashboard", icon: LayoutDashboard, link: "/" },
   { name: "EasySign", icon: PenTool, link: "/easysign" },
+  { name: "Quick Search", icon: Search, link: "/quick-search" },
   { name: "CyberSentinel", icon: Shield, link: "/cybersentinel" },
   { name: "Wallet", icon: Wallet, link: "/wallet" },
   { name: "Analytics", icon: BarChart3, link: "/analytics" },

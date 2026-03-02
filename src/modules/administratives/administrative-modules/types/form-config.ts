@@ -1,4 +1,4 @@
-export type FieldType = 'text' | 'number' | 'date' | 'select' | 'textarea' | 'radio' | 'email' | 'tel';
+export type FieldType = 'text' | 'number' | 'date' | 'select' | 'textarea' | 'radio' | 'email' | 'tel' | 'nigerian_state';
 
 export interface FormFieldConfig {
   id: string;
@@ -60,7 +60,7 @@ export const defaultFormConfig: EnrollmentFormConfig = {
         { id: 'dob', label: 'Date of Birth', type: 'date', required: true, visible: true, formDataKey: 'dob' },
         { id: 'placeOfBirth', label: 'Place of Birth', type: 'text', required: false, visible: true, placeholder: 'Enter place of birth', formDataKey: 'placeOfBirth' },
         { id: 'language', label: 'Language Spoken', type: 'text', required: false, visible: true, placeholder: 'Enter language', formDataKey: 'language' },
-        { id: 'stateOfOrigin', label: 'State of Origin', type: 'text', required: false, visible: true, placeholder: 'Enter state', formDataKey: 'stateOfOrigin' },
+        { id: 'stateOfOrigin', label: 'State of Origin', type: 'nigerian_state', required: false, visible: true, placeholder: 'Select state', formDataKey: 'stateOfOrigin' },
         { id: 'lga', label: 'Local Government', type: 'text', required: false, visible: true, placeholder: 'Enter LGA', formDataKey: 'lga' },
         { id: 'nationality', label: 'Nationality', type: 'text', required: false, visible: true, placeholder: 'Enter nationality', formDataKey: 'nationality' },
         { id: 'religion', label: 'Religion', type: 'text', required: false, visible: true, placeholder: 'Enter religion', formDataKey: 'religion' },
@@ -77,7 +77,7 @@ export const defaultFormConfig: EnrollmentFormConfig = {
       fields: [
         { id: 'fatherName', label: "Father/Guardian's Name", type: 'text', required: false, visible: true, placeholder: 'Enter full name', formDataKey: 'fatherName' },
         { id: 'fatherOccupation', label: 'Occupation', type: 'text', required: false, visible: true, placeholder: 'Enter occupation', formDataKey: 'fatherOccupation' },
-        { id: 'fatherState', label: 'State of Origin', type: 'text', required: false, visible: true, placeholder: 'Enter state', formDataKey: 'fatherState' },
+        { id: 'fatherState', label: 'State of Origin', type: 'nigerian_state', required: false, visible: true, placeholder: 'Select state', formDataKey: 'fatherState' },
         { id: 'fatherNationality', label: 'Nationality', type: 'text', required: false, visible: true, placeholder: 'Enter nationality', formDataKey: 'fatherNationality' },
         { id: 'fatherPhone', label: 'Phone', type: 'tel', required: false, visible: true, placeholder: 'Enter phone number', formDataKey: 'fatherPhone' },
         { id: 'fatherEmail', label: 'Email', type: 'email', required: false, visible: true, placeholder: 'Enter email address', formDataKey: 'fatherEmail' },
@@ -85,7 +85,7 @@ export const defaultFormConfig: EnrollmentFormConfig = {
         { id: 'fatherResidence', label: 'Residential Address', type: 'text', required: false, visible: true, placeholder: 'Enter residential address', colSpan: 2, formDataKey: 'fatherResidence' },
         { id: 'motherName', label: "Mother's Name", type: 'text', required: false, visible: true, placeholder: 'Enter full name', formDataKey: 'motherName' },
         { id: 'motherOccupation', label: 'Occupation', type: 'text', required: false, visible: true, placeholder: 'Enter occupation', formDataKey: 'motherOccupation' },
-        { id: 'motherState', label: 'State of Origin', type: 'text', required: false, visible: true, placeholder: 'Enter state', formDataKey: 'motherState' },
+        { id: 'motherState', label: 'State of Origin', type: 'nigerian_state', required: false, visible: true, placeholder: 'Select state', formDataKey: 'motherState' },
         { id: 'motherNationality', label: 'Nationality', type: 'text', required: false, visible: true, placeholder: 'Enter nationality', formDataKey: 'motherNationality' },
         { id: 'motherPhone', label: 'Phone', type: 'tel', required: false, visible: true, placeholder: 'Enter phone number', formDataKey: 'motherPhone' },
         { id: 'motherEmail', label: 'Email', type: 'email', required: false, visible: true, placeholder: 'Enter email address', formDataKey: 'motherEmail' },

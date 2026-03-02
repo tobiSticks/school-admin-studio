@@ -4,6 +4,7 @@ import PictureUpload from '../components/PictureUpload';
 import AdmissionNumberSection from '../components/AdmissionNumberSection';
 import NigerianStateCombobox from '../components/NigerianStateCombobox';
 import LanguageCombobox from '../components/LanguageCombobox';
+import ReligionCombobox from '../components/ReligionCombobox';
 import { Card } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -35,6 +36,13 @@ const DynamicField = ({
         <div className={`space-y-2 ${colClass}`}>
           <Label htmlFor={field.id}>{labelText}</Label>
           <LanguageCombobox id={field.id} value={value} onChange={onChange} placeholder={field.placeholder} />
+        </div>
+      );
+    case 'religion':
+      return (
+        <div className={`space-y-2 ${colClass}`}>
+          <Label htmlFor={field.id}>{labelText}</Label>
+          <ReligionCombobox id={field.id} value={value} onChange={onChange} placeholder={field.placeholder} />
         </div>
       );
     case 'nigerian_state':

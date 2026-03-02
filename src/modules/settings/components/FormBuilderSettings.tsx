@@ -21,7 +21,7 @@ import {
 
 const fieldTypeLabels: Record<FieldType, string> = {
   text: 'Text', number: 'Number', date: 'Date', select: 'Dropdown',
-  textarea: 'Text Area', radio: 'Radio', email: 'Email', tel: 'Phone', nigerian_state: 'Nigerian State', language: 'Language',
+  textarea: 'Text Area', radio: 'Radio', email: 'Email', tel: 'Phone', nigerian_state: 'Nigerian State', language: 'Language', religion: 'Religion',
 };
 
 export const FormBuilderSettings = () => {

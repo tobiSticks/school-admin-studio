@@ -3,12 +3,14 @@ import {
   DialogContent,
   DialogHeader,
   DialogTitle,
+  DialogDescription,
 } from '@/components/ui/dialog';
 import { useEnrollment } from '../context/EnrollmentContext';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { User } from 'lucide-react';
+import { User, Calendar, Clock, UserCheck, IdCard, GraduationCap, Heart, Accessibility } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
+import { format } from 'date-fns';
 
 interface ViewStudentDialogProps {
   studentId: string;
@@ -22,17 +24,24 @@ export const ViewStudentDialog = ({ studentId, open, onOpenChange }: ViewStudent
 
   if (!student) return null;
 
+  const enrollmentDate = student.enrollmentDate ? new Date(student.enrollmentDate) : null;
+
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-4xl max-h-[90vh]">
-        <DialogHeader>
-          <DialogTitle className="text-2xl">Student Details</DialogTitle>
+      <DialogContent className="max-w-2xl w-[95vw] max-h-[90vh] p-0 gap-0">
+        <DialogHeader className="px-4 pt-4 pb-3 sm:px-6 sm:pt-6">
+          <DialogTitle className="text-lg sm:text-xl">Student Profile</DialogTitle>
+          <DialogDescription className="text-xs text-muted-foreground">
+            Complete student enrollment details
+          </DialogDescription>
         </DialogHeader>
-        <ScrollArea className="max-h-[calc(90vh-100px)] pr-4">
-          <div className="space-y-6">
-            {/* Picture and Basic Info */}
-            <div className="flex items-start gap-6">
-              <div className="w-32 h-32 rounded-lg bg-muted flex items-center justify-center overflow-hidden flex-shrink-0">
+
+        <ScrollArea className="max-h-[calc(90vh-80px)]">
+          <div className="px-4 pb-4 sm:px-6 sm:pb-6 space-y-5">
+
+            {/* Header Card */}
+            <div className="bg-muted/50 rounded-lg p-4 flex flex-col sm:flex-row items-center sm:items-start gap-4">
+              <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-full bg-background border-2 border-border flex items-center justify-center overflow-hidden flex-shrink-0">
                 {student.picture ? (
                   <img
                     src={student.picture}
@@ -40,112 +49,117 @@ export const ViewStudentDialog = ({ studentId, open, onOpenChange }: ViewStudent
                     className="w-full h-full object-cover"
                   />
                 ) : (
-                  <User className="h-16 w-16 text-muted-foreground" />
+                  <User className="h-10 w-10 text-muted-foreground" />
                 )}
               </div>
-              <div className="flex-1">
-                <h3 className="text-xl font-semibold">
+              <div className="flex-1 text-center sm:text-left space-y-2">
+                <h3 className="text-lg sm:text-xl font-bold">
                   {student.surname} {student.firstName} {student.middleName}
                 </h3>
-                <div className="space-y-1 mt-1">
+                <div className="flex flex-wrap justify-center sm:justify-start gap-1.5">
+                  <Badge variant="secondary" className="text-xs">{student.sex}</Badge>
+                  <Badge variant="secondary" className="text-xs">{student.age} yrs</Badge>
+                  <Badge className="text-xs">{student.classSought}</Badge>
+                </div>
+                <div className="space-y-0.5 text-xs text-muted-foreground">
                   {student.manualAdmissionNumber && (
-                    <p className="text-muted-foreground">Old Admission No: {student.manualAdmissionNumber}</p>
+                    <p><span className="font-medium">Old Adm. No:</span> {student.manualAdmissionNumber}</p>
                   )}
                   {student.autoAdmissionNumber && (
-                    <p className="text-muted-foreground">Auto Admission No: {student.autoAdmissionNumber}</p>
+                    <p><span className="font-medium">Auto Adm. No:</span> {student.autoAdmissionNumber}</p>
                   )}
                 </div>
-                <div className="flex gap-2 mt-2">
-                  <Badge variant="outline">{student.sex}</Badge>
-                  <Badge variant="outline">{student.age} years</Badge>
-                  <Badge variant="outline">{student.classSought}</Badge>
-                </div>
               </div>
+            </div>
+
+            {/* Timestamp Section */}
+            <div className="bg-accent/30 rounded-lg p-3 flex flex-col sm:flex-row gap-2 sm:gap-6 text-xs">
+              <div className="flex items-center gap-2">
+                <UserCheck className="h-3.5 w-3.5 text-muted-foreground flex-shrink-0" />
+                <span className="text-muted-foreground">Enrolled by:</span>
+                <span className="font-medium truncate">{student.enrolledBy || 'N/A'}</span>
+              </div>
+              {enrollmentDate && (
+                <>
+                  <div className="flex items-center gap-2">
+                    <Calendar className="h-3.5 w-3.5 text-muted-foreground flex-shrink-0" />
+                    <span className="text-muted-foreground">Date:</span>
+                    <span className="font-medium">{format(enrollmentDate, 'dd MMM yyyy')}</span>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <Clock className="h-3.5 w-3.5 text-muted-foreground flex-shrink-0" />
+                    <span className="text-muted-foreground">Time:</span>
+                    <span className="font-medium">{format(enrollmentDate, 'hh:mm a')}</span>
+                  </div>
+                </>
+              )}
             </div>
 
             <Separator />
 
             {/* Student Information */}
-            <div>
-              <h4 className="font-semibold text-lg mb-4">Student Information</h4>
-              <div className="grid grid-cols-2 gap-4">
+            <Section icon={<IdCard className="h-4 w-4" />} title="Personal Information">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <InfoItem label="Date of Birth" value={student.dob} />
                 <InfoItem label="Place of Birth" value={student.placeOfBirth} />
                 <InfoItem label="Language" value={student.language} />
                 <InfoItem label="State of Origin" value={student.stateOfOrigin} />
-                <InfoItem label="Local Government" value={student.lga} />
+                <InfoItem label="LGA" value={student.lga} />
                 <InfoItem label="Nationality" value={student.nationality} />
                 <InfoItem label="Religion" value={student.religion} />
                 <InfoItem label="Class Completed" value={student.classCompleted} />
-                <div className="col-span-2">
+                <div className="sm:col-span-2">
                   <InfoItem label="Previous Schools" value={student.previousSchools} />
                 </div>
               </div>
-            </div>
+            </Section>
 
             <Separator />
 
-            {/* Father/Guardian Information */}
-            <div>
-              <h4 className="font-semibold text-lg mb-4">Father/Guardian Information</h4>
-              <div className="grid grid-cols-2 gap-4">
+            {/* Father/Guardian */}
+            <Section icon={<Heart className="h-4 w-4" />} title="Father/Guardian">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <InfoItem label="Name" value={student.fatherName} />
                 <InfoItem label="Occupation" value={student.fatherOccupation} />
-                <InfoItem label="State of Origin" value={student.fatherState} />
+                <InfoItem label="State" value={student.fatherState} />
                 <InfoItem label="Nationality" value={student.fatherNationality} />
                 <InfoItem label="Phone" value={student.fatherPhone} />
                 <InfoItem label="Email" value={student.fatherEmail} />
-                <div className="col-span-2">
-                  <InfoItem label="Workplace Address" value={student.fatherWorkplace} />
+                <div className="sm:col-span-2">
+                  <InfoItem label="Workplace" value={student.fatherWorkplace} />
                 </div>
-                <div className="col-span-2">
-                  <InfoItem label="Residential Address" value={student.fatherResidence} />
+                <div className="sm:col-span-2">
+                  <InfoItem label="Residence" value={student.fatherResidence} />
                 </div>
               </div>
-            </div>
+            </Section>
 
             <Separator />
 
-            {/* Mother Information */}
-            <div>
-              <h4 className="font-semibold text-lg mb-4">Mother Information</h4>
-              <div className="grid grid-cols-2 gap-4">
+            {/* Mother */}
+            <Section icon={<Heart className="h-4 w-4" />} title="Mother">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <InfoItem label="Name" value={student.motherName} />
                 <InfoItem label="Occupation" value={student.motherOccupation} />
-                <InfoItem label="State of Origin" value={student.motherState} />
+                <InfoItem label="State" value={student.motherState} />
                 <InfoItem label="Nationality" value={student.motherNationality} />
                 <InfoItem label="Phone" value={student.motherPhone} />
                 <InfoItem label="Email" value={student.motherEmail} />
-                <div className="col-span-2">
-                  <InfoItem label="Workplace Address" value={student.motherWorkplace} />
+                <div className="sm:col-span-2">
+                  <InfoItem label="Workplace" value={student.motherWorkplace} />
                 </div>
               </div>
-            </div>
+            </Section>
 
             <Separator />
 
-            {/* Disability Information */}
-            <div>
-              <h4 className="font-semibold text-lg mb-4">Disability Information</h4>
-              <div className="grid grid-cols-2 gap-4">
+            {/* Disability */}
+            <Section icon={<Accessibility className="h-4 w-4" />} title="Disability Information">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <InfoItem label="Has Disability" value={student.hasDisability} />
                 <InfoItem label="Has Learning Disability" value={student.hasLearningDisability} />
               </div>
-            </div>
-
-            <Separator />
-
-            {/* Enrollment Metadata */}
-            <div>
-              <h4 className="font-semibold text-lg mb-4">Enrollment Details</h4>
-              <div className="grid grid-cols-2 gap-4">
-                <InfoItem
-                  label="Enrollment Date"
-                  value={new Date(student.enrollmentDate).toLocaleString()}
-                />
-                <InfoItem label="Enrolled By" value={student.enrolledBy} />
-              </div>
-            </div>
+            </Section>
           </div>
         </ScrollArea>
       </DialogContent>
@@ -153,9 +167,19 @@ export const ViewStudentDialog = ({ studentId, open, onOpenChange }: ViewStudent
   );
 };
 
-const InfoItem = ({ label, value }: { label: string; value: string }) => (
+const Section = ({ icon, title, children }: { icon: React.ReactNode; title: string; children: React.ReactNode }) => (
   <div>
-    <p className="text-sm text-muted-foreground mb-1">{label}</p>
-    <p className="font-medium">{value || 'N/A'}</p>
+    <div className="flex items-center gap-2 mb-3">
+      <span className="text-primary">{icon}</span>
+      <h4 className="font-semibold text-sm">{title}</h4>
+    </div>
+    {children}
+  </div>
+);
+
+const InfoItem = ({ label, value }: { label: string; value: string }) => (
+  <div className="space-y-0.5">
+    <p className="text-[11px] text-muted-foreground uppercase tracking-wide">{label}</p>
+    <p className="text-sm font-medium break-words">{value || 'N/A'}</p>
   </div>
 );

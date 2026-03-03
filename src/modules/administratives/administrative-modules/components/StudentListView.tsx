@@ -77,27 +77,27 @@ export const StudentListView = () => {
               <Table>
                 <TableHeader>
                   <TableRow className="text-xs">
-                    <TableHead className="py-2 px-2 w-10">S/N</TableHead>
-                    <TableHead className="py-2 px-2">Student ID</TableHead>
-                    <TableHead className="py-2 px-2">Full Name</TableHead>
-                    <TableHead className="py-2 px-2">Sex</TableHead>
-                    <TableHead className="py-2 px-2">Class</TableHead>
-                    <TableHead className="py-2 px-2 text-right">Actions</TableHead>
+                    <TableHead className="py-1.5 px-1.5 w-8 text-xs">S/N</TableHead>
+                    <TableHead className="py-1.5 px-1.5 text-xs">Student ID</TableHead>
+                    <TableHead className="py-1.5 px-1.5 text-xs">Full Name</TableHead>
+                    <TableHead className="py-1.5 px-1.5 text-xs">Sex</TableHead>
+                    <TableHead className="py-1.5 px-1.5 text-xs">Class</TableHead>
+                    <TableHead className="py-1.5 px-1.5 text-xs text-right">Actions</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
                   {filteredStudents.map((student, index) => (
                     <TableRow key={student.id} className="text-xs">
-                      <TableCell className="py-2 px-2">{index + 1}</TableCell>
-                      <TableCell className="font-medium text-xs">{student.manualAdmissionNumber || student.autoAdmissionNumber || student.id}</TableCell>
-                      <TableCell className="text-xs">
+                      <TableCell className="py-1 px-1.5 text-xs">{index + 1}</TableCell>
+                      <TableCell className="py-1 px-1.5 font-medium text-xs">{student.manualAdmissionNumber || student.autoAdmissionNumber || student.id}</TableCell>
+                      <TableCell className="py-1 px-1.5 text-xs">
                         {student.surname} {student.firstName}
                       </TableCell>
-                      <TableCell className="py-2 px-2">
+                      <TableCell className="py-1 px-1.5">
                         <Badge variant="outline" className="text-xs">{student.sex}</Badge>
                       </TableCell>
-                      <TableCell className="py-2 px-2 text-xs">{student.classSought}</TableCell>
-                      <TableCell className="py-2 px-2 text-right">
+                      <TableCell className="py-1 px-1.5 text-xs">{student.classSought}</TableCell>
+                      <TableCell className="py-1 px-1.5 text-right">
                         <div className="flex justify-end gap-2">
                           <Button
                             variant="outline"

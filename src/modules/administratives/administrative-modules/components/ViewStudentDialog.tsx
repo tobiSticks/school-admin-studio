@@ -49,7 +49,7 @@ export const ViewStudentDialog = ({ studentId, open, onOpenChange }: ViewStudent
                 </h3>
                 <div className="space-y-1 mt-1">
                   {student.manualAdmissionNumber && (
-                    <p className="text-muted-foreground">Manual Admission No: {student.manualAdmissionNumber}</p>
+                    <p className="text-muted-foreground">Old Admission No: {student.manualAdmissionNumber}</p>
                   )}
                   {student.autoAdmissionNumber && (
                     <p className="text-muted-foreground">Auto Admission No: {student.autoAdmissionNumber}</p>

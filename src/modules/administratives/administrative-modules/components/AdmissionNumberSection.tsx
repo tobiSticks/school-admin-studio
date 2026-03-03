@@ -103,7 +103,7 @@ const AdmissionNumberSection = ({
         {/* Manual Input */}
         <div className="space-y-2">
           <Label htmlFor="manualAdmissionNumber" className="font-medium">
-            Manual Admission Number
+            Old Admission Number
           </Label>
           <Input
             id="manualAdmissionNumber"

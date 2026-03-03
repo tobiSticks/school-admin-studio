@@ -1,5 +1,6 @@
-import React, { createContext, useContext, useState, useCallback, useMemo } from 'react';
-import { mockStudents, mockClasses, mockAuditLogs } from '../lib/mockData';
+import React, { createContext, useContext, useState, useCallback, useMemo, useEffect } from 'react';
+import { supabase } from '@/integrations/supabase/client';
+import { useActiveSchool } from '@/contexts/ActiveSchoolContext';
 import type { StudentProfile, ClassInfo, AuditLogEntry, StudentFilters, StudentStatus } from '../types/student-info';
 
 interface StudentInfoContextType {
@@ -16,6 +17,7 @@ interface StudentInfoContextType {
   addAuditLog: (entry: Omit<AuditLogEntry, 'id' | 'timestamp'>) => void;
   getStudentById: (id: string) => StudentProfile | undefined;
   addStudents: (newStudents: StudentProfile[]) => void;
+  isLoading: boolean;
   stats: {
     total: number;
     active: number;
@@ -45,12 +47,130 @@ const defaultFilters: StudentFilters = {
   sortOrder: 'asc',
 };
 
+// Map database row to StudentProfile
+const mapDbRowToProfile = (row: any): StudentProfile => ({
+  id: row.id,
+  studentId: row.manual_admission_number || row.auto_admission_number || row.id,
+  firstName: row.first_name,
+  lastName: row.surname,
+  middleName: row.middle_name || '',
+  gender: row.sex === 'Male' ? 'Male' : 'Female',
+  dateOfBirth: row.dob || '',
+  placeOfBirth: row.place_of_birth || '',
+  nationality: row.nationality || '',
+  stateOfOrigin: row.state_of_origin || '',
+  lga: row.lga || '',
+  religion: row.religion || '',
+  language: row.language || '',
+  address: row.father_residence || '',
+  phone: row.father_phone || row.mother_phone || '',
+  email: row.father_email || row.mother_email || '',
+  photo: row.picture || null,
+  className: row.class_sought || '',
+  department: '',
+  admissionDate: row.enrollment_date || row.created_at?.substring(0, 10) || '',
+  admissionNumber: row.manual_admission_number || row.auto_admission_number || '',
+  status: 'active' as StudentStatus,
+  previousSchool: row.previous_schools || '',
+  guardians: [
+    ...(row.father_name ? [{
+      id: `g-father-${row.id}`,
+      fullName: row.father_name,
+      relationship: 'Father' as const,
+      phone: row.father_phone || '',
+      email: row.father_email || '',
+      occupation: row.father_occupation || '',
+      address: row.father_residence || '',
+      isPrimary: true,
+    }] : []),
+    ...(row.mother_name ? [{
+      id: `g-mother-${row.id}`,
+      fullName: row.mother_name,
+      relationship: 'Mother' as const,
+      phone: row.mother_phone || '',
+      email: row.mother_email || '',
+      occupation: row.mother_occupation || '',
+      address: row.mother_workplace || '',
+      isPrimary: !row.father_name,
+    }] : []),
+  ],
+  medicalRecord: {
+    id: `med-${row.id}`,
+    bloodGroup: '',
+    genotype: '',
+    allergies: [],
+    conditions: row.has_disability === 'Yes' ? ['Has disability'] : [],
+    medications: [],
+    emergencyContact: row.father_name || row.mother_name || '',
+    emergencyPhone: row.father_phone || row.mother_phone || '',
+    lastCheckupDate: '',
+    notes: row.has_learning_disability === 'Yes' ? 'Has learning disability' : '',
+  },
+  documents: [],
+  academicRecords: [],
+  paymentHistory: [],
+  attendancePercentage: 0,
+  createdAt: row.created_at || '',
+  updatedAt: row.updated_at || '',
+  lastModifiedBy: '',
+});
+
 export const StudentInfoProvider = ({ children }: { children: React.ReactNode }) => {
-  const [students, setStudents] = useState<StudentProfile[]>(mockStudents);
-  const [classes] = useState<ClassInfo[]>(mockClasses);
-  const [auditLogs, setAuditLogs] = useState<AuditLogEntry[]>(mockAuditLogs);
+  const [students, setStudents] = useState<StudentProfile[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [auditLogs, setAuditLogs] = useState<AuditLogEntry[]>([]);
   const [filters, setFilters] = useState<StudentFilters>(defaultFilters);
   const [selectedStudent, setSelectedStudent] = useState<StudentProfile | null>(null);
+  const { activeSchool } = useActiveSchool();
+  const schoolId = activeSchool?.school_id;
+
+  // Fetch enrolled students from database
+  useEffect(() => {
+    if (!schoolId) {
+      setStudents([]);
+      setIsLoading(false);
+      return;
+    }
+
+    const fetchStudents = async () => {
+      setIsLoading(true);
+      const { data, error } = await supabase
+        .from('enrolled_students')
+        .select('*')
+        .eq('school_id', schoolId)
+        .order('created_at', { ascending: false });
+
+      if (error) {
+        console.error('Error fetching students:', error);
+        setStudents([]);
+      } else {
+        setStudents((data || []).map(mapDbRowToProfile));
+      }
+      setIsLoading(false);
+    };
+
+    fetchStudents();
+  }, [schoolId]);
+
+  // Derive classes from actual student data
+  const classes = useMemo<ClassInfo[]>(() => {
+    const classMap = new Map<string, StudentProfile[]>();
+    students.forEach(s => {
+      if (!classMap.has(s.className)) classMap.set(s.className, []);
+      classMap.get(s.className)!.push(s);
+    });
+    return Array.from(classMap.entries()).map(([className, classStudents], i) => ({
+      id: `c${i}`,
+      className,
+      department: classStudents[0]?.department || 'General',
+      classTeacher: '',
+      totalStudents: classStudents.length,
+      maleCount: classStudents.filter(s => s.gender === 'Male').length,
+      femaleCount: classStudents.filter(s => s.gender === 'Female').length,
+      averageAttendance: 0,
+      averageScore: 0,
+    }));
+  }, [students]);
 
   const addAuditLog = useCallback((entry: Omit<AuditLogEntry, 'id' | 'timestamp'>) => {
     const newLog: AuditLogEntry = {
@@ -65,7 +185,6 @@ export const StudentInfoProvider = ({ children }: { children: React.ReactNode })
     setStudents(prev =>
       prev.map(s => (s.id === id ? { ...s, ...data, updatedAt: new Date().toISOString() } : s))
     );
-    // Update selectedStudent if it's the same
     setSelectedStudent(prev => (prev?.id === id ? { ...prev, ...data, updatedAt: new Date().toISOString() } : prev));
   }, []);
 
@@ -90,7 +209,6 @@ export const StudentInfoProvider = ({ children }: { children: React.ReactNode })
   const filteredStudents = useMemo(() => {
     let result = [...students];
 
-    // Search
     if (filters.search) {
       const q = filters.search.toLowerCase();
       result = result.filter(s =>
@@ -101,27 +219,22 @@ export const StudentInfoProvider = ({ children }: { children: React.ReactNode })
       );
     }
 
-    // Status
     if (filters.status !== 'all') {
       result = result.filter(s => s.status === filters.status);
     }
 
-    // Class
     if (filters.className) {
       result = result.filter(s => s.className === filters.className);
     }
 
-    // Department
     if (filters.department) {
       result = result.filter(s => s.department === filters.department);
     }
 
-    // Gender
     if (filters.gender) {
       result = result.filter(s => s.gender === filters.gender);
     }
 
-    // Sort
     result.sort((a, b) => {
       let cmp = 0;
       switch (filters.sortBy) {
@@ -154,7 +267,7 @@ export const StudentInfoProvider = ({ children }: { children: React.ReactNode })
     suspended: students.filter(s => s.status === 'suspended').length,
     maleCount: students.filter(s => s.gender === 'Male').length,
     femaleCount: students.filter(s => s.gender === 'Female').length,
-    averageAttendance: Math.round(students.reduce((sum, s) => sum + s.attendancePercentage, 0) / students.length),
+    averageAttendance: students.length > 0 ? Math.round(students.reduce((sum, s) => sum + s.attendancePercentage, 0) / students.length) : 0,
   }), [students]);
 
   return (
@@ -173,6 +286,7 @@ export const StudentInfoProvider = ({ children }: { children: React.ReactNode })
         addAuditLog,
         addStudents,
         getStudentById,
+        isLoading,
         stats,
       }}
     >

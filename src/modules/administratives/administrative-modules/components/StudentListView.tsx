@@ -76,28 +76,28 @@ export const StudentListView = () => {
             <div className="rounded-md border">
               <Table>
                 <TableHeader>
-                  <TableRow>
-                    <TableHead>S/N</TableHead>
-                    <TableHead>Student ID</TableHead>
-                    <TableHead>Full Name</TableHead>
-                    <TableHead>Sex</TableHead>
-                    <TableHead>Class</TableHead>
-                    <TableHead className="text-right">Actions</TableHead>
+                  <TableRow className="text-xs">
+                    <TableHead className="py-2 px-2 w-10">S/N</TableHead>
+                    <TableHead className="py-2 px-2">Student ID</TableHead>
+                    <TableHead className="py-2 px-2">Full Name</TableHead>
+                    <TableHead className="py-2 px-2">Sex</TableHead>
+                    <TableHead className="py-2 px-2">Class</TableHead>
+                    <TableHead className="py-2 px-2 text-right">Actions</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
                   {filteredStudents.map((student, index) => (
-                    <TableRow key={student.id}>
-                      <TableCell>{index + 1}</TableCell>
-                      <TableCell className="font-medium">{student.manualAdmissionNumber || student.autoAdmissionNumber || student.id}</TableCell>
-                      <TableCell>
-                        {student.surname} {student.firstName} {student.middleName}
+                    <TableRow key={student.id} className="text-xs">
+                      <TableCell className="py-2 px-2">{index + 1}</TableCell>
+                      <TableCell className="font-medium text-xs">{student.manualAdmissionNumber || student.autoAdmissionNumber || student.id}</TableCell>
+                      <TableCell className="text-xs">
+                        {student.surname} {student.firstName}
                       </TableCell>
-                      <TableCell>
-                        <Badge variant="outline">{student.sex}</Badge>
+                      <TableCell className="py-2 px-2">
+                        <Badge variant="outline" className="text-xs">{student.sex}</Badge>
                       </TableCell>
-                      <TableCell>{student.classSought}</TableCell>
-                      <TableCell className="text-right">
+                      <TableCell className="py-2 px-2 text-xs">{student.classSought}</TableCell>
+                      <TableCell className="py-2 px-2 text-right">
                         <div className="flex justify-end gap-2">
                           <Button
                             variant="outline"

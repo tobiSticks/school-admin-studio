@@ -17,9 +17,11 @@ const PictureUpload = ({ onImageChange }: PictureUploadProps) => {
   const [image, setImage] = useState<string | null>(null);
   const [cameraOpen, setCameraOpen] = useState(false);
   const [stream, setStream] = useState<MediaStream | null>(null);
+  const [cameraReady, setCameraReady] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const pendingStreamRef = useRef<MediaStream | null>(null);
 
   const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -41,28 +43,36 @@ const PictureUpload = ({ onImageChange }: PictureUploadProps) => {
     }
   }, [stream]);
 
-  // Attach stream to video whenever dialog renders the video element
+  const attachStreamToVideo = useCallback((mediaStream: MediaStream) => {
+    const video = videoRef.current;
+    if (!video) return;
+    video.srcObject = mediaStream;
+    video.onloadedmetadata = () => {
+      video.play().then(() => {
+        setCameraReady(true);
+      }).catch((err) => {
+        console.error("Video play failed:", err);
+      });
+    };
+  }, []);
+
+  // When dialog opens and video element mounts, attach pending stream
   useEffect(() => {
-    if (cameraOpen && stream && videoRef.current) {
-      videoRef.current.srcObject = stream;
-      videoRef.current.play().catch(() => {});
+    if (cameraOpen && pendingStreamRef.current && videoRef.current) {
+      attachStreamToVideo(pendingStreamRef.current);
+      pendingStreamRef.current = null;
     }
-  }, [cameraOpen, stream]);
+  }, [cameraOpen, attachStreamToVideo]);
 
   const handleOpenCamera = async () => {
+    setCameraReady(false);
     try {
-      // MUST call getUserMedia directly in click handler for browser security
       const mediaStream = await navigator.mediaDevices.getUserMedia({
-        video: { facingMode: "user", width: 640, height: 480 },
+        video: { facingMode: "user", width: { ideal: 640 }, height: { ideal: 480 } },
       });
       setStream(mediaStream);
+      pendingStreamRef.current = mediaStream;
       setCameraOpen(true);
-      // Attach after a tick so the dialog's video element is mounted
-      requestAnimationFrame(() => {
-        if (videoRef.current) {
-          videoRef.current.srcObject = mediaStream;
-        }
-      });
     } catch (error) {
       console.error("Camera access error:", error);
       if (fileInputRef.current) {
@@ -74,24 +84,26 @@ const PictureUpload = ({ onImageChange }: PictureUploadProps) => {
   };
 
   const handleCapture = () => {
-    if (videoRef.current && canvasRef.current) {
-      const video = videoRef.current;
-      const canvas = canvasRef.current;
-      // Use natural video dimensions, fallback to display size
-      const w = video.videoWidth || video.clientWidth || 640;
-      const h = video.videoHeight || video.clientHeight || 480;
-      canvas.width = w;
-      canvas.height = h;
-      const ctx = canvas.getContext("2d");
-      if (ctx) {
-        ctx.drawImage(video, 0, 0, w, h);
-        const dataUrl = canvas.toDataURL("image/jpeg", 0.9);
-        setImage(dataUrl);
-        onImageChange?.(dataUrl);
-      }
+    const video = videoRef.current;
+    const canvas = canvasRef.current;
+    if (!video || !canvas || video.readyState < 2) {
+      console.warn("Video not ready for capture, readyState:", video?.readyState);
+      return;
+    }
+    const w = video.videoWidth || 640;
+    const h = video.videoHeight || 480;
+    canvas.width = w;
+    canvas.height = h;
+    const ctx = canvas.getContext("2d");
+    if (ctx) {
+      ctx.drawImage(video, 0, 0, w, h);
+      const dataUrl = canvas.toDataURL("image/jpeg", 0.9);
+      setImage(dataUrl);
+      onImageChange?.(dataUrl);
     }
     stopCamera();
     setCameraOpen(false);
+    setCameraReady(false);
   };
 
   const handleCloseCamera = () => {

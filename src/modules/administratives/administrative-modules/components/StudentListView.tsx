@@ -7,14 +7,6 @@ import { useEnrollment } from '../context/EnrollmentContext';
 import { Badge } from '@/components/ui/badge';
 import { ViewStudentDialog } from './ViewStudentDialog';
 import { UpdateStudentDialog } from './UpdateStudentDialog';
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from '@/components/ui/table';
 
 export const StudentListView = () => {
   const { students, isLoading } = useEnrollment();
@@ -73,54 +65,44 @@ export const StudentListView = () => {
               </p>
             </div>
           ) : (
-            <div className="rounded-md border">
-              <Table className="table-fixed">
-                <TableHeader>
-                  <TableRow className="text-xs">
-                    <TableHead className="py-1.5 px-1.5 w-[40px] text-xs">S/N</TableHead>
-                    <TableHead className="py-1.5 px-1.5 w-[120px] text-xs">Student ID</TableHead>
-                    <TableHead className="py-1.5 px-1.5 text-xs">Full Name</TableHead>
-                    <TableHead className="py-1.5 px-1.5 w-[60px] text-xs">Sex</TableHead>
-                    <TableHead className="py-1.5 px-1.5 w-[100px] text-xs">Class</TableHead>
-                    <TableHead className="py-1.5 px-1.5 w-[140px] text-xs text-right">Actions</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
+            <div className="rounded-md border overflow-x-auto">
+              <table className="w-full text-xs border-collapse">
+                <thead>
+                  <tr className="border-b bg-muted/50">
+                    <th className="py-2 px-2 text-left font-medium text-muted-foreground w-10">S/N</th>
+                    <th className="py-2 px-2 text-left font-medium text-muted-foreground">Student ID</th>
+                    <th className="py-2 px-2 text-left font-medium text-muted-foreground">Full Name</th>
+                    <th className="py-2 px-2 text-left font-medium text-muted-foreground w-14">Sex</th>
+                    <th className="py-2 px-2 text-left font-medium text-muted-foreground">Class</th>
+                    <th className="py-2 px-2 text-right font-medium text-muted-foreground">Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
                   {filteredStudents.map((student, index) => (
-                    <TableRow key={student.id} className="text-xs">
-                      <TableCell className="py-1 px-1.5 text-xs">{index + 1}</TableCell>
-                      <TableCell className="py-1 px-1.5 font-medium text-xs">{student.manualAdmissionNumber || student.autoAdmissionNumber || student.id}</TableCell>
-                      <TableCell className="py-1 px-1.5 text-xs">
-                        {student.surname} {student.firstName}
-                      </TableCell>
-                      <TableCell className="py-1 px-1.5">
+                    <tr key={student.id} className="border-b hover:bg-muted/50 transition-colors">
+                      <td className="py-1.5 px-2">{index + 1}</td>
+                      <td className="py-1.5 px-2 font-medium">{student.manualAdmissionNumber || student.autoAdmissionNumber || student.id}</td>
+                      <td className="py-1.5 px-2">{student.surname} {student.firstName}</td>
+                      <td className="py-1.5 px-2">
                         <Badge variant="outline" className="text-xs">{student.sex}</Badge>
-                      </TableCell>
-                      <TableCell className="py-1 px-1.5 text-xs">{student.classSought}</TableCell>
-                      <TableCell className="py-1 px-1.5 text-right">
-                        <div className="flex justify-end gap-2">
-                          <Button
-                            variant="outline"
-                            size="sm"
-                            onClick={() => handleView(student.id)}
-                          >
-                            <Eye className="h-4 w-4 mr-1" />
+                      </td>
+                      <td className="py-1.5 px-2">{student.classSought}</td>
+                      <td className="py-1.5 px-2 text-right">
+                        <div className="flex justify-end gap-1">
+                          <Button variant="outline" size="sm" onClick={() => handleView(student.id)} className="h-7 px-2 text-xs">
+                            <Eye className="h-3.5 w-3.5 mr-1" />
                             View
                           </Button>
-                          <Button
-                            variant="outline"
-                            size="sm"
-                            onClick={() => handleUpdate(student.id)}
-                          >
-                            <Pencil className="h-4 w-4 mr-1" />
+                          <Button variant="outline" size="sm" onClick={() => handleUpdate(student.id)} className="h-7 px-2 text-xs">
+                            <Pencil className="h-3.5 w-3.5 mr-1" />
                             Update
                           </Button>
                         </div>
-                      </TableCell>
-                    </TableRow>
+                      </td>
+                    </tr>
                   ))}
-                </TableBody>
-              </Table>
+                </tbody>
+              </table>
             </div>
           )}
         </CardContent>

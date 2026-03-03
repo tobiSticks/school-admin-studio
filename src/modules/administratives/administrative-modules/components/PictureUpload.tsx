@@ -43,8 +43,9 @@ const PictureUpload = ({ onImageChange }: PictureUploadProps) => {
 
   // Attach stream to video whenever dialog renders the video element
   useEffect(() => {
-    if (cameraOpen && stream && videoRef.current && !videoRef.current.srcObject) {
+    if (cameraOpen && stream && videoRef.current) {
       videoRef.current.srcObject = stream;
+      videoRef.current.play().catch(() => {});
     }
   }, [cameraOpen, stream]);
 
@@ -76,11 +77,14 @@ const PictureUpload = ({ onImageChange }: PictureUploadProps) => {
     if (videoRef.current && canvasRef.current) {
       const video = videoRef.current;
       const canvas = canvasRef.current;
-      canvas.width = video.videoWidth;
-      canvas.height = video.videoHeight;
+      // Use natural video dimensions, fallback to display size
+      const w = video.videoWidth || video.clientWidth || 640;
+      const h = video.videoHeight || video.clientHeight || 480;
+      canvas.width = w;
+      canvas.height = h;
       const ctx = canvas.getContext("2d");
       if (ctx) {
-        ctx.drawImage(video, 0, 0);
+        ctx.drawImage(video, 0, 0, w, h);
         const dataUrl = canvas.toDataURL("image/jpeg", 0.9);
         setImage(dataUrl);
         onImageChange?.(dataUrl);

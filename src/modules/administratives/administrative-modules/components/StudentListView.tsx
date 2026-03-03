@@ -77,33 +77,18 @@ export const StudentListView = () => {
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <TableHead>Picture</TableHead>
+                    <TableHead>S/N</TableHead>
                     <TableHead>Student ID</TableHead>
                     <TableHead>Full Name</TableHead>
                     <TableHead>Sex</TableHead>
-                    <TableHead>Age</TableHead>
                     <TableHead>Class</TableHead>
-                    <TableHead>Guardian Phone</TableHead>
-                    <TableHead>Enrollment Date</TableHead>
                     <TableHead className="text-right">Actions</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {filteredStudents.map((student) => (
+                  {filteredStudents.map((student, index) => (
                     <TableRow key={student.id}>
-                      <TableCell>
-                        <div className="w-10 h-10 rounded-full bg-muted flex items-center justify-center overflow-hidden">
-                          {student.picture ? (
-                            <img
-                              src={student.picture}
-                              alt={`${student.firstName} ${student.surname}`}
-                              className="w-full h-full object-cover"
-                            />
-                          ) : (
-                            <User className="h-5 w-5 text-muted-foreground" />
-                          )}
-                        </div>
-                      </TableCell>
+                      <TableCell>{index + 1}</TableCell>
                       <TableCell className="font-medium">{student.manualAdmissionNumber || student.autoAdmissionNumber || student.id}</TableCell>
                       <TableCell>
                         {student.surname} {student.firstName} {student.middleName}
@@ -111,12 +96,7 @@ export const StudentListView = () => {
                       <TableCell>
                         <Badge variant="outline">{student.sex}</Badge>
                       </TableCell>
-                      <TableCell>{student.age}</TableCell>
                       <TableCell>{student.classSought}</TableCell>
-                      <TableCell>{student.fatherPhone}</TableCell>
-                      <TableCell>
-                        {new Date(student.enrollmentDate).toLocaleDateString()}
-                      </TableCell>
                       <TableCell className="text-right">
                         <div className="flex justify-end gap-2">
                           <Button

@@ -47,7 +47,14 @@ export const ViewStudentDialog = ({ studentId, open, onOpenChange }: ViewStudent
                 <h3 className="text-xl font-semibold">
                   {student.surname} {student.firstName} {student.middleName}
                 </h3>
-                <p className="text-muted-foreground">Student ID: {student.id}</p>
+                <div className="space-y-1 mt-1">
+                  {student.manualAdmissionNumber && (
+                    <p className="text-muted-foreground">Manual Admission No: {student.manualAdmissionNumber}</p>
+                  )}
+                  {student.autoAdmissionNumber && (
+                    <p className="text-muted-foreground">Auto Admission No: {student.autoAdmissionNumber}</p>
+                  )}
+                </div>
                 <div className="flex gap-2 mt-2">
                   <Badge variant="outline">{student.sex}</Badge>
                   <Badge variant="outline">{student.age} years</Badge>

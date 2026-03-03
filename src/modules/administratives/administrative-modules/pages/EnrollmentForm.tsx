@@ -197,7 +197,7 @@ const EnrollmentForm = () => {
     }
 
     const newStudent: EnrolledStudent = {
-      id: `STU-${Date.now()}`,
+      id: crypto.randomUUID(),
       manualAdmissionNumber,
       autoAdmissionNumber,
       surname: formData.surname || '',

@@ -74,15 +74,15 @@ export const StudentListView = () => {
             </div>
           ) : (
             <div className="rounded-md border">
-              <Table>
+              <Table className="table-fixed">
                 <TableHeader>
                   <TableRow className="text-xs">
-                    <TableHead className="py-1.5 px-1.5 w-8 text-xs">S/N</TableHead>
-                    <TableHead className="py-1.5 px-1.5 text-xs">Student ID</TableHead>
+                    <TableHead className="py-1.5 px-1.5 w-[40px] text-xs">S/N</TableHead>
+                    <TableHead className="py-1.5 px-1.5 w-[120px] text-xs">Student ID</TableHead>
                     <TableHead className="py-1.5 px-1.5 text-xs">Full Name</TableHead>
-                    <TableHead className="py-1.5 px-1.5 text-xs">Sex</TableHead>
-                    <TableHead className="py-1.5 px-1.5 text-xs">Class</TableHead>
-                    <TableHead className="py-1.5 px-1.5 text-xs text-right">Actions</TableHead>
+                    <TableHead className="py-1.5 px-1.5 w-[60px] text-xs">Sex</TableHead>
+                    <TableHead className="py-1.5 px-1.5 w-[100px] text-xs">Class</TableHead>
+                    <TableHead className="py-1.5 px-1.5 w-[140px] text-xs text-right">Actions</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>

@@ -1,4 +1,5 @@
-import { useState, useMemo, useCallback } from 'react';
+import { useState, useMemo, useCallback, useEffect } from 'react';
+import { supabase } from '@/integrations/supabase/client';
 import AdmissionHeader from '../components/AdmissionHeader';
 import PictureUpload from '../components/PictureUpload';
 import AdmissionNumberSection from '../components/AdmissionNumberSection';
@@ -148,6 +149,14 @@ const EnrollmentForm = () => {
     return data;
   };
 
+  const [userId, setUserId] = useState<string | null>(null);
+
+  useEffect(() => {
+    supabase.auth.getUser().then(({ data }) => {
+      if (data.user) setUserId(data.user.id);
+    });
+  }, []);
+
   const [formData, setFormData] = useState<Record<string, string>>(buildInitialData);
 
   const handleInputChange = (field: string, value: string) => {
@@ -225,7 +234,7 @@ const EnrollmentForm = () => {
       hasLearningDisability: formData.hasLearningDisability || 'no',
       picture,
       enrollmentDate: new Date().toISOString(),
-      enrolledBy: 'Admin',
+      enrolledBy: userId || '',
     };
 
     if (autoAdmissionNumber) {

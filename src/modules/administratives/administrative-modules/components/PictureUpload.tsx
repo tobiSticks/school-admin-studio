@@ -41,28 +41,37 @@ const PictureUpload = ({ onImageChange }: PictureUploadProps) => {
     }
   }, [stream]);
 
-  // Attach stream to video element whenever both are available
+  // Start camera when dialog opens
   useEffect(() => {
-    if (cameraOpen && stream && videoRef.current) {
-      videoRef.current.srcObject = stream;
+    if (cameraOpen && !stream) {
+      navigator.mediaDevices.getUserMedia({
+        video: { facingMode: "user", width: 640, height: 480 },
+      }).then((mediaStream) => {
+        setStream(mediaStream);
+        if (videoRef.current) {
+          videoRef.current.srcObject = mediaStream;
+        }
+      }).catch((error) => {
+        console.error("Camera access error:", error);
+        setCameraOpen(false);
+        if (fileInputRef.current) {
+          fileInputRef.current.setAttribute("capture", "user");
+          fileInputRef.current.click();
+          fileInputRef.current.removeAttribute("capture");
+        }
+      });
     }
   }, [cameraOpen, stream]);
 
-  const handleOpenCamera = async () => {
-    try {
-      const mediaStream = await navigator.mediaDevices.getUserMedia({
-        video: { facingMode: "user", width: 640, height: 480 },
-      });
-      setStream(mediaStream);
-      setCameraOpen(true);
-    } catch (error) {
-      console.error("Camera access error:", error);
-      if (fileInputRef.current) {
-        fileInputRef.current.setAttribute("capture", "user");
-        fileInputRef.current.click();
-        fileInputRef.current.removeAttribute("capture");
-      }
+  // Attach stream to video when ref becomes available
+  useEffect(() => {
+    if (stream && videoRef.current) {
+      videoRef.current.srcObject = stream;
     }
+  }, [stream]);
+
+  const handleOpenCamera = () => {
+    setCameraOpen(true);
   };
 
   const handleCapture = () => {
@@ -154,12 +163,7 @@ const PictureUpload = ({ onImageChange }: PictureUploadProps) => {
           <div className="flex flex-col items-center gap-4">
             <div className="w-full aspect-[4/3] bg-black rounded-lg overflow-hidden">
               <video
-                ref={(el) => {
-                  videoRef.current = el;
-                  if (el && stream) {
-                    el.srcObject = stream;
-                  }
-                }}
+                ref={videoRef}
                 autoPlay
                 playsInline
                 muted

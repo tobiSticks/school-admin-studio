@@ -41,37 +41,35 @@ const PictureUpload = ({ onImageChange }: PictureUploadProps) => {
     }
   }, [stream]);
 
-  // Start camera when dialog opens
+  // Attach stream to video whenever dialog renders the video element
   useEffect(() => {
-    if (cameraOpen && !stream) {
-      navigator.mediaDevices.getUserMedia({
-        video: { facingMode: "user", width: 640, height: 480 },
-      }).then((mediaStream) => {
-        setStream(mediaStream);
-        if (videoRef.current) {
-          videoRef.current.srcObject = mediaStream;
-        }
-      }).catch((error) => {
-        console.error("Camera access error:", error);
-        setCameraOpen(false);
-        if (fileInputRef.current) {
-          fileInputRef.current.setAttribute("capture", "user");
-          fileInputRef.current.click();
-          fileInputRef.current.removeAttribute("capture");
-        }
-      });
+    if (cameraOpen && stream && videoRef.current && !videoRef.current.srcObject) {
+      videoRef.current.srcObject = stream;
     }
   }, [cameraOpen, stream]);
 
-  // Attach stream to video when ref becomes available
-  useEffect(() => {
-    if (stream && videoRef.current) {
-      videoRef.current.srcObject = stream;
+  const handleOpenCamera = async () => {
+    try {
+      // MUST call getUserMedia directly in click handler for browser security
+      const mediaStream = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: "user", width: 640, height: 480 },
+      });
+      setStream(mediaStream);
+      setCameraOpen(true);
+      // Attach after a tick so the dialog's video element is mounted
+      requestAnimationFrame(() => {
+        if (videoRef.current) {
+          videoRef.current.srcObject = mediaStream;
+        }
+      });
+    } catch (error) {
+      console.error("Camera access error:", error);
+      if (fileInputRef.current) {
+        fileInputRef.current.setAttribute("capture", "user");
+        fileInputRef.current.click();
+        fileInputRef.current.removeAttribute("capture");
+      }
     }
-  }, [stream]);
-
-  const handleOpenCamera = () => {
-    setCameraOpen(true);
   };
 
   const handleCapture = () => {

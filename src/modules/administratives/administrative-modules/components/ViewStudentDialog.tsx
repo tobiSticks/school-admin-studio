@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import {
   Dialog,
   DialogContent,
@@ -11,6 +12,7 @@ import { User, Calendar, Clock, UserCheck, IdCard, GraduationCap, Heart, Accessi
 import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
 import { format } from 'date-fns';
+import { supabase } from '@/integrations/supabase/client';
 
 interface ViewStudentDialogProps {
   studentId: string;
@@ -21,6 +23,20 @@ interface ViewStudentDialogProps {
 export const ViewStudentDialog = ({ studentId, open, onOpenChange }: ViewStudentDialogProps) => {
   const { getStudentById } = useEnrollment();
   const student = getStudentById(studentId);
+  const [enrollerName, setEnrollerName] = useState<string>('');
+
+  useEffect(() => {
+    if (!student?.enrolledBy || !open) return;
+    const fetchName = async () => {
+      const { data } = await supabase
+        .from('profiles')
+        .select('full_name')
+        .eq('user_id', student.enrolledBy)
+        .maybeSingle();
+      setEnrollerName(data?.full_name || student.enrolledBy);
+    };
+    fetchName();
+  }, [student?.enrolledBy, open]);
 
   if (!student) return null;
 
@@ -77,7 +93,7 @@ export const ViewStudentDialog = ({ studentId, open, onOpenChange }: ViewStudent
               <div className="flex items-center gap-2">
                 <UserCheck className="h-3.5 w-3.5 text-muted-foreground flex-shrink-0" />
                 <span className="text-muted-foreground">Enrolled by:</span>
-                <span className="font-medium truncate">{student.enrolledBy || 'N/A'}</span>
+                <span className="font-medium truncate">{enrollerName || 'N/A'}</span>
               </div>
               {enrollmentDate && (
                 <>

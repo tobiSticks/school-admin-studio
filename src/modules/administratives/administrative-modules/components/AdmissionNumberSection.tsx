@@ -2,9 +2,9 @@ import { useState, useEffect } from 'react';
 import { Card } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Button } from '@/components/ui/button';
-import { RefreshCw } from 'lucide-react';
 import { AdmissionNumberConfig } from '../types';
+import { supabase } from '@/integrations/supabase/client';
+import { useActiveSchool } from '@/contexts/ActiveSchoolContext';
 
 interface AdmissionNumberSectionProps {
   manualAdmissionNumber: string;
@@ -31,12 +31,6 @@ const loadConfig = (): AdmissionNumberConfig => {
   return saved ? JSON.parse(saved) : defaultConfig;
 };
 
-// Load last used number from localStorage
-const loadLastNumber = (): number => {
-  const saved = localStorage.getItem('admissionLastNumber');
-  return saved ? parseInt(saved, 10) : 0;
-};
-
 const AdmissionNumberSection = ({
   manualAdmissionNumber,
   autoAdmissionNumber,
@@ -45,13 +39,13 @@ const AdmissionNumberSection = ({
   onAutoNumberChange,
 }: AdmissionNumberSectionProps) => {
   const [config] = useState<AdmissionNumberConfig>(loadConfig);
+  const { activeSchool } = useActiveSchool();
+  const schoolId = activeSchool?.school_id;
 
-  // Generate admission number based on config
-  const generateAdmissionNumber = (configToUse: AdmissionNumberConfig = config): string => {
+  // Generate admission number based on config and DB count
+  const generateAdmissionNumber = (nextNumber: number, configToUse: AdmissionNumberConfig = config): string => {
     const parts: string[] = [];
     const currentYear = new Date().getFullYear();
-    const lastNumber = loadLastNumber();
-    const nextNumber = Math.max(lastNumber + 1, configToUse.startingNumber);
 
     if (configToUse.prefix) parts.push(configToUse.prefix);
 
@@ -79,18 +73,27 @@ const AdmissionNumberSection = ({
     return parts.join(configToUse.separator);
   };
 
-  // Auto-generate number on mount
+  // Fetch the count of enrolled students from DB to determine next number
   useEffect(() => {
-    if (!autoAdmissionNumber) {
-      const newNumber = generateAdmissionNumber();
-      onAutoNumberChange(newNumber);
-    }
-  }, []);
+    if (!autoAdmissionNumber && schoolId) {
+      const fetchNextNumber = async () => {
+        const { count, error } = await supabase
+          .from('enrolled_students')
+          .select('id', { count: 'exact', head: true })
+          .eq('school_id', schoolId);
 
-  const handleRegenerateNumber = () => {
-    const newNumber = generateAdmissionNumber();
-    onAutoNumberChange(newNumber);
-  };
+        if (error) {
+          console.error('Error fetching student count:', error);
+        }
+
+        const nextNumber = Math.max((count || 0) + 1, config.startingNumber);
+        const newNumber = generateAdmissionNumber(nextNumber);
+        onAutoNumberChange(newNumber);
+      };
+
+      fetchNextNumber();
+    }
+  }, [schoolId]);
 
   return (
     <Card className="p-6">

@@ -74,6 +74,7 @@ const AdmissionNumberSection = ({
   };
 
   // Fetch the count of enrolled students from DB to determine next number
+  // Re-runs when autoAdmissionNumber becomes empty (after form reset)
   useEffect(() => {
     if (!autoAdmissionNumber && schoolId) {
       const fetchNextNumber = async () => {
@@ -93,7 +94,7 @@ const AdmissionNumberSection = ({
 
       fetchNextNumber();
     }
-  }, [schoolId]);
+  }, [schoolId, autoAdmissionNumber]);
 
   return (
     <Card className="p-6">

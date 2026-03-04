@@ -44,20 +44,20 @@ export const ViewStudentDialog = ({ studentId, open, onOpenChange }: ViewStudent
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-2xl w-[95vw] max-h-[90vh] p-0 gap-0">
-        <DialogHeader className="px-4 pt-4 pb-3 sm:px-6 sm:pt-6">
-          <DialogTitle className="text-lg sm:text-xl">Student Profile</DialogTitle>
+      <DialogContent className="max-w-2xl w-[calc(100vw-1rem)] sm:w-[95vw] max-h-[95vh] sm:max-h-[90vh] p-0 gap-0 rounded-lg">
+        <DialogHeader className="px-3 pt-3 pb-2 sm:px-6 sm:pt-6 sm:pb-3">
+          <DialogTitle className="text-base sm:text-xl">Student Profile</DialogTitle>
           <DialogDescription className="text-xs text-muted-foreground">
             Complete student enrollment details
           </DialogDescription>
         </DialogHeader>
 
-        <ScrollArea className="max-h-[calc(90vh-80px)]">
-          <div className="px-4 pb-4 sm:px-6 sm:pb-6 space-y-5">
+        <ScrollArea className="max-h-[calc(95vh-70px)] sm:max-h-[calc(90vh-80px)]">
+          <div className="px-3 pb-3 sm:px-6 sm:pb-6 space-y-4 sm:space-y-5">
 
             {/* Header Card */}
-            <div className="bg-muted/50 rounded-lg p-4 flex flex-col sm:flex-row items-center sm:items-start gap-4">
-              <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-full bg-background border-2 border-border flex items-center justify-center overflow-hidden flex-shrink-0">
+            <div className="bg-muted/50 rounded-lg p-3 sm:p-4 flex flex-col sm:flex-row items-center sm:items-start gap-3 sm:gap-4">
+              <div className="w-16 h-16 sm:w-24 sm:h-24 rounded-full bg-background border-2 border-border flex items-center justify-center overflow-hidden flex-shrink-0">
                 {student.picture ? (
                   <img
                     src={student.picture}

@@ -43,25 +43,38 @@ const PictureUpload = ({ onImageChange }: PictureUploadProps) => {
     }
   }, [stream]);
 
+  const attachStreamToVideo = useCallback((node: HTMLVideoElement, mediaStream: MediaStream) => {
+    node.srcObject = mediaStream;
+
+    const tryPlay = () => {
+      node.play().then(() => {
+        setCameraReady(true);
+      }).catch((err) => {
+        console.error("Video play failed:", err);
+      });
+    };
+
+    // If metadata is already loaded, play immediately; otherwise wait for it
+    if (node.readyState >= 1) {
+      tryPlay();
+    } else {
+      node.onloadedmetadata = () => tryPlay();
+    }
+  }, []);
+
   // Callback ref: attach stream as soon as the video element mounts
   const videoCallbackRef = useCallback((node: HTMLVideoElement | null) => {
     (videoRef as React.MutableRefObject<HTMLVideoElement | null>).current = node;
     if (node && pendingStreamRef.current) {
-      node.srcObject = pendingStreamRef.current;
-      node.onloadedmetadata = () => {
-        node.play().then(() => {
-          setCameraReady(true);
-        }).catch((err) => {
-          console.error("Video play failed:", err);
-        });
-      };
+      attachStreamToVideo(node, pendingStreamRef.current);
       pendingStreamRef.current = null;
     }
-  }, []);
+  }, [attachStreamToVideo]);
 
   const handleOpenCamera = async () => {
     setCameraReady(false);
     try {
+      // CRITICAL: getUserMedia called directly in click handler for browser gesture policy
       const mediaStream = await navigator.mediaDevices.getUserMedia({
         video: { facingMode: "user", width: { ideal: 640 }, height: { ideal: 480 } },
       });
@@ -81,24 +94,42 @@ const PictureUpload = ({ onImageChange }: PictureUploadProps) => {
   const handleCapture = () => {
     const video = videoRef.current;
     const canvas = canvasRef.current;
-    if (!video || !canvas || video.readyState < 2) {
-      console.warn("Video not ready for capture, readyState:", video?.readyState);
+    if (!video || !canvas) {
+      console.warn("Video or canvas element not available");
       return;
     }
-    const w = video.videoWidth || 640;
-    const h = video.videoHeight || 480;
-    canvas.width = w;
-    canvas.height = h;
-    const ctx = canvas.getContext("2d");
-    if (ctx) {
-      ctx.drawImage(video, 0, 0, w, h);
-      const dataUrl = canvas.toDataURL("image/jpeg", 0.9);
-      setImage(dataUrl);
-      onImageChange?.(dataUrl);
+
+    // Wait for at least one painted frame before capturing
+    const doCapture = () => {
+      const w = video.videoWidth;
+      const h = video.videoHeight;
+      if (!w || !h) {
+        console.warn("Video dimensions not available:", w, h);
+        return;
+      }
+      canvas.width = w;
+      canvas.height = h;
+      const ctx = canvas.getContext("2d");
+      if (ctx) {
+        ctx.drawImage(video, 0, 0, w, h);
+        const dataUrl = canvas.toDataURL("image/jpeg", 0.9);
+        setImage(dataUrl);
+        onImageChange?.(dataUrl);
+      }
+      stopCamera();
+      setCameraOpen(false);
+      setCameraReady(false);
+    };
+
+    // Use requestAnimationFrame to ensure the latest frame is painted
+    if (video.readyState >= 2) {
+      requestAnimationFrame(doCapture);
+    } else {
+      // If video isn't ready yet, wait for it
+      video.oncanplay = () => {
+        requestAnimationFrame(doCapture);
+      };
     }
-    stopCamera();
-    setCameraOpen(false);
-    setCameraReady(false);
   };
 
   const handleCloseCamera = () => {
@@ -185,9 +216,9 @@ const PictureUpload = ({ onImageChange }: PictureUploadProps) => {
                 <X className="mr-2 h-4 w-4" />
                 Cancel
               </Button>
-              <Button type="button" onClick={handleCapture}>
+              <Button type="button" onClick={handleCapture} disabled={!cameraReady}>
                 <Camera className="mr-2 h-4 w-4" />
-                Capture
+                {cameraReady ? 'Capture' : 'Starting camera...'}
               </Button>
             </div>
           </div>

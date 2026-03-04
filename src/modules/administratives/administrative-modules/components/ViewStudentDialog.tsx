@@ -68,8 +68,8 @@ export const ViewStudentDialog = ({ studentId, open, onOpenChange }: ViewStudent
                   <User className="h-10 w-10 text-muted-foreground" />
                 )}
               </div>
-              <div className="flex-1 text-center sm:text-left space-y-2">
-                <h3 className="text-lg sm:text-xl font-bold">
+               <div className="flex-1 text-center sm:text-left space-y-1.5 sm:space-y-2 min-w-0">
+                <h3 className="text-base sm:text-xl font-bold truncate">
                   {student.surname} {student.firstName} {student.middleName}
                 </h3>
                 <div className="flex flex-wrap justify-center sm:justify-start gap-1.5">

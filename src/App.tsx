@@ -196,7 +196,7 @@ const AdminRoutes = () => (
           {/* Enrollment & Attendance */}
           <Route index element={<AdmissionEnrollmentPage />} />
           <Route path="admission" element={<AdmissionEnrollmentPage />} />
-          <Route path="student-list" element={<StudentListPage />} />
+          
           <Route path="parent-database" element={<ParentDatabasePage />} />
           <Route path="attendance" element={<StudentAttendancePage />} />
 

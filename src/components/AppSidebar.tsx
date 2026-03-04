@@ -88,7 +88,6 @@ const menuItems = [
     icon: UserCog,
     dropdown: [
       { name: "Admission & Enrollment", link: "/admin/admission" },
-      { name: "Student List", link: "/admin/student-list" },
       { name: "Parent Database", link: "/admin/parent-database" },
       { name: "Attendance Management", link: "/admin/attendance" },
       { name: "Student Information", link: "/admin/student-info" },

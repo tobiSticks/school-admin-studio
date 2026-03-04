@@ -66,6 +66,12 @@ export interface EnrolledStudent {
   hasDisability: string;
   hasLearningDisability: string;
   
+  // After-School Pickup
+  pickupPerson: string;
+  pickupOtherName: string;
+  pickupOtherPhone: string;
+  pickupOtherRelationship: string;
+  
   // Picture
   picture: string | null;
   

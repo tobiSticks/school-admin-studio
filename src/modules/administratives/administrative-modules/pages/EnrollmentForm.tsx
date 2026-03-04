@@ -9,6 +9,7 @@ import ReligionCombobox from '../components/ReligionCombobox';
 import NigerianClassCombobox from '../components/NigerianClassCombobox';
 import OccupationCombobox from '../components/OccupationCombobox';
 import NationalityCombobox from '../components/NationalityCombobox';
+import LGACombobox from '../components/LGACombobox';
 import { Card } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -27,10 +28,12 @@ const DynamicField = ({
   field,
   value,
   onChange,
+  formData,
 }: {
   field: FormFieldConfig;
   value: string;
   onChange: (val: string) => void;
+  formData?: Record<string, string>;
 }) => {
   const labelText = `${field.label}${field.required ? ' *' : ''}`;
   const colClass = field.colSpan === 3 ? 'md:col-span-3' : field.colSpan === 2 ? 'md:col-span-2' : '';
@@ -76,6 +79,19 @@ const DynamicField = ({
         <div className={`space-y-2 ${colClass}`}>
           <Label htmlFor={field.id}>{labelText}</Label>
           <NationalityCombobox id={field.id} value={value} onChange={onChange} placeholder={field.placeholder} />
+        </div>
+      );
+    case 'lga':
+      return (
+        <div className={`space-y-2 ${colClass}`}>
+          <Label htmlFor={field.id}>{labelText}</Label>
+          <LGACombobox
+            id={field.id}
+            value={value}
+            onChange={onChange}
+            stateOfOrigin={formData?.stateOfOrigin || ''}
+            placeholder={field.placeholder}
+          />
         </div>
       );
     case 'textarea':
@@ -172,6 +188,10 @@ const EnrollmentForm = () => {
     setFormData((prev) => {
       const updated = { ...prev, [field]: value };
       // Auto-calculate age when date of birth changes
+      // Auto-clear LGA when state of origin changes
+      if (field === 'stateOfOrigin') {
+        updated.lga = '';
+      }
       if (field === 'dob' && value) {
         const birthDate = new Date(value);
         const today = new Date();
@@ -317,6 +337,7 @@ const EnrollmentForm = () => {
               field={field}
               value={formData[field.formDataKey] || ''}
               onChange={(val) => handleInputChange(field.formDataKey, val)}
+              formData={formData}
             />
           ))}
         </div>
@@ -357,6 +378,7 @@ const EnrollmentForm = () => {
                   field={field}
                   value={formData[field.formDataKey] || ''}
                   onChange={(val) => handleInputChange(field.formDataKey, val)}
+                  formData={formData}
                 />
               ))}
             </div>

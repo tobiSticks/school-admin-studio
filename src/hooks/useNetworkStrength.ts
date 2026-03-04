@@ -74,10 +74,14 @@ const showNetworkToast = (newStrength: NetworkStrength, prevStrength: NetworkStr
   }
 };
 
-// Generate random data for upload test
+// Generate random data for upload test (chunked to avoid QuotaExceededError)
 const generateTestData = (sizeInBytes: number): Blob => {
   const data = new Uint8Array(sizeInBytes);
-  crypto.getRandomValues(data);
+  const chunkSize = 65536;
+  for (let offset = 0; offset < sizeInBytes; offset += chunkSize) {
+    const length = Math.min(chunkSize, sizeInBytes - offset);
+    crypto.getRandomValues(new Uint8Array(data.buffer, offset, length));
+  }
   return new Blob([data]);
 };
 

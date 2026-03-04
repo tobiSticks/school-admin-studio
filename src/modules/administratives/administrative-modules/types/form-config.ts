@@ -1,4 +1,4 @@
-export type FieldType = 'text' | 'number' | 'date' | 'select' | 'textarea' | 'radio' | 'email' | 'tel' | 'nigerian_state' | 'language' | 'religion' | 'nigerian_class' | 'occupation' | 'nationality';
+export type FieldType = 'text' | 'number' | 'date' | 'select' | 'textarea' | 'radio' | 'email' | 'tel' | 'nigerian_state' | 'language' | 'religion' | 'nigerian_class' | 'occupation' | 'nationality' | 'lga';
 
 export interface FormFieldConfig {
   id: string;
@@ -61,7 +61,7 @@ export const defaultFormConfig: EnrollmentFormConfig = {
         { id: 'placeOfBirth', label: 'Place of Birth', type: 'text', required: false, visible: true, placeholder: 'Enter place of birth', formDataKey: 'placeOfBirth' },
         { id: 'language', label: 'Language Spoken', type: 'language', required: false, visible: true, placeholder: 'Select language', formDataKey: 'language' },
         { id: 'stateOfOrigin', label: 'State of Origin', type: 'nigerian_state', required: false, visible: true, placeholder: 'Select state', formDataKey: 'stateOfOrigin' },
-        { id: 'lga', label: 'Local Government', type: 'text', required: false, visible: true, placeholder: 'Enter LGA', formDataKey: 'lga' },
+        { id: 'lga', label: 'Local Government', type: 'lga', required: false, visible: true, placeholder: 'Select LGA', formDataKey: 'lga' },
         { id: 'nationality', label: 'Nationality', type: 'nationality', required: false, visible: true, placeholder: 'Select nationality', formDataKey: 'nationality' },
         { id: 'religion', label: 'Religion', type: 'religion', required: false, visible: true, placeholder: 'Select religion', formDataKey: 'religion' },
         { id: 'previousSchools', label: 'Previous School(s) Attended', type: 'textarea', required: false, visible: true, placeholder: 'Provide details and dates', colSpan: 3, formDataKey: 'previousSchools' },

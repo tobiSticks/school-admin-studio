@@ -89,7 +89,7 @@ export const ViewStudentDialog = ({ studentId, open, onOpenChange }: ViewStudent
             </div>
 
             {/* Timestamp Section */}
-            <div className="bg-accent/30 rounded-lg p-3 flex flex-col sm:flex-row gap-2 sm:gap-6 text-xs">
+            <div className="bg-accent/30 rounded-lg p-2.5 sm:p-3 flex flex-col gap-1.5 sm:flex-row sm:gap-6 text-xs">
               <div className="flex items-center gap-2">
                 <UserCheck className="h-3.5 w-3.5 text-muted-foreground flex-shrink-0" />
                 <span className="text-muted-foreground">Enrolled by:</span>

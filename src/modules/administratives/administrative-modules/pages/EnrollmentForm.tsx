@@ -8,6 +8,7 @@ import LanguageCombobox from '../components/LanguageCombobox';
 import ReligionCombobox from '../components/ReligionCombobox';
 import NigerianClassCombobox from '../components/NigerianClassCombobox';
 import OccupationCombobox from '../components/OccupationCombobox';
+import NationalityCombobox from '../components/NationalityCombobox';
 import { Card } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -68,6 +69,13 @@ const DynamicField = ({
         <div className={`space-y-2 ${colClass}`}>
           <Label htmlFor={field.id}>{labelText}</Label>
           <NigerianStateCombobox id={field.id} value={value} onChange={onChange} placeholder={field.placeholder} />
+        </div>
+      );
+    case 'nationality':
+      return (
+        <div className={`space-y-2 ${colClass}`}>
+          <Label htmlFor={field.id}>{labelText}</Label>
+          <NationalityCombobox id={field.id} value={value} onChange={onChange} placeholder={field.placeholder} />
         </div>
       );
     case 'textarea':
@@ -143,6 +151,7 @@ const EnrollmentForm = () => {
     formConfig.sections.forEach(s => {
       s.fields.forEach(f => {
         if (f.type === 'radio') data[f.formDataKey] = 'no';
+        else if (f.type === 'nationality') data[f.formDataKey] = 'Nigerian';
         else data[f.formDataKey] = '';
       });
     });

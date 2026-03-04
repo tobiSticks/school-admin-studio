@@ -284,6 +284,10 @@ export type Database = {
           mother_state: string
           mother_workplace: string
           nationality: string
+          pickup_other_name: string | null
+          pickup_other_phone: string | null
+          pickup_other_relationship: string | null
+          pickup_person: string | null
           picture: string | null
           place_of_birth: string
           previous_schools: string
@@ -327,6 +331,10 @@ export type Database = {
           mother_state?: string
           mother_workplace?: string
           nationality?: string
+          pickup_other_name?: string | null
+          pickup_other_phone?: string | null
+          pickup_other_relationship?: string | null
+          pickup_person?: string | null
           picture?: string | null
           place_of_birth?: string
           previous_schools?: string
@@ -370,6 +378,10 @@ export type Database = {
           mother_state?: string
           mother_workplace?: string
           nationality?: string
+          pickup_other_name?: string | null
+          pickup_other_phone?: string | null
+          pickup_other_relationship?: string | null
+          pickup_person?: string | null
           picture?: string | null
           place_of_birth?: string
           previous_schools?: string

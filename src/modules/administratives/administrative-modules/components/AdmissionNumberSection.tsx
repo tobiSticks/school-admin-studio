@@ -75,7 +75,7 @@ const AdmissionNumberSection = ({
 
   // Fetch the count of enrolled students from DB to determine next number
   useEffect(() => {
-    if (!autoAdmissionNumber && schoolId) {
+    if (schoolId) {
       const fetchNextNumber = async () => {
         const { count, error } = await supabase
           .from('enrolled_students')
@@ -93,7 +93,7 @@ const AdmissionNumberSection = ({
 
       fetchNextNumber();
     }
-  }, [schoolId]);
+  }, [schoolId, autoAdmissionNumber]);
 
   return (
     <Card className="p-6">

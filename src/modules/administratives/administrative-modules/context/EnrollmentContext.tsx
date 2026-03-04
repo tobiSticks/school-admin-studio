@@ -103,6 +103,10 @@ const mapStudentToRow = (student: EnrolledStudent, schoolId: string) => ({
   mother_workplace: student.motherWorkplace,
   has_disability: student.hasDisability,
   has_learning_disability: student.hasLearningDisability,
+  pickup_person: student.pickupPerson,
+  pickup_other_name: student.pickupOtherName,
+  pickup_other_phone: student.pickupOtherPhone,
+  pickup_other_relationship: student.pickupOtherRelationship,
   picture: student.picture,
   enrollment_date: student.enrollmentDate,
 });

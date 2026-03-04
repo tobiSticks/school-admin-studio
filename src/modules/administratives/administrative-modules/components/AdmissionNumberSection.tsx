@@ -74,8 +74,9 @@ const AdmissionNumberSection = ({
   };
 
   // Fetch the count of enrolled students from DB to determine next number
+  // Re-runs when autoAdmissionNumber becomes empty (after form reset)
   useEffect(() => {
-    if (schoolId) {
+    if (!autoAdmissionNumber && schoolId) {
       const fetchNextNumber = async () => {
         const { count, error } = await supabase
           .from('enrolled_students')

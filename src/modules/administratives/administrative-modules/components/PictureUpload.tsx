@@ -43,26 +43,21 @@ const PictureUpload = ({ onImageChange }: PictureUploadProps) => {
     }
   }, [stream]);
 
-  const attachStreamToVideo = useCallback((mediaStream: MediaStream) => {
-    const video = videoRef.current;
-    if (!video) return;
-    video.srcObject = mediaStream;
-    video.onloadedmetadata = () => {
-      video.play().then(() => {
-        setCameraReady(true);
-      }).catch((err) => {
-        console.error("Video play failed:", err);
-      });
-    };
-  }, []);
-
-  // When dialog opens and video element mounts, attach pending stream
-  useEffect(() => {
-    if (cameraOpen && pendingStreamRef.current && videoRef.current) {
-      attachStreamToVideo(pendingStreamRef.current);
+  // Callback ref: attach stream as soon as the video element mounts
+  const videoCallbackRef = useCallback((node: HTMLVideoElement | null) => {
+    (videoRef as React.MutableRefObject<HTMLVideoElement | null>).current = node;
+    if (node && pendingStreamRef.current) {
+      node.srcObject = pendingStreamRef.current;
+      node.onloadedmetadata = () => {
+        node.play().then(() => {
+          setCameraReady(true);
+        }).catch((err) => {
+          console.error("Video play failed:", err);
+        });
+      };
       pendingStreamRef.current = null;
     }
-  }, [cameraOpen, attachStreamToVideo]);
+  }, []);
 
   const handleOpenCamera = async () => {
     setCameraReady(false);
@@ -177,7 +172,7 @@ const PictureUpload = ({ onImageChange }: PictureUploadProps) => {
           <div className="flex flex-col items-center gap-4">
             <div className="w-full aspect-[4/3] bg-black rounded-lg overflow-hidden">
               <video
-                ref={videoRef}
+                ref={videoCallbackRef}
                 autoPlay
                 playsInline
                 muted

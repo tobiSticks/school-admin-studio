@@ -197,6 +197,7 @@ export default function PasswordManagement() {
       if (data?.error) throw new Error(data.error);
 
       toast({ title: "Password Updated", description: `Password set for ${selectedUser.full_name || selectedUser.email}` });
+      fetchPasswordLogs();
       setDialogMode(null);
     } catch (err: any) {
       toast({ title: "Failed to set password", description: err.message, variant: "destructive" });

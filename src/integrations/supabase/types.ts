@@ -581,6 +581,107 @@ export type Database = {
           },
         ]
       }
+      payroll_records: {
+        Row: {
+          account_number: string | null
+          bank_name: string | null
+          basic_salary: number
+          created_at: string
+          created_by: string
+          department: string | null
+          designation: string | null
+          gross_salary: number
+          housing_allowance: number
+          id: string
+          loan_deduction: number
+          meal_allowance: number
+          month: number
+          net_salary: number
+          other_allowances: number
+          other_deductions: number
+          payment_date: string | null
+          pension_deduction: number
+          portal_role: string
+          school_id: string
+          staff_name: string
+          status: string
+          tax_deduction: number
+          total_deductions: number
+          transport_allowance: number
+          updated_at: string
+          user_id: string
+          year: number
+        }
+        Insert: {
+          account_number?: string | null
+          bank_name?: string | null
+          basic_salary?: number
+          created_at?: string
+          created_by: string
+          department?: string | null
+          designation?: string | null
+          gross_salary?: number
+          housing_allowance?: number
+          id?: string
+          loan_deduction?: number
+          meal_allowance?: number
+          month: number
+          net_salary?: number
+          other_allowances?: number
+          other_deductions?: number
+          payment_date?: string | null
+          pension_deduction?: number
+          portal_role: string
+          school_id: string
+          staff_name: string
+          status?: string
+          tax_deduction?: number
+          total_deductions?: number
+          transport_allowance?: number
+          updated_at?: string
+          user_id: string
+          year: number
+        }
+        Update: {
+          account_number?: string | null
+          bank_name?: string | null
+          basic_salary?: number
+          created_at?: string
+          created_by?: string
+          department?: string | null
+          designation?: string | null
+          gross_salary?: number
+          housing_allowance?: number
+          id?: string
+          loan_deduction?: number
+          meal_allowance?: number
+          month?: number
+          net_salary?: number
+          other_allowances?: number
+          other_deductions?: number
+          payment_date?: string | null
+          pension_deduction?: number
+          portal_role?: string
+          school_id?: string
+          staff_name?: string
+          status?: string
+          tax_deduction?: number
+          total_deductions?: number
+          transport_allowance?: number
+          updated_at?: string
+          user_id?: string
+          year?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "payroll_records_school_id_fkey"
+            columns: ["school_id"]
+            isOneToOne: false
+            referencedRelation: "schools"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       profiles: {
         Row: {
           avatar_url: string | null

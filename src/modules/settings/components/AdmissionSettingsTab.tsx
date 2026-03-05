@@ -286,37 +286,6 @@ export const AdmissionSettingsTab = () => {
             </div>
           </div>
 
-          {/* Class Code Toggle */}
-          <div className="flex flex-col sm:flex-row sm:items-center gap-4 pt-2 border-t border-border">
-            <div className="flex items-center gap-2">
-              <Switch
-                id="adm-includeClassCode"
-                checked={config.includeClassCode}
-                onCheckedChange={(checked) => handleConfigChange('includeClassCode', checked)}
-              />
-              <Label htmlFor="adm-includeClassCode" className="cursor-pointer">
-                Include Class Code
-              </Label>
-            </div>
-
-            {config.includeClassCode && (
-              <div className="flex items-center gap-2">
-                <Label>Position:</Label>
-                <Select
-                  value={config.classCodePosition}
-                  onValueChange={(value) => handleConfigChange('classCodePosition', value)}
-                >
-                  <SelectTrigger className="w-32">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="before">Before Number</SelectItem>
-                    <SelectItem value="after">After Number</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
-            )}
-          </div>
 
           <Button onClick={handleApply} className="w-full">
             <RefreshCw className="mr-2 h-4 w-4" />

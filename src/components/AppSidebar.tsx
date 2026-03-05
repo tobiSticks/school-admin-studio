@@ -31,6 +31,7 @@ import {
   PenTool,
   Search,
   Banknote,
+} from "lucide-react";
   Wallet,
   BarChart3,
   Bell,

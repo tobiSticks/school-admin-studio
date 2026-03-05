@@ -19,7 +19,6 @@ import {
   MessageSquare, 
   Shield, 
   Layers,
-  Save,
   RotateCcw,
   Settings,
   RefreshCw,
@@ -42,13 +41,6 @@ const SettingsPage = () => {
   const [activeTab, setActiveTab] = useState("school");
   const { resetSettings, isLoading } = useSettings();
   const { toast } = useToast();
-
-  const handleSave = () => {
-    toast({
-      title: "Settings Saved",
-      description: "Your settings have been saved successfully.",
-    });
-  };
 
   const handleResetAll = () => {
     resetSettings();
@@ -100,10 +92,6 @@ const SettingsPage = () => {
               </AlertDialogFooter>
             </AlertDialogContent>
           </AlertDialog>
-          <Button size="sm" onClick={handleSave}>
-            <Save className="h-4 w-4 mr-2" />
-            Save Changes
-          </Button>
         </div>
       </div>
 

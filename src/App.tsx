@@ -24,6 +24,7 @@ import { NotificationProvider, NotificationPage } from "./modules/notifications"
 import UserRegistration from "./pages/user-management/UserRegistration";
 import StaffDocumentation from "./pages/user-management/StaffDocumentation";
 import UserActivityMonitoring from "./pages/user-management/UserActivityMonitoring";
+import PasswordManagement from "./pages/user-management/PasswordManagement";
 import { ActivityTrackingProvider } from "@/contexts/ActivityTrackingContext";
 import AssignmentDashboard from "@/modules/academic-modules/assignment-module/pages/Dashboard";
 import { ExamDashboard } from "@/modules/academic-modules";

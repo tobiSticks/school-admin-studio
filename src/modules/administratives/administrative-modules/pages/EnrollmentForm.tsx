@@ -81,7 +81,8 @@ const DynamicField = ({
           <NationalityCombobox id={field.id} value={value} onChange={onChange} placeholder={field.placeholder} />
         </div>
       );
-    case 'lga':
+    case 'lga': {
+      const stateKey = field.stateRef || 'stateOfOrigin';
       return (
         <div className={`space-y-2 ${colClass}`}>
           <Label htmlFor={field.id}>{labelText}</Label>
@@ -89,11 +90,12 @@ const DynamicField = ({
             id={field.id}
             value={value}
             onChange={onChange}
-            stateOfOrigin={formData?.stateOfOrigin || ''}
+            stateOfOrigin={formData?.[stateKey] || ''}
             placeholder={field.placeholder}
           />
         </div>
       );
+    }
     case 'textarea':
       return (
         <div className={`space-y-2 ${colClass}`}>
@@ -191,6 +193,12 @@ const EnrollmentForm = () => {
       // Auto-clear LGA when state of origin changes
       if (field === 'stateOfOrigin') {
         updated.lga = '';
+      }
+      if (field === 'fatherState') {
+        updated.fatherLga = '';
+      }
+      if (field === 'motherState') {
+        updated.motherLga = '';
       }
       if (field === 'dob' && value) {
         const birthDate = new Date(value);

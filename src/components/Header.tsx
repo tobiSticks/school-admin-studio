@@ -90,7 +90,7 @@ export function Header() {
         </div>
       </div>
       <div className="bg-primary text-primary-foreground overflow-hidden">
-        <div className="news-ticker whitespace-nowrap py-2 px-4 text-sm font-medium">
+        <div className="news-ticker whitespace-nowrap py-1.5 sm:py-2 px-3 sm:px-4 text-xs sm:text-sm font-medium">
           🎉 Breaking News: iSOS School Management Software Update Released! Stay tuned for new features and improvements.
         </div>
       </div>

@@ -105,6 +105,11 @@ Deno.serve(async (req) => {
         });
       }
 
+      // Log password change
+      await adminClient.from("password_change_logs").insert({
+        target_user_id, changed_by: caller.id, change_type: "manual_set", school_id: callerSchoolId,
+      });
+
       return new Response(JSON.stringify({ success: true, message: "Password updated successfully" }), {
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });

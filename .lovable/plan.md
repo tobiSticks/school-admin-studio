@@ -1,69 +1,55 @@
 
 
-## Plan: Add Dynamic LGA Selection Based on State of Origin
+## Payroll Management Improvements
 
-### Problem
-The "Local Government" field on the Enrollment form is currently a plain text input. It needs to be a searchable dropdown that dynamically shows the correct LGAs based on the selected "State of Origin".
+After reviewing the current 1135-line implementation, here are the gaps and improvements to be made:
 
-### Previous Attempts Failed
-The AI's previous attempts to build this were blocked by content filters, likely because the full 774-LGA dataset in a single file triggered false positives. The fix: **split the data across multiple smaller files** (by geopolitical zone).
+### What exists now
+- Basic CRUD: Add individual payroll, generate monthly bulk, edit salary, status workflow (draft > approved > paid > held)
+- 4 tabs: Overview, Payroll Sheet, By Role, Deductions
+- Payslip view dialog, summary cards, filters by role/status/search
+- Export button exists but is non-functional (no handler)
 
-### Implementation
+### Improvements to implement
 
-**1. Create LGA data files (split by zone to avoid content filter)**
+**1. PDF Payslip Export**
+- Wire the payslip dialog to generate a downloadable PDF using jspdf (already installed) with school branding, earnings/deductions breakdown, and net salary
+- Wire the "Export" button on the Payroll Sheet to export the full payroll table as PDF or Excel (xlsx is installed)
 
-Create 7 small data files under `src/modules/administratives/administrative-modules/data/`:
-- `lgas-north-central.ts` -- FCT, Benue, Kogi, Kwara, Nasarawa, Niger, Plateau
-- `lgas-north-east.ts` -- Adamawa, Bauchi, Borno, Gombe, Taraba, Yobe
-- `lgas-north-west.ts` -- Jigawa, Kaduna, Kano, Katsina, Kebbi, Sokoto, Zamfara
-- `lgas-south-east.ts` -- Abia, Anambra, Ebonyi, Enugu, Imo
-- `lgas-south-south.ts` -- Akwa Ibom, Bayelsa, Cross River, Delta, Edo, Rivers
-- `lgas-south-west.ts` -- Ekiti, Lagos, Ogun, Ondo, Osun, Oyo
-- `nigerian-lgas.ts` -- barrel file that merges all zones into one `Record<string, string[]>` export
+**2. Payroll History Tab**
+- Add a 5th tab "History" showing month-over-month comparison
+- Query previous months' totals and display a trend chart using recharts (installed) for gross/net over last 6-12 months
+- Allow clicking a past month to load that month's payroll sheet
 
-Each file exports a `Record<string, string[]>` mapping state name to its LGAs.
+**3. Salary Increment / Adjustment Tracking**
+- Add a confirmation dialog before bulk approve/pay with a summary of totals
+- Track salary changes: when editing salary, store the previous values as a note or log so admins can see adjustment history
 
-**2. Create `LGACombobox` component**
+**4. Delete Payroll Entry**
+- Add ability to delete individual draft payroll records (only drafts, not approved/paid)
+- Add "Delete All Drafts" bulk action
 
-New file: `src/modules/administratives/administrative-modules/components/LGACombobox.tsx`
-- Props: `value`, `onChange`, `stateOfOrigin` (the selected state), `id`, `placeholder`
-- When `stateOfOrigin` changes, reset the LGA value and filter options from the data
-- Same UI pattern as `NigerianStateCombobox` (searchable popover + manual entry fallback)
-- If no state is selected, show "Please select a state first"
+**5. Bank Details Integration**
+- Pull bank_name and account_number from staff_profiles table when creating/generating payroll so payslips show real banking info
+- Display bank details in the payroll sheet as a hidden column or in payslip
 
-**3. Add `lga` field type to form config**
+**6. Payroll Summary Report Card**
+- Add a comparison indicator on summary cards showing change vs previous month (e.g., "+5% from last month")
+- Show average salary per staff member
 
-In `form-config.ts`:
-- Add `'lga'` to the `FieldType` union
-- Change the LGA field's type from `'text'` to `'lga'`
+**7. Copy Previous Month**
+- Add "Copy from Previous Month" button that duplicates last month's payroll as draft entries for current month, preserving custom salary adjustments rather than using role defaults
 
-**4. Update `DynamicField` in `EnrollmentForm.tsx`**
+### Technical approach
+- All changes in `src/pages/payroll/PayrollManagement.tsx` (split into sub-components if it grows too large)
+- PDF generation using `jspdf` + `jspdf-autotable` (both installed)
+- Excel export using `xlsx` (installed)
+- Charts using `recharts` (installed)
+- No database schema changes needed -- all data is already in `payroll_records`
 
-- Pass `formData` into `DynamicField` so it can read `formData.stateOfOrigin`
-- Add a `case 'lga'` that renders `<LGACombobox stateOfOrigin={formData.stateOfOrigin} />`
-- When `stateOfOrigin` changes, auto-clear the LGA value
-
-**5. Update `FormBuilderSettings.tsx`**
-
-- Add `'lga'` to the field type options dropdown
-
-**6. Fix the `useNetworkStrength.ts` error**
-
-The `QuotaExceededError` is still present -- the previous fix wasn't applied. Will chunk the `getRandomValues` call to stay under the 65,536-byte limit.
-
-### Files to Create/Edit
-| File | Action |
-|------|--------|
-| `data/lgas-north-central.ts` | Create |
-| `data/lgas-north-east.ts` | Create |
-| `data/lgas-north-west.ts` | Create |
-| `data/lgas-south-east.ts` | Create |
-| `data/lgas-south-south.ts` | Create |
-| `data/lgas-south-west.ts` | Create |
-| `data/nigerian-lgas.ts` | Create (barrel) |
-| `components/LGACombobox.tsx` | Create |
-| `types/form-config.ts` | Edit (add `lga` type, change field config) |
-| `pages/EnrollmentForm.tsx` | Edit (wire `formData` into DynamicField, add `lga` case) |
-| `FormBuilderSettings.tsx` | Edit (add `lga` option) |
-| `hooks/useNetworkStrength.ts` | Edit (fix QuotaExceededError) |
+### Files to create/modify
+- **`src/pages/payroll/PayrollManagement.tsx`** -- Add History tab, PDF export, Excel export, delete functionality, bank details, copy previous month, confirmation dialogs, month-over-month comparison
+- Possibly extract into helper files if the component exceeds ~1500 lines:
+  - `src/pages/payroll/components/PayrollHistory.tsx`
+  - `src/pages/payroll/utils/payrollExport.ts`
 

@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -8,15 +8,16 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import { ScrollArea } from "@/components/ui/scroll-area";
 import { toast } from "@/hooks/use-toast";
 import { formatCurrency } from "@/lib/currency";
 import {
   Banknote, Users, Search, Download, Plus, Edit, Eye, Calculator,
-  TrendingUp, TrendingDown, Calendar, FileText, Filter, ArrowUpDown,
+  TrendingUp, TrendingDown, Calendar, FileText, Filter,
   CheckCircle2, Clock, XCircle, DollarSign, Percent, Building2,
-  UserCheck, Printer, BarChart3, PieChart, AlertCircle
+  UserCheck, BarChart3, PieChart, AlertCircle, Loader2, Wand2
 } from "lucide-react";
 import { format } from "date-fns";
 
@@ -56,10 +57,15 @@ interface PayrollSummary {
   held_count: number;
 }
 
+interface StaffOption {
+  user_id: string;
+  full_name: string;
+  portal_role: string;
+  email: string;
+}
+
 const PORTAL_ROLES = [
   { value: "all", label: "All Roles" },
-  { value: "parent", label: "Parent" },
-  { value: "student", label: "Student" },
   { value: "teacher", label: "Teacher" },
   { value: "librarian", label: "Librarian" },
   { value: "bursar", label: "Bursar" },
@@ -77,65 +83,29 @@ const MONTHS = [
   "July", "August", "September", "October", "November", "December",
 ];
 
-// Mock payroll data generator based on real user portal roles
-const generateMockPayroll = (profiles: any[], portalRoles: any[]): StaffPayroll[] => {
-  const rolePayScales: Record<string, number> = {
-    principal: 450000, vice_principal: 380000, hod: 320000, teacher: 250000,
-    bursar: 350000, accountant: 300000, librarian: 220000, hr: 300000,
-    examination_officer: 280000, admin: 280000, parent: 0, student: 0,
-  };
-
-  return profiles
-    .filter(p => {
-      const roles = portalRoles.filter((r: any) => r.user_id === p.user_id);
-      return roles.some((r: any) => !["parent", "student"].includes(r.portal_role));
-    })
-    .map((p, idx) => {
-      const roles = portalRoles.filter((r: any) => r.user_id === p.user_id);
-      const primaryRole = roles.find((r: any) => !["parent", "student"].includes(r.portal_role))?.portal_role || "teacher";
-      const basic = rolePayScales[primaryRole] || 250000;
-      const housing = basic * 0.3;
-      const transport = basic * 0.15;
-      const meal = basic * 0.1;
-      const otherAllow = basic * 0.05;
-      const gross = basic + housing + transport + meal + otherAllow;
-      const tax = gross * 0.075;
-      const pension = basic * 0.08;
-      const loan = idx % 3 === 0 ? 25000 : 0;
-      const otherDed = idx % 5 === 0 ? 10000 : 0;
-      const totalDed = tax + pension + loan + otherDed;
-
-      return {
-        id: `payroll-${p.user_id}`,
-        user_id: p.user_id,
-        staff_name: p.full_name || p.email || "Unknown",
-        portal_role: primaryRole,
-        department: "",
-        designation: primaryRole.replace(/_/g, " ").replace(/\b\w/g, (c: string) => c.toUpperCase()),
-        basic_salary: basic,
-        housing_allowance: housing,
-        transport_allowance: transport,
-        meal_allowance: meal,
-        other_allowances: otherAllow,
-        tax_deduction: tax,
-        pension_deduction: pension,
-        loan_deduction: loan,
-        other_deductions: otherDed,
-        gross_salary: gross,
-        total_deductions: totalDed,
-        net_salary: gross - totalDed,
-        status: idx % 4 === 0 ? "paid" : idx % 4 === 1 ? "approved" : idx % 4 === 2 ? "draft" : "held",
-        payment_date: idx % 4 === 0 ? format(new Date(), "yyyy-MM-dd") : undefined,
-        bank_name: ["First Bank", "GTBank", "Access Bank", "UBA", "Zenith Bank"][idx % 5],
-        account_number: `${1000000000 + idx * 12345}`,
-      };
-    });
+const rolePayScales: Record<string, number> = {
+  principal: 450000, vice_principal: 380000, hod: 320000, teacher: 250000,
+  bursar: 350000, accountant: 300000, librarian: 220000, hr: 300000,
+  examination_officer: 280000, admin: 280000, parent: 0, student: 0,
 };
+
+function calcDefaults(role: string) {
+  const basic = rolePayScales[role] || 250000;
+  const housing = basic * 0.3;
+  const transport = basic * 0.15;
+  const meal = basic * 0.1;
+  const otherAllow = basic * 0.05;
+  const gross = basic + housing + transport + meal + otherAllow;
+  const tax = gross * 0.075;
+  const pension = basic * 0.08;
+  return { basic, housing, transport, meal, otherAllow, gross, tax, pension };
+}
 
 export default function PayrollManagement() {
   const [activeTab, setActiveTab] = useState("overview");
   const [payrollData, setPayrollData] = useState<StaffPayroll[]>([]);
   const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [roleFilter, setRoleFilter] = useState("all");
   const [statusFilter, setStatusFilter] = useState("all");
@@ -144,41 +114,341 @@ export default function PayrollManagement() {
   const [selectedStaff, setSelectedStaff] = useState<StaffPayroll | null>(null);
   const [isPayslipOpen, setIsPayslipOpen] = useState(false);
   const [isEditOpen, setIsEditOpen] = useState(false);
+  const [isCreateOpen, setIsCreateOpen] = useState(false);
+  const [isGenerating, setIsGenerating] = useState(false);
 
-  // Edit form state
+  // Staff options for create dialog
+  const [staffOptions, setStaffOptions] = useState<StaffOption[]>([]);
+  const [selectedCreateUser, setSelectedCreateUser] = useState("");
+  const [staffSearchQuery, setStaffSearchQuery] = useState("");
+
+  // School ID
+  const [schoolId, setSchoolId] = useState<string | null>(null);
+  const [currentUserId, setCurrentUserId] = useState<string | null>(null);
+
+  // Edit/Create form state
   const [editForm, setEditForm] = useState({
     basic_salary: 0, housing_allowance: 0, transport_allowance: 0,
     meal_allowance: 0, other_allowances: 0, tax_deduction: 0,
     pension_deduction: 0, loan_deduction: 0, other_deductions: 0,
   });
 
+  const monthIndex = MONTHS.indexOf(selectedMonth) + 1;
+  const yearNum = parseInt(selectedYear);
+
   useEffect(() => {
-    fetchPayrollData();
+    initData();
   }, []);
 
+  useEffect(() => {
+    if (schoolId) fetchPayrollData();
+  }, [schoolId, selectedMonth, selectedYear]);
+
+  const initData = async () => {
+    const { data: { user } } = await supabase.auth.getUser();
+    if (!user) return;
+    setCurrentUserId(user.id);
+    const { data: sid } = await supabase.rpc("get_user_school_id", { _user_id: user.id });
+    if (sid) {
+      setSchoolId(sid);
+      fetchStaffOptions(sid);
+    }
+  };
+
+  const fetchStaffOptions = async (sid: string) => {
+    const [profilesRes, rolesRes] = await Promise.all([
+      supabase.from("profiles").select("user_id, full_name, email").eq("school_id", sid),
+      supabase.from("user_portal_roles").select("user_id, portal_role").eq("school_id", sid),
+    ]);
+    if (profilesRes.data && rolesRes.data) {
+      const opts: StaffOption[] = [];
+      for (const p of profilesRes.data) {
+        const roles = rolesRes.data.filter(r => r.user_id === p.user_id && !["parent", "student"].includes(r.portal_role));
+        if (roles.length > 0) {
+          opts.push({
+            user_id: p.user_id,
+            full_name: p.full_name || p.email || "Unknown",
+            portal_role: roles[0].portal_role,
+            email: p.email || "",
+          });
+        }
+      }
+      setStaffOptions(opts);
+    }
+  };
+
   const fetchPayrollData = async () => {
+    if (!schoolId) return;
     setLoading(true);
     try {
-      const { data: { user } } = await supabase.auth.getUser();
-      if (!user) return;
+      const { data, error } = await supabase
+        .from("payroll_records")
+        .select("*")
+        .eq("school_id", schoolId)
+        .eq("month", monthIndex)
+        .eq("year", yearNum);
 
-      const { data: schoolData } = await supabase.rpc("get_user_school_id", { _user_id: user.id });
+      if (error) throw error;
 
-      const [profilesRes, rolesRes] = await Promise.all([
-        supabase.from("profiles").select("*").eq("school_id", schoolData),
-        supabase.from("user_portal_roles").select("*").eq("school_id", schoolData),
-      ]);
-
-      if (profilesRes.data && rolesRes.data) {
-        setPayrollData(generateMockPayroll(profilesRes.data, rolesRes.data));
-      }
+      setPayrollData((data || []).map((r: any) => ({
+        id: r.id,
+        user_id: r.user_id,
+        staff_name: r.staff_name,
+        portal_role: r.portal_role,
+        department: r.department || "",
+        designation: r.designation || "",
+        basic_salary: Number(r.basic_salary),
+        housing_allowance: Number(r.housing_allowance),
+        transport_allowance: Number(r.transport_allowance),
+        meal_allowance: Number(r.meal_allowance),
+        other_allowances: Number(r.other_allowances),
+        tax_deduction: Number(r.tax_deduction),
+        pension_deduction: Number(r.pension_deduction),
+        loan_deduction: Number(r.loan_deduction),
+        other_deductions: Number(r.other_deductions),
+        gross_salary: Number(r.gross_salary),
+        total_deductions: Number(r.total_deductions),
+        net_salary: Number(r.net_salary),
+        status: r.status as StaffPayroll["status"],
+        payment_date: r.payment_date,
+        bank_name: r.bank_name,
+        account_number: r.account_number,
+      })));
     } catch (err) {
       console.error("Error loading payroll:", err);
+      toast({ title: "Error", description: "Failed to load payroll data", variant: "destructive" });
     } finally {
       setLoading(false);
     }
   };
 
+  // --- CREATE PAYROLL ---
+  const handleOpenCreate = () => {
+    setSelectedCreateUser("");
+    setStaffSearchQuery("");
+    setEditForm({
+      basic_salary: 0, housing_allowance: 0, transport_allowance: 0,
+      meal_allowance: 0, other_allowances: 0, tax_deduction: 0,
+      pension_deduction: 0, loan_deduction: 0, other_deductions: 0,
+    });
+    setIsCreateOpen(true);
+  };
+
+  const handleSelectCreateUser = (userId: string) => {
+    setSelectedCreateUser(userId);
+    const staff = staffOptions.find(s => s.user_id === userId);
+    if (staff) {
+      const d = calcDefaults(staff.portal_role);
+      setEditForm({
+        basic_salary: d.basic, housing_allowance: d.housing, transport_allowance: d.transport,
+        meal_allowance: d.meal, other_allowances: d.otherAllow, tax_deduction: d.tax,
+        pension_deduction: d.pension, loan_deduction: 0, other_deductions: 0,
+      });
+    }
+  };
+
+  const handleSaveCreate = async () => {
+    if (!selectedCreateUser || !schoolId || !currentUserId) return;
+    const staff = staffOptions.find(s => s.user_id === selectedCreateUser);
+    if (!staff) return;
+
+    const gross = editForm.basic_salary + editForm.housing_allowance + editForm.transport_allowance +
+      editForm.meal_allowance + editForm.other_allowances;
+    const totalDed = editForm.tax_deduction + editForm.pension_deduction +
+      editForm.loan_deduction + editForm.other_deductions;
+
+    setSaving(true);
+    try {
+      const { error } = await supabase.from("payroll_records").insert({
+        school_id: schoolId,
+        user_id: staff.user_id,
+        staff_name: staff.full_name,
+        portal_role: staff.portal_role,
+        month: monthIndex,
+        year: yearNum,
+        basic_salary: editForm.basic_salary,
+        housing_allowance: editForm.housing_allowance,
+        transport_allowance: editForm.transport_allowance,
+        meal_allowance: editForm.meal_allowance,
+        other_allowances: editForm.other_allowances,
+        gross_salary: gross,
+        tax_deduction: editForm.tax_deduction,
+        pension_deduction: editForm.pension_deduction,
+        loan_deduction: editForm.loan_deduction,
+        other_deductions: editForm.other_deductions,
+        total_deductions: totalDed,
+        net_salary: gross - totalDed,
+        status: "draft",
+        designation: staff.portal_role.replace(/_/g, " ").replace(/\b\w/g, c => c.toUpperCase()),
+        created_by: currentUserId,
+      });
+      if (error) {
+        if (error.code === "23505") {
+          toast({ title: "Duplicate", description: `Payroll for ${staff.full_name} already exists for ${selectedMonth} ${selectedYear}`, variant: "destructive" });
+        } else throw error;
+      } else {
+        toast({ title: "Payroll Created", description: `Payroll entry added for ${staff.full_name}` });
+        setIsCreateOpen(false);
+        fetchPayrollData();
+      }
+    } catch (err: any) {
+      toast({ title: "Error", description: err.message, variant: "destructive" });
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  // --- GENERATE MONTHLY PAYROLL ---
+  const handleGenerateMonthly = async () => {
+    if (!schoolId || !currentUserId) return;
+    setIsGenerating(true);
+    try {
+      const existingUserIds = new Set(payrollData.map(p => p.user_id));
+      const newEntries = staffOptions
+        .filter(s => !existingUserIds.has(s.user_id))
+        .map(s => {
+          const d = calcDefaults(s.portal_role);
+          const gross = d.gross;
+          const totalDed = d.tax + d.pension;
+          return {
+            school_id: schoolId,
+            user_id: s.user_id,
+            staff_name: s.full_name,
+            portal_role: s.portal_role,
+            month: monthIndex,
+            year: yearNum,
+            basic_salary: d.basic,
+            housing_allowance: d.housing,
+            transport_allowance: d.transport,
+            meal_allowance: d.meal,
+            other_allowances: d.otherAllow,
+            gross_salary: gross,
+            tax_deduction: d.tax,
+            pension_deduction: d.pension,
+            loan_deduction: 0,
+            other_deductions: 0,
+            total_deductions: totalDed,
+            net_salary: gross - totalDed,
+            status: "draft",
+            designation: s.portal_role.replace(/_/g, " ").replace(/\b\w/g, c => c.toUpperCase()),
+            created_by: currentUserId,
+          };
+        });
+
+      if (newEntries.length === 0) {
+        toast({ title: "No New Entries", description: "All staff already have payroll entries for this month." });
+        setIsGenerating(false);
+        return;
+      }
+
+      const { error } = await supabase.from("payroll_records").insert(newEntries);
+      if (error) throw error;
+
+      toast({ title: "Payroll Generated", description: `${newEntries.length} draft payroll entries created for ${selectedMonth} ${selectedYear}` });
+      fetchPayrollData();
+    } catch (err: any) {
+      toast({ title: "Error", description: err.message, variant: "destructive" });
+    } finally {
+      setIsGenerating(false);
+    }
+  };
+
+  // --- EDIT ---
+  const handleEditSalary = (staff: StaffPayroll) => {
+    setSelectedStaff(staff);
+    setEditForm({
+      basic_salary: staff.basic_salary,
+      housing_allowance: staff.housing_allowance,
+      transport_allowance: staff.transport_allowance,
+      meal_allowance: staff.meal_allowance,
+      other_allowances: staff.other_allowances,
+      tax_deduction: staff.tax_deduction,
+      pension_deduction: staff.pension_deduction,
+      loan_deduction: staff.loan_deduction,
+      other_deductions: staff.other_deductions,
+    });
+    setIsEditOpen(true);
+  };
+
+  const handleSaveEdit = async () => {
+    if (!selectedStaff) return;
+    const gross = editForm.basic_salary + editForm.housing_allowance + editForm.transport_allowance +
+      editForm.meal_allowance + editForm.other_allowances;
+    const totalDed = editForm.tax_deduction + editForm.pension_deduction +
+      editForm.loan_deduction + editForm.other_deductions;
+
+    setSaving(true);
+    try {
+      const { error } = await supabase.from("payroll_records").update({
+        ...editForm,
+        gross_salary: gross,
+        total_deductions: totalDed,
+        net_salary: gross - totalDed,
+      }).eq("id", selectedStaff.id);
+      if (error) throw error;
+      setIsEditOpen(false);
+      toast({ title: "Salary Updated", description: `Payroll for ${selectedStaff.staff_name} has been updated.` });
+      fetchPayrollData();
+    } catch (err: any) {
+      toast({ title: "Error", description: err.message, variant: "destructive" });
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  // --- STATUS CHANGES ---
+  const updateStatus = async (id: string, status: string, extraFields?: Record<string, any>) => {
+    try {
+      const { error } = await supabase.from("payroll_records").update({ status, ...extraFields }).eq("id", id);
+      if (error) throw error;
+      fetchPayrollData();
+      toast({ title: `Payroll ${status.charAt(0).toUpperCase() + status.slice(1)}` });
+    } catch (err: any) {
+      toast({ title: "Error", description: err.message, variant: "destructive" });
+    }
+  };
+
+  const handleApprovePayroll = (id: string) => updateStatus(id, "approved");
+  const handleMarkPaid = (id: string) => updateStatus(id, "paid", { payment_date: format(new Date(), "yyyy-MM-dd") });
+  const handleHoldPayroll = (id: string) => updateStatus(id, "held");
+
+  const handleBulkApprove = async () => {
+    const drafts = payrollData.filter(p => p.status === "draft");
+    if (drafts.length === 0) return;
+    try {
+      const { error } = await supabase.from("payroll_records")
+        .update({ status: "approved" })
+        .eq("school_id", schoolId!)
+        .eq("month", monthIndex)
+        .eq("year", yearNum)
+        .eq("status", "draft");
+      if (error) throw error;
+      toast({ title: "All drafts approved" });
+      fetchPayrollData();
+    } catch (err: any) {
+      toast({ title: "Error", description: err.message, variant: "destructive" });
+    }
+  };
+
+  const handleBulkPay = async () => {
+    const approved = payrollData.filter(p => p.status === "approved");
+    if (approved.length === 0) return;
+    try {
+      const { error } = await supabase.from("payroll_records")
+        .update({ status: "paid", payment_date: format(new Date(), "yyyy-MM-dd") })
+        .eq("school_id", schoolId!)
+        .eq("month", monthIndex)
+        .eq("year", yearNum)
+        .eq("status", "approved");
+      if (error) throw error;
+      toast({ title: "All approved payrolls marked as paid" });
+      fetchPayrollData();
+    } catch (err: any) {
+      toast({ title: "Error", description: err.message, variant: "destructive" });
+    }
+  };
+
+  // --- COMPUTED ---
   const filteredData = payrollData.filter(s => {
     const matchesSearch = s.staff_name.toLowerCase().includes(searchQuery.toLowerCase()) ||
       s.designation.toLowerCase().includes(searchQuery.toLowerCase());
@@ -197,66 +467,27 @@ export default function PayrollManagement() {
     held_count: filteredData.filter(p => p.status === "held").length,
   };
 
-  const handleEditSalary = (staff: StaffPayroll) => {
-    setSelectedStaff(staff);
-    setEditForm({
-      basic_salary: staff.basic_salary,
-      housing_allowance: staff.housing_allowance,
-      transport_allowance: staff.transport_allowance,
-      meal_allowance: staff.meal_allowance,
-      other_allowances: staff.other_allowances,
-      tax_deduction: staff.tax_deduction,
-      pension_deduction: staff.pension_deduction,
-      loan_deduction: staff.loan_deduction,
-      other_deductions: staff.other_deductions,
-    });
-    setIsEditOpen(true);
-  };
+  const roleSummary = PORTAL_ROLES.filter(r => r.value !== "all")
+    .map(role => {
+      const roleStaff = payrollData.filter(p => p.portal_role === role.value);
+      return {
+        role: role.label,
+        count: roleStaff.length,
+        gross: roleStaff.reduce((s, p) => s + p.gross_salary, 0),
+        deductions: roleStaff.reduce((s, p) => s + p.total_deductions, 0),
+        net: roleStaff.reduce((s, p) => s + p.net_salary, 0),
+      };
+    })
+    .filter(r => r.count > 0);
 
-  const handleSaveEdit = () => {
-    if (!selectedStaff) return;
-    const gross = editForm.basic_salary + editForm.housing_allowance + editForm.transport_allowance +
-      editForm.meal_allowance + editForm.other_allowances;
-    const totalDed = editForm.tax_deduction + editForm.pension_deduction +
-      editForm.loan_deduction + editForm.other_deductions;
+  const filteredStaffOptions = staffOptions.filter(s =>
+    s.full_name.toLowerCase().includes(staffSearchQuery.toLowerCase()) ||
+    s.email.toLowerCase().includes(staffSearchQuery.toLowerCase())
+  );
 
-    setPayrollData(prev => prev.map(p =>
-      p.id === selectedStaff.id
-        ? { ...p, ...editForm, gross_salary: gross, total_deductions: totalDed, net_salary: gross - totalDed }
-        : p
-    ));
-    setIsEditOpen(false);
-    toast({ title: "Salary Updated", description: `Payroll for ${selectedStaff.staff_name} has been updated.` });
-  };
-
-  const handleApprovePayroll = (id: string) => {
-    setPayrollData(prev => prev.map(p => p.id === id ? { ...p, status: "approved" as const } : p));
-    toast({ title: "Payroll Approved" });
-  };
-
-  const handleMarkPaid = (id: string) => {
-    setPayrollData(prev => prev.map(p =>
-      p.id === id ? { ...p, status: "paid" as const, payment_date: format(new Date(), "yyyy-MM-dd") } : p
-    ));
-    toast({ title: "Marked as Paid" });
-  };
-
-  const handleHoldPayroll = (id: string) => {
-    setPayrollData(prev => prev.map(p => p.id === id ? { ...p, status: "held" as const } : p));
-    toast({ title: "Payroll Held" });
-  };
-
-  const handleBulkApprove = () => {
-    setPayrollData(prev => prev.map(p => p.status === "draft" ? { ...p, status: "approved" as const } : p));
-    toast({ title: "All drafts approved" });
-  };
-
-  const handleBulkPay = () => {
-    setPayrollData(prev => prev.map(p =>
-      p.status === "approved" ? { ...p, status: "paid" as const, payment_date: format(new Date(), "yyyy-MM-dd") } : p
-    ));
-    toast({ title: "All approved payrolls marked as paid" });
-  };
+  const editGross = editForm.basic_salary + editForm.housing_allowance + editForm.transport_allowance + editForm.meal_allowance + editForm.other_allowances;
+  const editDed = editForm.tax_deduction + editForm.pension_deduction + editForm.loan_deduction + editForm.other_deductions;
+  const editNet = editGross - editDed;
 
   const getStatusBadge = (status: string) => {
     const config: Record<string, { variant: "default" | "secondary" | "destructive" | "outline"; icon: any }> = {
@@ -290,19 +521,59 @@ export default function PayrollManagement() {
     return colors[role] || "bg-muted text-muted-foreground";
   };
 
-  // Department-level summary by role
-  const roleSummary = PORTAL_ROLES.filter(r => r.value !== "all" && !["parent", "student"].includes(r.value))
-    .map(role => {
-      const roleStaff = payrollData.filter(p => p.portal_role === role.value);
-      return {
-        role: role.label,
-        count: roleStaff.length,
-        gross: roleStaff.reduce((s, p) => s + p.gross_salary, 0),
-        deductions: roleStaff.reduce((s, p) => s + p.total_deductions, 0),
-        net: roleStaff.reduce((s, p) => s + p.net_salary, 0),
-      };
-    })
-    .filter(r => r.count > 0);
+  // --- RENDER ---
+  const SalaryFormFields = () => (
+    <div className="space-y-4 max-h-[60vh] overflow-y-auto">
+      <div>
+        <h4 className="text-sm font-semibold mb-2 text-emerald-600">Earnings</h4>
+        <div className="space-y-2">
+          {[
+            { key: "basic_salary", label: "Basic Salary" },
+            { key: "housing_allowance", label: "Housing Allowance" },
+            { key: "transport_allowance", label: "Transport Allowance" },
+            { key: "meal_allowance", label: "Meal Allowance" },
+            { key: "other_allowances", label: "Other Allowances" },
+          ].map(field => (
+            <div key={field.key} className="flex items-center gap-2">
+              <Label className="w-36 text-xs">{field.label}</Label>
+              <Input
+                type="number"
+                value={editForm[field.key as keyof typeof editForm]}
+                onChange={e => setEditForm(prev => ({ ...prev, [field.key]: Number(e.target.value) }))}
+                className="h-8 text-sm"
+              />
+            </div>
+          ))}
+        </div>
+      </div>
+      <div>
+        <h4 className="text-sm font-semibold mb-2 text-destructive">Deductions</h4>
+        <div className="space-y-2">
+          {[
+            { key: "tax_deduction", label: "Tax (PAYE)" },
+            { key: "pension_deduction", label: "Pension" },
+            { key: "loan_deduction", label: "Loan Deduction" },
+            { key: "other_deductions", label: "Other Deductions" },
+          ].map(field => (
+            <div key={field.key} className="flex items-center gap-2">
+              <Label className="w-36 text-xs">{field.label}</Label>
+              <Input
+                type="number"
+                value={editForm[field.key as keyof typeof editForm]}
+                onChange={e => setEditForm(prev => ({ ...prev, [field.key]: Number(e.target.value) }))}
+                className="h-8 text-sm"
+              />
+            </div>
+          ))}
+        </div>
+      </div>
+      <div className="bg-muted/30 p-3 rounded-lg text-sm space-y-1">
+        <div className="flex justify-between"><span>Gross:</span><span className="font-medium">{formatCurrency(editGross)}</span></div>
+        <div className="flex justify-between"><span>Deductions:</span><span className="font-medium text-destructive">{formatCurrency(editDed)}</span></div>
+        <div className="flex justify-between border-t pt-1"><span className="font-semibold">Net:</span><span className="font-bold text-emerald-600">{formatCurrency(editNet)}</span></div>
+      </div>
+    </div>
+  );
 
   return (
     <div className="space-y-6">
@@ -316,10 +587,10 @@ export default function PayrollManagement() {
             Payroll Management
           </h1>
           <p className="text-muted-foreground mt-1 text-sm ml-[52px] sm:ml-[60px]">
-            Manage salaries, allowances, deductions and payments for all staff portals
+            Manage salaries, allowances, deductions and payments for all staff
           </p>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 flex-wrap">
           <Select value={selectedMonth} onValueChange={setSelectedMonth}>
             <SelectTrigger className="w-[130px]">
               <Calendar className="h-4 w-4 mr-1" />
@@ -334,9 +605,16 @@ export default function PayrollManagement() {
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              {[2024, 2025, 2026].map(y => <SelectItem key={y} value={y.toString()}>{y}</SelectItem>)}
+              {[2024, 2025, 2026, 2027].map(y => <SelectItem key={y} value={y.toString()}>{y}</SelectItem>)}
             </SelectContent>
           </Select>
+          <Button onClick={handleOpenCreate} className="gap-1">
+            <Plus className="h-4 w-4" /> Add Payroll
+          </Button>
+          <Button variant="outline" onClick={handleGenerateMonthly} disabled={isGenerating} className="gap-1">
+            {isGenerating ? <Loader2 className="h-4 w-4 animate-spin" /> : <Wand2 className="h-4 w-4" />}
+            Generate Monthly
+          </Button>
         </div>
       </div>
 
@@ -432,7 +710,7 @@ export default function PayrollManagement() {
                   </div>
                 ))}
                 {roleSummary.length === 0 && (
-                  <p className="text-muted-foreground text-sm text-center py-4">No staff payroll data found</p>
+                  <p className="text-muted-foreground text-sm text-center py-4">No payroll records for {selectedMonth} {selectedYear}. Use "Generate Monthly" or "Add Payroll" to create entries.</p>
                 )}
               </CardContent>
             </Card>
@@ -480,18 +758,12 @@ export default function PayrollManagement() {
 
         {/* PAYROLL SHEET TAB */}
         <TabsContent value="payroll" className="space-y-4 mt-4">
-          {/* Filters */}
           <Card className="border-border/50">
             <CardContent className="pt-4">
               <div className="flex flex-col sm:flex-row gap-3">
                 <div className="relative flex-1">
                   <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                  <Input
-                    placeholder="Search staff by name or designation..."
-                    value={searchQuery}
-                    onChange={e => setSearchQuery(e.target.value)}
-                    className="pl-9"
-                  />
+                  <Input placeholder="Search staff by name or designation..." value={searchQuery} onChange={e => setSearchQuery(e.target.value)} className="pl-9" />
                 </div>
                 <Select value={roleFilter} onValueChange={setRoleFilter}>
                   <SelectTrigger className="w-full sm:w-[160px]">
@@ -499,7 +771,7 @@ export default function PayrollManagement() {
                     <SelectValue placeholder="Role" />
                   </SelectTrigger>
                   <SelectContent>
-                    {PORTAL_ROLES.filter(r => !["parent", "student"].includes(r.value)).map(r => (
+                    {PORTAL_ROLES.map(r => (
                       <SelectItem key={r.value} value={r.value}>{r.label}</SelectItem>
                     ))}
                   </SelectContent>
@@ -520,7 +792,6 @@ export default function PayrollManagement() {
             </CardContent>
           </Card>
 
-          {/* Payroll Table */}
           <Card className="border-border/50 overflow-hidden">
             <CardHeader className="flex flex-row items-center justify-between">
               <div>
@@ -551,6 +822,7 @@ export default function PayrollManagement() {
                     {loading ? (
                       <TableRow>
                         <TableCell colSpan={9} className="text-center py-12 text-muted-foreground">
+                          <Loader2 className="h-6 w-6 mx-auto mb-2 animate-spin" />
                           Loading payroll data...
                         </TableCell>
                       </TableRow>
@@ -558,7 +830,7 @@ export default function PayrollManagement() {
                       <TableRow>
                         <TableCell colSpan={9} className="text-center py-12 text-muted-foreground">
                           <AlertCircle className="h-8 w-8 mx-auto mb-2 opacity-50" />
-                          No payroll records found
+                          No payroll records found for {selectedMonth} {selectedYear}
                         </TableCell>
                       </TableRow>
                     ) : filteredData.map(staff => (
@@ -672,6 +944,13 @@ export default function PayrollManagement() {
                 </CardContent>
               </Card>
             ))}
+            {roleSummary.length === 0 && (
+              <Card className="border-border/50 col-span-full">
+                <CardContent className="py-12 text-center text-muted-foreground">
+                  No payroll records for {selectedMonth} {selectedYear}
+                </CardContent>
+              </Card>
+            )}
           </div>
         </TabsContent>
 
@@ -696,7 +975,11 @@ export default function PayrollManagement() {
                     </TableRow>
                   </TableHeader>
                   <TableBody>
-                    {filteredData.map(staff => (
+                    {filteredData.length === 0 ? (
+                      <TableRow>
+                        <TableCell colSpan={6} className="text-center py-12 text-muted-foreground">No payroll records</TableCell>
+                      </TableRow>
+                    ) : filteredData.map(staff => (
                       <TableRow key={staff.id} className="hover:bg-muted/20">
                         <TableCell className="font-medium text-sm">{staff.staff_name}</TableCell>
                         <TableCell className="text-right text-sm">{formatCurrency(staff.tax_deduction)}</TableCell>
@@ -733,7 +1016,6 @@ export default function PayrollManagement() {
                     <p className="text-xs text-muted-foreground">{selectedStaff.bank_name} — {selectedStaff.account_number}</p>
                   )}
                 </div>
-
                 <div className="grid grid-cols-2 gap-4">
                   <div>
                     <h4 className="text-sm font-semibold text-emerald-600 mb-2">Earnings</h4>
@@ -757,12 +1039,10 @@ export default function PayrollManagement() {
                     </div>
                   </div>
                 </div>
-
                 <div className="bg-emerald-50 dark:bg-emerald-900/20 p-4 rounded-lg flex justify-between items-center">
                   <span className="font-semibold text-lg">Net Salary</span>
                   <span className="font-bold text-2xl text-emerald-600">{formatCurrency(selectedStaff.net_salary)}</span>
                 </div>
-
                 <div className="flex justify-between items-center text-xs text-muted-foreground">
                   <span>Status: {getStatusBadge(selectedStaff.status)}</span>
                   {selectedStaff.payment_date && <span>Paid: {selectedStaff.payment_date}</span>}
@@ -782,80 +1062,72 @@ export default function PayrollManagement() {
                 <DialogTitle>Edit Salary — {selectedStaff.staff_name}</DialogTitle>
                 <DialogDescription>Modify salary components for {selectedMonth} {selectedYear}</DialogDescription>
               </DialogHeader>
-              <div className="space-y-4 max-h-[60vh] overflow-y-auto">
-                <div>
-                  <h4 className="text-sm font-semibold mb-2 text-emerald-600">Earnings</h4>
-                  <div className="space-y-2">
-                    {[
-                      { key: "basic_salary", label: "Basic Salary" },
-                      { key: "housing_allowance", label: "Housing Allowance" },
-                      { key: "transport_allowance", label: "Transport Allowance" },
-                      { key: "meal_allowance", label: "Meal Allowance" },
-                      { key: "other_allowances", label: "Other Allowances" },
-                    ].map(field => (
-                      <div key={field.key} className="flex items-center gap-2">
-                        <Label className="w-36 text-xs">{field.label}</Label>
-                        <Input
-                          type="number"
-                          value={editForm[field.key as keyof typeof editForm]}
-                          onChange={e => setEditForm(prev => ({ ...prev, [field.key]: Number(e.target.value) }))}
-                          className="h-8 text-sm"
-                        />
-                      </div>
-                    ))}
-                  </div>
-                </div>
-                <div>
-                  <h4 className="text-sm font-semibold mb-2 text-destructive">Deductions</h4>
-                  <div className="space-y-2">
-                    {[
-                      { key: "tax_deduction", label: "Tax (PAYE)" },
-                      { key: "pension_deduction", label: "Pension" },
-                      { key: "loan_deduction", label: "Loan Deduction" },
-                      { key: "other_deductions", label: "Other Deductions" },
-                    ].map(field => (
-                      <div key={field.key} className="flex items-center gap-2">
-                        <Label className="w-36 text-xs">{field.label}</Label>
-                        <Input
-                          type="number"
-                          value={editForm[field.key as keyof typeof editForm]}
-                          onChange={e => setEditForm(prev => ({ ...prev, [field.key]: Number(e.target.value) }))}
-                          className="h-8 text-sm"
-                        />
-                      </div>
-                    ))}
-                  </div>
-                </div>
-                <div className="bg-muted/30 p-3 rounded-lg text-sm space-y-1">
-                  <div className="flex justify-between">
-                    <span>Gross:</span>
-                    <span className="font-medium">
-                      {formatCurrency(editForm.basic_salary + editForm.housing_allowance + editForm.transport_allowance + editForm.meal_allowance + editForm.other_allowances)}
-                    </span>
-                  </div>
-                  <div className="flex justify-between">
-                    <span>Deductions:</span>
-                    <span className="font-medium text-destructive">
-                      {formatCurrency(editForm.tax_deduction + editForm.pension_deduction + editForm.loan_deduction + editForm.other_deductions)}
-                    </span>
-                  </div>
-                  <div className="flex justify-between border-t pt-1">
-                    <span className="font-semibold">Net:</span>
-                    <span className="font-bold text-emerald-600">
-                      {formatCurrency(
-                        (editForm.basic_salary + editForm.housing_allowance + editForm.transport_allowance + editForm.meal_allowance + editForm.other_allowances) -
-                        (editForm.tax_deduction + editForm.pension_deduction + editForm.loan_deduction + editForm.other_deductions)
-                      )}
-                    </span>
-                  </div>
-                </div>
-              </div>
+              <SalaryFormFields />
               <DialogFooter>
                 <Button variant="outline" onClick={() => setIsEditOpen(false)}>Cancel</Button>
-                <Button onClick={handleSaveEdit}>Save Changes</Button>
+                <Button onClick={handleSaveEdit} disabled={saving}>
+                  {saving && <Loader2 className="h-4 w-4 mr-1 animate-spin" />} Save Changes
+                </Button>
               </DialogFooter>
             </>
           )}
+        </DialogContent>
+      </Dialog>
+
+      {/* CREATE PAYROLL DIALOG */}
+      <Dialog open={isCreateOpen} onOpenChange={setIsCreateOpen}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <Plus className="h-5 w-5 text-primary" /> Add Payroll Entry
+            </DialogTitle>
+            <DialogDescription>Create payroll for {selectedMonth} {selectedYear}</DialogDescription>
+          </DialogHeader>
+
+          <div className="space-y-4">
+            <div>
+              <Label className="text-sm font-medium">Select Staff Member</Label>
+              <div className="mt-1.5 space-y-2">
+                <div className="relative">
+                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                  <Input
+                    placeholder="Search staff..."
+                    value={staffSearchQuery}
+                    onChange={e => setStaffSearchQuery(e.target.value)}
+                    className="pl-9"
+                  />
+                </div>
+                <ScrollArea className="h-[140px] border rounded-md">
+                  <div className="p-1">
+                    {filteredStaffOptions.map(s => (
+                      <button
+                        key={s.user_id}
+                        onClick={() => handleSelectCreateUser(s.user_id)}
+                        className={`w-full text-left px-3 py-2 rounded text-sm hover:bg-muted/50 transition-colors ${
+                          selectedCreateUser === s.user_id ? "bg-primary/10 border border-primary/30" : ""
+                        }`}
+                      >
+                        <p className="font-medium">{s.full_name}</p>
+                        <p className="text-[11px] text-muted-foreground">{s.portal_role.replace(/_/g, " ")} • {s.email}</p>
+                      </button>
+                    ))}
+                    {filteredStaffOptions.length === 0 && (
+                      <p className="text-center text-muted-foreground text-sm py-4">No staff found</p>
+                    )}
+                  </div>
+                </ScrollArea>
+              </div>
+            </div>
+
+            {selectedCreateUser && <SalaryFormFields />}
+          </div>
+
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setIsCreateOpen(false)}>Cancel</Button>
+            <Button onClick={handleSaveCreate} disabled={!selectedCreateUser || saving}>
+              {saving && <Loader2 className="h-4 w-4 mr-1 animate-spin" />} Create Payroll
+            </Button>
+          </DialogFooter>
         </DialogContent>
       </Dialog>
     </div>

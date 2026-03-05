@@ -304,11 +304,17 @@ const EnrollmentForm = () => {
     }));
   }, []);
 
-  const copyAddressFromMother = useCallback(() => {
+  const copyWorkplaceFromFather = useCallback(() => {
     setFormData(prev => ({
       ...prev,
-      fatherWorkplace: prev.motherWorkplace || '',
-      fatherResidence: prev.motherResidence || '',
+      motherWorkplace: prev.fatherWorkplace || '',
+    }));
+  }, []);
+
+  const copyResidenceFromFather = useCallback(() => {
+    setFormData(prev => ({
+      ...prev,
+      motherResidence: prev.fatherResidence || '',
     }));
   }, []);
 
@@ -358,29 +364,29 @@ const EnrollmentForm = () => {
         {addressFields.length > 0 && (
           <div className="mt-4 space-y-4">
             {section.id === 'mother_info' && (
-              <div className="flex items-center space-x-2">
-                <Checkbox
-                  id="sameAsFatherAddress"
-                  onCheckedChange={(checked) => {
-                    if (checked) copyAddressFromFather();
-                  }}
-                />
-                <Label htmlFor="sameAsFatherAddress" className="font-normal cursor-pointer text-sm text-muted-foreground">
-                  Same as Father/Guardian's address
-                </Label>
-              </div>
-            )}
-            {section.id === 'father_info' && (
-              <div className="flex items-center space-x-2">
-                <Checkbox
-                  id="sameAsMotherAddress"
-                  onCheckedChange={(checked) => {
-                    if (checked) copyAddressFromMother();
-                  }}
-                />
-                <Label htmlFor="sameAsMotherAddress" className="font-normal cursor-pointer text-sm text-muted-foreground">
-                  Same as Mother's address
-                </Label>
+              <div className="flex flex-wrap gap-4">
+                <div className="flex items-center space-x-2">
+                  <Checkbox
+                    id="sameWorkplaceAsFather"
+                    onCheckedChange={(checked) => {
+                      if (checked) copyWorkplaceFromFather();
+                    }}
+                  />
+                  <Label htmlFor="sameWorkplaceAsFather" className="font-normal cursor-pointer text-sm text-muted-foreground">
+                    Workplace same as Father/Guardian's
+                  </Label>
+                </div>
+                <div className="flex items-center space-x-2">
+                  <Checkbox
+                    id="sameResidenceAsFather"
+                    onCheckedChange={(checked) => {
+                      if (checked) copyResidenceFromFather();
+                    }}
+                  />
+                  <Label htmlFor="sameResidenceAsFather" className="font-normal cursor-pointer text-sm text-muted-foreground">
+                    Residence same as Father/Guardian's
+                  </Label>
+                </div>
               </div>
             )}
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">

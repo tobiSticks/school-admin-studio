@@ -76,9 +76,9 @@ export const defaultFormConfig: EnrollmentFormConfig = {
       visible: true,
       order: 3,
       fields: [
-        { id: 'fatherSurname', label: 'Surname', type: 'text', required: false, visible: true, placeholder: 'Enter surname', formDataKey: 'fatherSurname' },
         { id: 'fatherFirstName', label: 'First Name', type: 'text', required: false, visible: true, placeholder: 'Enter first name', formDataKey: 'fatherFirstName' },
         { id: 'fatherMiddleName', label: 'Middle Name', type: 'text', required: false, visible: true, placeholder: 'Enter middle name', formDataKey: 'fatherMiddleName' },
+        { id: 'fatherSurname', label: 'Surname', type: 'text', required: false, visible: true, placeholder: 'Enter surname', formDataKey: 'fatherSurname' },
         { id: 'fatherOccupation', label: 'Occupation', type: 'occupation', required: false, visible: true, placeholder: 'Select occupation', formDataKey: 'fatherOccupation' },
         { id: 'fatherState', label: 'State of Origin', type: 'nigerian_state', required: false, visible: true, placeholder: 'Select state', formDataKey: 'fatherState' },
         { id: 'fatherLga', label: 'Local Government', type: 'lga', required: false, visible: true, placeholder: 'Select LGA', formDataKey: 'fatherLga', stateRef: 'fatherState' },
@@ -95,9 +95,9 @@ export const defaultFormConfig: EnrollmentFormConfig = {
       visible: true,
       order: 3,
       fields: [
-        { id: 'motherSurname', label: 'Surname', type: 'text', required: false, visible: true, placeholder: 'Enter surname', formDataKey: 'motherSurname' },
         { id: 'motherFirstName', label: 'First Name', type: 'text', required: false, visible: true, placeholder: 'Enter first name', formDataKey: 'motherFirstName' },
         { id: 'motherMiddleName', label: 'Middle Name', type: 'text', required: false, visible: true, placeholder: 'Enter middle name', formDataKey: 'motherMiddleName' },
+        { id: 'motherSurname', label: 'Surname', type: 'text', required: false, visible: true, placeholder: 'Enter surname', formDataKey: 'motherSurname' },
         { id: 'motherOccupation', label: 'Occupation', type: 'occupation', required: false, visible: true, placeholder: 'Select occupation', formDataKey: 'motherOccupation' },
         { id: 'motherState', label: 'State of Origin', type: 'nigerian_state', required: false, visible: true, placeholder: 'Select state', formDataKey: 'motherState' },
         { id: 'motherLga', label: 'Local Government', type: 'lga', required: false, visible: true, placeholder: 'Select LGA', formDataKey: 'motherLga', stateRef: 'motherState' },

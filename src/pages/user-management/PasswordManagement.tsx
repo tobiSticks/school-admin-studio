@@ -131,6 +131,27 @@ export default function PasswordManagement() {
     }
   };
 
+  const fetchPasswordLogs = async () => {
+    try {
+      const { data, error } = await supabase
+        .from("password_change_logs")
+        .select("target_user_id, changed_at, change_type")
+        .order("changed_at", { ascending: false });
+
+      if (error) throw error;
+
+      const logMap: Record<string, string> = {};
+      for (const log of data || []) {
+        if (!logMap[log.target_user_id]) {
+          logMap[log.target_user_id] = log.changed_at;
+        }
+      }
+      setPasswordLogs(logMap);
+    } catch {
+      // Non-critical
+    }
+  };
+
   const filteredUsers = users.filter((u) => {
     const matchesSearch =
       !searchQuery ||

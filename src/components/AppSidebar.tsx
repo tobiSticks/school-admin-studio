@@ -162,6 +162,7 @@ const menuItems = [
   { name: "CCTV Monitoring", icon: Camera, link: "/cctv-monitoring" },
   { name: "Video Conference", icon: Video, link: "/video-conference" },
   { name: "Payment Gateways", icon: CreditCard, link: "/payment-gateways" },
+  { name: "Payroll Management", icon: Banknote, link: "/payroll-management" },
   { name: "Holiday Alert", icon: Palmtree, link: "/holiday-alert" },
   { name: "Announcement", icon: Megaphone, link: "/announcement" },
   { name: "SMS", icon: MessageSquareText, link: "/sms" },

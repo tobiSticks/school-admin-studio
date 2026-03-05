@@ -36,22 +36,22 @@ export function Header() {
 
   return (
     <header className="sticky top-0 z-50 w-full border-b bg-card shadow-sm">
-      <div className="flex h-16 items-center justify-between px-4 gap-4">
-        <div className="flex items-center gap-4">
-          <SidebarTrigger className="-ml-1" />
-          <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-gradient-to-br from-primary to-accent">
-              <GraduationCap className="h-6 w-6 text-white" />
+      <div className="flex h-14 sm:h-16 items-center justify-between px-2 sm:px-4 gap-2 sm:gap-4">
+        <div className="flex items-center gap-2 sm:gap-4 min-w-0">
+          <SidebarTrigger className="shrink-0 h-9 w-9 sm:h-7 sm:w-7" />
+          <div className="flex items-center gap-2 sm:gap-3 min-w-0">
+            <div className="flex h-8 w-8 sm:h-10 sm:w-10 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-primary to-accent">
+              <GraduationCap className="h-4 w-4 sm:h-6 sm:w-6 text-white" />
             </div>
-            <span className="text-xl font-bold bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent whitespace-nowrap hidden md:inline">
+            <span className="text-sm sm:text-xl font-bold bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent whitespace-nowrap hidden md:inline">
               iSOS School Management
             </span>
           </div>
-          <div className="hidden sm:block border-l pl-3 ml-1">
+          <div className="hidden lg:block border-l pl-3 ml-1">
             <SchoolSwitcher />
           </div>
         </div>
-        <div className="flex items-center gap-4">
+        <div className="flex items-center gap-2 sm:gap-4 shrink-0">
           <NetworkStrengthIndicator size="sm" />
           
           <DropdownMenu>

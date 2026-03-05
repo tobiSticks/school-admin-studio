@@ -42,13 +42,6 @@ const SettingsPage = () => {
   const { resetSettings, isLoading } = useSettings();
   const { toast } = useToast();
 
-  const handleSave = () => {
-    toast({
-      title: "Settings Saved",
-      description: "Your settings have been saved successfully.",
-    });
-  };
-
   const handleResetAll = () => {
     resetSettings();
     toast({

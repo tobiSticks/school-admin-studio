@@ -470,6 +470,7 @@ const App = () => {
                       <Route path="/user-management/staff-documentation" element={<DashboardLayout><StaffDocumentation /></DashboardLayout>} />
                       <Route path="/user-management/activity" element={<DashboardLayout><UserActivityMonitoring /></DashboardLayout>} />
                       <Route path="/user-management/passwords" element={<DashboardLayout><PasswordManagement /></DashboardLayout>} />
+                      <Route path="/payroll-management" element={<DashboardLayout><PayrollManagement /></DashboardLayout>} />
 
                       {/* User Portals - Protected by PortalProtectedRoute */}
                       <Route path="/communication/parent-portal" element={

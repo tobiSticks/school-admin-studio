@@ -4,6 +4,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Switch } from "@/components/ui/switch";
 import { Settings2, RefreshCw, Eye, Hash, GraduationCap } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { FormBuilderSettings } from "./FormBuilderSettings";
@@ -48,6 +49,7 @@ const defaultConfig: AdmissionNumberConfig = {
 };
 
 export const STORAGE_KEY = 'admissionNumberConfig';
+export { SCHOOL_LEVELS };
 const LAST_NUMBER_KEY_PREFIX = 'admissionLastNumber_';
 
 // Exported helper: determine the school level from a class name
@@ -189,6 +191,11 @@ export const AdmissionSettingsTab = () => {
     handleConfigChange('levelPrefixes', newPrefixes);
   };
 
+  const handleLevelToggle = (level: SchoolLevel, enabled: boolean) => {
+    const newPrefixes = { ...config.levelPrefixes, [level]: { ...config.levelPrefixes[level], enabled } };
+    handleConfigChange('levelPrefixes', newPrefixes);
+  };
+
   const handleApply = () => {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(config));
     toast({
@@ -226,44 +233,57 @@ export const AdmissionSettingsTab = () => {
               Level-Specific Prefixes
             </Label>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              {SCHOOL_LEVELS.map((level) => (
-                <Card key={level.key} className="p-4 space-y-3">
-                  <div className="flex items-center justify-between">
-                    <Label className="font-medium">{level.label}</Label>
-                    <span className="text-xs text-muted-foreground">
+              {SCHOOL_LEVELS.map((level) => {
+                const isEnabled = config.levelPrefixes[level.key].enabled;
+                return (
+                  <Card key={level.key} className={`p-4 space-y-3 transition-opacity ${!isEnabled ? 'opacity-50' : ''}`}>
+                    <div className="flex items-center justify-between">
+                      <Label className="font-medium">{level.label}</Label>
+                      <div className="flex items-center gap-2">
+                        <span className="text-xs text-muted-foreground">{isEnabled ? 'Active' : 'Inactive'}</span>
+                        <Switch
+                          checked={isEnabled}
+                          onCheckedChange={(checked) => handleLevelToggle(level.key, checked)}
+                        />
+                      </div>
+                    </div>
+                    <span className="text-xs text-muted-foreground block">
                       {level.classes.join(', ')}
                     </span>
-                  </div>
-                  <Input
-                    value={config.levelPrefixes[level.key].prefix}
-                    onChange={(e) => handleLevelPrefixChange(level.key, e.target.value)}
-                    placeholder={`e.g., ${level.defaultPrefix}`}
-                    maxLength={10}
-                    className="font-mono"
-                  />
-                  {/* Level stats */}
-                  <div className="grid grid-cols-2 gap-2 text-xs">
-                    <div className="p-2 bg-muted/30 rounded">
-                      <span className="text-muted-foreground block">Last ID</span>
-                      <span className="font-mono font-semibold">
-                        {isLoadingLast ? '...' : levelStats[level.key].lastId || 'None'}
-                      </span>
+                    <Input
+                      value={config.levelPrefixes[level.key].prefix}
+                      onChange={(e) => handleLevelPrefixChange(level.key, e.target.value)}
+                      placeholder={`e.g., ${level.defaultPrefix}`}
+                      maxLength={10}
+                      className="font-mono"
+                      disabled={!isEnabled}
+                    />
+                    {/* Level stats */}
+                    <div className="grid grid-cols-2 gap-2 text-xs">
+                      <div className="p-2 bg-muted/30 rounded">
+                        <span className="text-muted-foreground block">Last ID</span>
+                        <span className="font-mono font-semibold">
+                          {isLoadingLast ? '...' : levelStats[level.key].lastId || 'None'}
+                        </span>
+                      </div>
+                      <div className="p-2 bg-muted/30 rounded">
+                        <span className="text-muted-foreground block">Count</span>
+                        <span className="font-mono font-semibold">
+                          {isLoadingLast ? '...' : levelStats[level.key].count}
+                        </span>
+                      </div>
                     </div>
-                    <div className="p-2 bg-muted/30 rounded">
-                      <span className="text-muted-foreground block">Count</span>
-                      <span className="font-mono font-semibold">
-                        {isLoadingLast ? '...' : levelStats[level.key].count}
-                      </span>
-                    </div>
-                  </div>
-                  {/* Preview for this level */}
-                  <div className="flex items-center gap-2 p-2 bg-primary/10 rounded text-xs">
-                    <Eye className="h-3 w-3 text-primary" />
-                    <span className="text-muted-foreground">Next:</span>
-                    <span className="font-mono font-semibold">{generatePreview(level.key)}</span>
-                  </div>
-                </Card>
-              ))}
+                    {/* Preview for this level */}
+                    {isEnabled && (
+                      <div className="flex items-center gap-2 p-2 bg-primary/10 rounded text-xs">
+                        <Eye className="h-3 w-3 text-primary" />
+                        <span className="text-muted-foreground">Next:</span>
+                        <span className="font-mono font-semibold">{generatePreview(level.key)}</span>
+                      </div>
+                    )}
+                  </Card>
+                );
+              })}
             </div>
           </div>
 

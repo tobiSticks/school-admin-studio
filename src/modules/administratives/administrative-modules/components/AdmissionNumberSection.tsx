@@ -2,9 +2,9 @@ import { useState, useEffect } from 'react';
 import { Card } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { AdmissionNumberConfig } from '../types';
 import { supabase } from '@/integrations/supabase/client';
 import { useActiveSchool } from '@/contexts/ActiveSchoolContext';
+import { loadAdmissionConfig, getSchoolLevelFromClass, type SchoolLevel, type AdmissionNumberConfig } from '@/modules/settings/components/AdmissionSettingsTab';
 
 interface AdmissionNumberSectionProps {
   manualAdmissionNumber: string;
@@ -14,23 +14,6 @@ interface AdmissionNumberSectionProps {
   onAutoNumberChange: (number: string) => void;
 }
 
-const defaultConfig: AdmissionNumberConfig = {
-  prefix: 'SCH',
-  yearFormat: 'short',
-  separator: '/',
-  digitCount: 4,
-  suffix: '',
-  startingNumber: 1,
-  includeClassCode: false,
-  classCodePosition: 'after',
-};
-
-// Load saved config from localStorage
-const loadConfig = (): AdmissionNumberConfig => {
-  const saved = localStorage.getItem('admissionNumberConfig');
-  return saved ? JSON.parse(saved) : defaultConfig;
-};
-
 const AdmissionNumberSection = ({
   manualAdmissionNumber,
   autoAdmissionNumber,
@@ -38,16 +21,17 @@ const AdmissionNumberSection = ({
   onManualNumberChange,
   onAutoNumberChange,
 }: AdmissionNumberSectionProps) => {
-  const [config] = useState<AdmissionNumberConfig>(loadConfig);
+  const [config] = useState<AdmissionNumberConfig>(loadAdmissionConfig);
   const { activeSchool } = useActiveSchool();
   const schoolId = activeSchool?.school_id;
 
-  // Generate admission number based on config and DB count
-  const generateAdmissionNumber = (nextNumber: number, configToUse: AdmissionNumberConfig = config): string => {
+  // Generate admission number based on config and level
+  const generateAdmissionNumber = (nextNumber: number, level: SchoolLevel, configToUse: AdmissionNumberConfig = config): string => {
     const parts: string[] = [];
     const currentYear = new Date().getFullYear();
+    const levelPrefix = configToUse.levelPrefixes[level]?.prefix || 'SCH';
 
-    if (configToUse.prefix) parts.push(configToUse.prefix);
+    if (levelPrefix) parts.push(levelPrefix);
 
     if (configToUse.yearFormat === 'full') {
       parts.push(currentYear.toString());
@@ -55,34 +39,28 @@ const AdmissionNumberSection = ({
       parts.push(currentYear.toString().slice(-2));
     }
 
-    if (configToUse.includeClassCode && configToUse.classCodePosition === 'before' && classSought) {
-      const classCode = classSought.replace(/\s+/g, '').toUpperCase().slice(0, 3);
-      parts.push(classCode);
-    }
-
     const paddedNumber = nextNumber.toString().padStart(configToUse.digitCount, '0');
     parts.push(paddedNumber);
-
-    if (configToUse.includeClassCode && configToUse.classCodePosition === 'after' && classSought) {
-      const classCode = classSought.replace(/\s+/g, '').toUpperCase().slice(0, 3);
-      parts.push(classCode);
-    }
 
     if (configToUse.suffix) parts.push(configToUse.suffix);
 
     return parts.join(configToUse.separator);
   };
 
-  // Fetch the count of enrolled students from DB to determine next number
-  // Re-runs when autoAdmissionNumber becomes empty (after form reset)
+  // Fetch the last sequential number for this level from DB
+  // Re-runs when autoAdmissionNumber becomes empty (after form reset) or classSought changes
   useEffect(() => {
-    if (!autoAdmissionNumber && schoolId) {
+    if (!autoAdmissionNumber && schoolId && classSought) {
+      const level = getSchoolLevelFromClass(classSought);
+      const levelPrefix = config.levelPrefixes[level]?.prefix || '';
+
       const fetchNextNumber = async () => {
-        // First try to get the last sequential number from the most recent enrollment
+        // Get students of the same level by matching the prefix in auto_admission_number
         const { data, error: fetchError } = await supabase
           .from('enrolled_students')
           .select('auto_admission_number')
           .eq('school_id', schoolId)
+          .ilike('auto_admission_number', `${levelPrefix}%`)
           .order('created_at', { ascending: false })
           .limit(1);
 
@@ -90,18 +68,24 @@ const AdmissionNumberSection = ({
         if (!fetchError && data && data.length > 0 && data[0].auto_admission_number) {
           const numMatch = data[0].auto_admission_number.match(/(\d+)(?=[^\d]*$)/);
           lastNum = numMatch ? parseInt(numMatch[1], 10) : 0;
-          // Sync to localStorage for settings page
-          localStorage.setItem('admissionLastNumber', lastNum.toString());
         }
 
         const nextNumber = Math.max(lastNum + 1, config.startingNumber);
-        const newNumber = generateAdmissionNumber(nextNumber);
+        const newNumber = generateAdmissionNumber(nextNumber, level);
         onAutoNumberChange(newNumber);
       };
 
       fetchNextNumber();
     }
-  }, [schoolId, autoAdmissionNumber]);
+  }, [schoolId, autoAdmissionNumber, classSought]);
+
+  // When classSought changes and we already have an auto number, regenerate
+  useEffect(() => {
+    if (classSought && autoAdmissionNumber) {
+      // Reset to trigger re-generation with new level
+      onAutoNumberChange('');
+    }
+  }, [classSought]);
 
   return (
     <Card className="p-6">
@@ -136,7 +120,7 @@ const AdmissionNumberSection = ({
             className="bg-muted font-mono"
           />
           <p className="text-xs text-muted-foreground">
-            Format can be configured in Settings → Admission
+            {classSought ? `Level: ${getSchoolLevelFromClass(classSought).toUpperCase()}` : 'Select a class to generate'} — Format configured in Settings → Admission
           </p>
         </div>
       </div>

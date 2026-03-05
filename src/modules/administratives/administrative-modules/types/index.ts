@@ -13,16 +13,7 @@ export interface Parent {
   addedDate: string;
 }
 
-export interface AdmissionNumberConfig {
-  prefix: string;
-  yearFormat: 'full' | 'short' | 'none';
-  separator: string;
-  digitCount: number;
-  suffix: string;
-  startingNumber: number;
-  includeClassCode: boolean;
-  classCodePosition: 'before' | 'after';
-}
+export type { AdmissionNumberConfig, SchoolLevel } from '@/modules/settings/components/AdmissionSettingsTab';
 
 export interface EnrolledStudent {
   id: string;

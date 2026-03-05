@@ -134,6 +134,11 @@ Deno.serve(async (req) => {
         });
       }
 
+      // Log password change
+      await adminClient.from("password_change_logs").insert({
+        target_user_id, changed_by: caller.id, change_type: "temp_generated", school_id: callerSchoolId,
+      });
+
       return new Response(JSON.stringify({ success: true, message: "Temporary password generated", temp_password: tempPassword }), {
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });

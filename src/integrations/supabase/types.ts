@@ -14,6 +14,41 @@ export type Database = {
   }
   public: {
     Tables: {
+      class_promotion_map: {
+        Row: {
+          created_at: string
+          from_class: string
+          id: string
+          order_index: number
+          school_id: string
+          to_class: string
+        }
+        Insert: {
+          created_at?: string
+          from_class: string
+          id?: string
+          order_index?: number
+          school_id: string
+          to_class: string
+        }
+        Update: {
+          created_at?: string
+          from_class?: string
+          id?: string
+          order_index?: number
+          school_id?: string
+          to_class?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "class_promotion_map_school_id_fkey"
+            columns: ["school_id"]
+            isOneToOne: false
+            referencedRelation: "schools"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       department_members: {
         Row: {
           department_id: string
@@ -719,6 +754,153 @@ export type Database = {
         Relationships: [
           {
             foreignKeyName: "profiles_school_id_fkey"
+            columns: ["school_id"]
+            isOneToOne: false
+            referencedRelation: "schools"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      promotion_records: {
+        Row: {
+          academic_score: number
+          attendance_percentage: number
+          behavioral_score: number
+          created_at: string
+          current_class: string
+          id: string
+          promoted_at: string | null
+          promoted_by: string | null
+          promoted_by_name: string | null
+          promoted_to_class: string | null
+          promotion_method: string
+          promotion_status: string
+          reason: string | null
+          reversed_at: string | null
+          reversed_by: string | null
+          reversed_by_name: string | null
+          school_id: string
+          session_id: string
+          student_id: string
+          student_name: string
+          teacher_recommendation: string | null
+          updated_at: string
+        }
+        Insert: {
+          academic_score?: number
+          attendance_percentage?: number
+          behavioral_score?: number
+          created_at?: string
+          current_class: string
+          id?: string
+          promoted_at?: string | null
+          promoted_by?: string | null
+          promoted_by_name?: string | null
+          promoted_to_class?: string | null
+          promotion_method?: string
+          promotion_status?: string
+          reason?: string | null
+          reversed_at?: string | null
+          reversed_by?: string | null
+          reversed_by_name?: string | null
+          school_id: string
+          session_id: string
+          student_id: string
+          student_name: string
+          teacher_recommendation?: string | null
+          updated_at?: string
+        }
+        Update: {
+          academic_score?: number
+          attendance_percentage?: number
+          behavioral_score?: number
+          created_at?: string
+          current_class?: string
+          id?: string
+          promoted_at?: string | null
+          promoted_by?: string | null
+          promoted_by_name?: string | null
+          promoted_to_class?: string | null
+          promotion_method?: string
+          promotion_status?: string
+          reason?: string | null
+          reversed_at?: string | null
+          reversed_by?: string | null
+          reversed_by_name?: string | null
+          school_id?: string
+          session_id?: string
+          student_id?: string
+          student_name?: string
+          teacher_recommendation?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "promotion_records_school_id_fkey"
+            columns: ["school_id"]
+            isOneToOne: false
+            referencedRelation: "schools"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "promotion_records_session_id_fkey"
+            columns: ["session_id"]
+            isOneToOne: false
+            referencedRelation: "promotion_sessions"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "promotion_records_student_id_fkey"
+            columns: ["student_id"]
+            isOneToOne: false
+            referencedRelation: "enrolled_students"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      promotion_sessions: {
+        Row: {
+          academic_year: string
+          created_at: string
+          created_by: string
+          id: string
+          min_academic_score: number
+          min_attendance_percentage: number
+          min_behavioral_score: number
+          school_id: string
+          status: string
+          term: string
+          updated_at: string
+        }
+        Insert: {
+          academic_year: string
+          created_at?: string
+          created_by: string
+          id?: string
+          min_academic_score?: number
+          min_attendance_percentage?: number
+          min_behavioral_score?: number
+          school_id: string
+          status?: string
+          term?: string
+          updated_at?: string
+        }
+        Update: {
+          academic_year?: string
+          created_at?: string
+          created_by?: string
+          id?: string
+          min_academic_score?: number
+          min_attendance_percentage?: number
+          min_behavioral_score?: number
+          school_id?: string
+          status?: string
+          term?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "promotion_sessions_school_id_fkey"
             columns: ["school_id"]
             isOneToOne: false
             referencedRelation: "schools"

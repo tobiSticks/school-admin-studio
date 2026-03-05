@@ -171,9 +171,13 @@ const menuItems = [
 ];
 
 export function AppSidebar() {
-  const { open } = useSidebar();
+  const { open, isMobile, setOpenMobile } = useSidebar();
   const { settings } = useSettings();
   const { schoolName, schoolLogo } = settings.school;
+
+  const handleMobileNavClick = () => {
+    if (isMobile) setOpenMobile(false);
+  };
 
   return (
     <Sidebar collapsible="icon" className="border-r border-sidebar-border/50">
@@ -232,6 +236,7 @@ export function AppSidebar() {
                               <SidebarMenuSubButton asChild>
                                 <NavLink
                                   to={subItem.link}
+                                  onClick={handleMobileNavClick}
                                   className={({ isActive }) =>
                                     `group/submenu relative rounded-md px-3 py-2 text-sm transition-all duration-500 ease-in-out overflow-hidden hover:pr-2 ${
                                       isActive
@@ -263,6 +268,7 @@ export function AppSidebar() {
                     <SidebarMenuButton asChild tooltip={item.name}>
                       <NavLink
                         to={item.link}
+                        onClick={handleMobileNavClick}
                         className={({ isActive }) =>
                           `group relative flex items-center gap-3 rounded-lg px-3 py-2 min-h-[44px] transition-all duration-300 ${
                             isActive

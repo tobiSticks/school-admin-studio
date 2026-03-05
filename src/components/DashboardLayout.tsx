@@ -119,9 +119,9 @@ export function DashboardLayout({
     <SidebarProvider>
       <div className="flex min-h-screen w-full">
         <AppSidebar />
-        <div className="flex-1 flex flex-col w-full">
+        <div className="flex-1 flex flex-col w-0 min-w-0">
           <Header />
-          <main className="flex-1 p-6 md:p-8">{children}</main>
+          <main className="flex-1 p-3 sm:p-4 md:p-6 lg:p-8 overflow-x-auto">{children}</main>
         </div>
       </div>
     </SidebarProvider>

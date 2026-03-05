@@ -9,6 +9,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { toast } from "@/hooks/use-toast";
@@ -17,9 +18,12 @@ import {
   Banknote, Users, Search, Download, Plus, Edit, Eye, Calculator,
   TrendingUp, TrendingDown, Calendar, FileText, Filter,
   CheckCircle2, Clock, XCircle, DollarSign, Percent, Building2,
-  UserCheck, BarChart3, PieChart, AlertCircle, Loader2, Wand2
+  UserCheck, BarChart3, PieChart, AlertCircle, Loader2, Wand2,
+  Trash2, Copy, History
 } from "lucide-react";
 import { format } from "date-fns";
+import { exportPayslipPDF, exportPayrollTablePDF, exportPayrollExcel } from "./utils/payrollExport";
+import PayrollHistory from "./components/PayrollHistory";
 
 // Types
 interface StaffPayroll {
@@ -62,6 +66,10 @@ interface StaffOption {
   full_name: string;
   portal_role: string;
   email: string;
+  bank_name?: string;
+  account_number?: string;
+  department?: string;
+  designation?: string;
 }
 
 const PORTAL_ROLES = [
@@ -117,6 +125,19 @@ export default function PayrollManagement() {
   const [isCreateOpen, setIsCreateOpen] = useState(false);
   const [isGenerating, setIsGenerating] = useState(false);
 
+  // Confirmation dialogs
+  const [confirmBulkApprove, setConfirmBulkApprove] = useState(false);
+  const [confirmBulkPay, setConfirmBulkPay] = useState(false);
+  const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
+  const [confirmDeleteAllDrafts, setConfirmDeleteAllDrafts] = useState(false);
+  const [isCopying, setIsCopying] = useState(false);
+
+  // Previous month comparison
+  const [prevMonthSummary, setPrevMonthSummary] = useState<{ gross: number; deductions: number; net: number } | null>(null);
+
+  // School info
+  const [schoolName, setSchoolName] = useState<string>("");
+
   // Staff options for create dialog
   const [staffOptions, setStaffOptions] = useState<StaffOption[]>([]);
   const [selectedCreateUser, setSelectedCreateUser] = useState("");
@@ -141,7 +162,10 @@ export default function PayrollManagement() {
   }, []);
 
   useEffect(() => {
-    if (schoolId) fetchPayrollData();
+    if (schoolId) {
+      fetchPayrollData();
+      fetchPrevMonthSummary();
+    }
   }, [schoolId, selectedMonth, selectedYear]);
 
   const initData = async () => {
@@ -152,24 +176,43 @@ export default function PayrollManagement() {
     if (sid) {
       setSchoolId(sid);
       fetchStaffOptions(sid);
+      // Fetch school name
+      const { data: school } = await supabase.from("schools").select("name").eq("id", sid).single();
+      if (school) setSchoolName(school.name);
     }
   };
 
   const fetchStaffOptions = async (sid: string) => {
-    const [profilesRes, rolesRes] = await Promise.all([
+    const [profilesRes, rolesRes, staffProfilesRes] = await Promise.all([
       supabase.from("profiles").select("user_id, full_name, email").eq("school_id", sid),
       supabase.from("user_portal_roles").select("user_id, portal_role").eq("school_id", sid),
+      supabase.from("staff_profiles").select("user_id, bank_name, bank_account_number, department, designation").eq("school_id", sid),
     ]);
     if (profilesRes.data && rolesRes.data) {
+      const staffMap = new Map<string, { bank_name?: string; account_number?: string; department?: string; designation?: string }>();
+      for (const sp of staffProfilesRes.data || []) {
+        staffMap.set(sp.user_id, {
+          bank_name: sp.bank_name || undefined,
+          account_number: sp.bank_account_number || undefined,
+          department: sp.department || undefined,
+          designation: sp.designation || undefined,
+        });
+      }
+
       const opts: StaffOption[] = [];
       for (const p of profilesRes.data) {
         const roles = rolesRes.data.filter(r => r.user_id === p.user_id && !["parent", "student"].includes(r.portal_role));
         if (roles.length > 0) {
+          const staffInfo = staffMap.get(p.user_id);
           opts.push({
             user_id: p.user_id,
             full_name: p.full_name || p.email || "Unknown",
             portal_role: roles[0].portal_role,
             email: p.email || "",
+            bank_name: staffInfo?.bank_name,
+            account_number: staffInfo?.account_number,
+            department: staffInfo?.department,
+            designation: staffInfo?.designation,
           });
         }
       }
@@ -220,6 +263,32 @@ export default function PayrollManagement() {
     } finally {
       setLoading(false);
     }
+  };
+
+  const fetchPrevMonthSummary = async () => {
+    if (!schoolId) return;
+    let prevMonth = monthIndex - 1;
+    let prevYear = yearNum;
+    if (prevMonth === 0) { prevMonth = 12; prevYear -= 1; }
+
+    try {
+      const { data } = await supabase
+        .from("payroll_records")
+        .select("gross_salary, total_deductions, net_salary")
+        .eq("school_id", schoolId)
+        .eq("month", prevMonth)
+        .eq("year", prevYear);
+
+      if (data && data.length > 0) {
+        setPrevMonthSummary({
+          gross: data.reduce((s, r) => s + Number(r.gross_salary), 0),
+          deductions: data.reduce((s, r) => s + Number(r.total_deductions), 0),
+          net: data.reduce((s, r) => s + Number(r.net_salary), 0),
+        });
+      } else {
+        setPrevMonthSummary(null);
+      }
+    } catch { setPrevMonthSummary(null); }
   };
 
   // --- CREATE PAYROLL ---
@@ -279,7 +348,10 @@ export default function PayrollManagement() {
         total_deductions: totalDed,
         net_salary: gross - totalDed,
         status: "draft",
-        designation: staff.portal_role.replace(/_/g, " ").replace(/\b\w/g, c => c.toUpperCase()),
+        designation: staff.designation || staff.portal_role.replace(/_/g, " ").replace(/\b\w/g, c => c.toUpperCase()),
+        department: staff.department || "",
+        bank_name: staff.bank_name || null,
+        account_number: staff.account_number || null,
         created_by: currentUserId,
       });
       if (error) {
@@ -330,7 +402,10 @@ export default function PayrollManagement() {
             total_deductions: totalDed,
             net_salary: gross - totalDed,
             status: "draft",
-            designation: s.portal_role.replace(/_/g, " ").replace(/\b\w/g, c => c.toUpperCase()),
+            designation: s.designation || s.portal_role.replace(/_/g, " ").replace(/\b\w/g, c => c.toUpperCase()),
+            department: s.department || "",
+            bank_name: s.bank_name || null,
+            account_number: s.account_number || null,
             created_by: currentUserId,
           };
         });
@@ -350,6 +425,77 @@ export default function PayrollManagement() {
       toast({ title: "Error", description: err.message, variant: "destructive" });
     } finally {
       setIsGenerating(false);
+    }
+  };
+
+  // --- COPY FROM PREVIOUS MONTH ---
+  const handleCopyPreviousMonth = async () => {
+    if (!schoolId || !currentUserId) return;
+    let prevMonth = monthIndex - 1;
+    let prevYear = yearNum;
+    if (prevMonth === 0) { prevMonth = 12; prevYear -= 1; }
+
+    setIsCopying(true);
+    try {
+      const { data: prevData, error: prevError } = await supabase
+        .from("payroll_records")
+        .select("*")
+        .eq("school_id", schoolId)
+        .eq("month", prevMonth)
+        .eq("year", prevYear);
+
+      if (prevError) throw prevError;
+      if (!prevData || prevData.length === 0) {
+        toast({ title: "No Previous Data", description: `No payroll records found for ${MONTHS[prevMonth - 1]} ${prevYear}`, variant: "destructive" });
+        setIsCopying(false);
+        return;
+      }
+
+      const existingUserIds = new Set(payrollData.map(p => p.user_id));
+      const newEntries = prevData
+        .filter(r => !existingUserIds.has(r.user_id))
+        .map(r => ({
+          school_id: schoolId,
+          user_id: r.user_id,
+          staff_name: r.staff_name,
+          portal_role: r.portal_role,
+          month: monthIndex,
+          year: yearNum,
+          basic_salary: r.basic_salary,
+          housing_allowance: r.housing_allowance,
+          transport_allowance: r.transport_allowance,
+          meal_allowance: r.meal_allowance,
+          other_allowances: r.other_allowances,
+          gross_salary: r.gross_salary,
+          tax_deduction: r.tax_deduction,
+          pension_deduction: r.pension_deduction,
+          loan_deduction: r.loan_deduction,
+          other_deductions: r.other_deductions,
+          total_deductions: r.total_deductions,
+          net_salary: r.net_salary,
+          status: "draft",
+          designation: r.designation,
+          department: r.department,
+          bank_name: r.bank_name,
+          account_number: r.account_number,
+          created_by: currentUserId,
+        }));
+
+      if (newEntries.length === 0) {
+        toast({ title: "No New Entries", description: "All staff from previous month already have entries." });
+        setIsCopying(false);
+        return;
+      }
+
+      const { error } = await supabase.from("payroll_records").insert(newEntries);
+      if (error) throw error;
+
+      toast({ title: "Copied Successfully", description: `${newEntries.length} payroll entries copied from ${MONTHS[prevMonth - 1]} ${prevYear} as drafts.` });
+      fetchPayrollData();
+    } catch (err: any) {
+      toast({ title: "Error", description: err.message, variant: "destructive" });
+    } finally {
+      setIsCopying(false);
     }
   };
 
@@ -413,8 +559,6 @@ export default function PayrollManagement() {
   const handleHoldPayroll = (id: string) => updateStatus(id, "held");
 
   const handleBulkApprove = async () => {
-    const drafts = payrollData.filter(p => p.status === "draft");
-    if (drafts.length === 0) return;
     try {
       const { error } = await supabase.from("payroll_records")
         .update({ status: "approved" })
@@ -428,11 +572,10 @@ export default function PayrollManagement() {
     } catch (err: any) {
       toast({ title: "Error", description: err.message, variant: "destructive" });
     }
+    setConfirmBulkApprove(false);
   };
 
   const handleBulkPay = async () => {
-    const approved = payrollData.filter(p => p.status === "approved");
-    if (approved.length === 0) return;
     try {
       const { error } = await supabase.from("payroll_records")
         .update({ status: "paid", payment_date: format(new Date(), "yyyy-MM-dd") })
@@ -446,6 +589,51 @@ export default function PayrollManagement() {
     } catch (err: any) {
       toast({ title: "Error", description: err.message, variant: "destructive" });
     }
+    setConfirmBulkPay(false);
+  };
+
+  // --- DELETE ---
+  const handleDeleteDraft = async (id: string) => {
+    try {
+      const { error } = await supabase.from("payroll_records").delete().eq("id", id);
+      if (error) throw error;
+      toast({ title: "Payroll entry deleted" });
+      fetchPayrollData();
+    } catch (err: any) {
+      toast({ title: "Error", description: err.message, variant: "destructive" });
+    }
+    setConfirmDeleteId(null);
+  };
+
+  const handleDeleteAllDrafts = async () => {
+    try {
+      const { error } = await supabase.from("payroll_records")
+        .delete()
+        .eq("school_id", schoolId!)
+        .eq("month", monthIndex)
+        .eq("year", yearNum)
+        .eq("status", "draft");
+      if (error) throw error;
+      toast({ title: "All draft entries deleted" });
+      fetchPayrollData();
+    } catch (err: any) {
+      toast({ title: "Error", description: err.message, variant: "destructive" });
+    }
+    setConfirmDeleteAllDrafts(false);
+  };
+
+  // --- EXPORT ---
+  const handleExportPDF = () => exportPayrollTablePDF(filteredData, selectedMonth, selectedYear, schoolName);
+  const handleExportExcel = () => exportPayrollExcel(filteredData, selectedMonth, selectedYear);
+  const handleDownloadPayslip = () => {
+    if (selectedStaff) exportPayslipPDF(selectedStaff, selectedMonth, selectedYear, schoolName);
+  };
+
+  // --- HISTORY NAV ---
+  const handleSelectHistoryMonth = (month: number, year: number) => {
+    setSelectedMonth(MONTHS[month - 1]);
+    setSelectedYear(year.toString());
+    setActiveTab("payroll");
   };
 
   // --- COMPUTED ---
@@ -466,6 +654,9 @@ export default function PayrollManagement() {
     pending_count: filteredData.filter(p => p.status === "draft" || p.status === "approved").length,
     held_count: filteredData.filter(p => p.status === "held").length,
   };
+
+  const draftCount = payrollData.filter(p => p.status === "draft").length;
+  const approvedCount = payrollData.filter(p => p.status === "approved").length;
 
   const roleSummary = PORTAL_ROLES.filter(r => r.value !== "all")
     .map(role => {
@@ -488,6 +679,14 @@ export default function PayrollManagement() {
   const editGross = editForm.basic_salary + editForm.housing_allowance + editForm.transport_allowance + editForm.meal_allowance + editForm.other_allowances;
   const editDed = editForm.tax_deduction + editForm.pension_deduction + editForm.loan_deduction + editForm.other_deductions;
   const editNet = editGross - editDed;
+
+  const getChangeText = (current: number, previous: number | undefined) => {
+    if (!previous || previous === 0) return null;
+    const pct = ((current - previous) / previous) * 100;
+    if (Math.abs(pct) < 0.5) return null;
+    if (pct > 0) return <span className="text-xs text-emerald-500 flex items-center gap-0.5"><TrendingUp className="h-3 w-3" />+{pct.toFixed(1)}%</span>;
+    return <span className="text-xs text-destructive flex items-center gap-0.5"><TrendingDown className="h-3 w-3" />{pct.toFixed(1)}%</span>;
+  };
 
   const getStatusBadge = (status: string) => {
     const config: Record<string, { variant: "default" | "secondary" | "destructive" | "outline"; icon: any }> = {
@@ -615,6 +814,10 @@ export default function PayrollManagement() {
             {isGenerating ? <Loader2 className="h-4 w-4 animate-spin" /> : <Wand2 className="h-4 w-4" />}
             Generate Monthly
           </Button>
+          <Button variant="outline" onClick={handleCopyPreviousMonth} disabled={isCopying} className="gap-1">
+            {isCopying ? <Loader2 className="h-4 w-4 animate-spin" /> : <Copy className="h-4 w-4" />}
+            Copy Previous
+          </Button>
         </div>
       </div>
 
@@ -635,6 +838,9 @@ export default function PayrollManagement() {
               <span>•</span>
               <span className="text-destructive">{summary.held_count} held</span>
             </div>
+            {summary.total_staff > 0 && (
+              <p className="text-[10px] text-muted-foreground mt-1">Avg: {formatCurrency(summary.total_net / summary.total_staff)}/staff</p>
+            )}
           </CardContent>
         </Card>
         <Card className="border-border/50 bg-card/80 backdrop-blur-sm hover:border-blue-500/20 transition-colors">
@@ -645,6 +851,7 @@ export default function PayrollManagement() {
           </CardHeader>
           <CardContent>
             <p className="text-xl sm:text-2xl font-bold">{formatCurrency(summary.total_gross)}</p>
+            {getChangeText(summary.total_gross, prevMonthSummary?.gross)}
           </CardContent>
         </Card>
         <Card className="border-border/50 bg-card/80 backdrop-blur-sm hover:border-red-500/20 transition-colors">
@@ -655,6 +862,7 @@ export default function PayrollManagement() {
           </CardHeader>
           <CardContent>
             <p className="text-xl sm:text-2xl font-bold text-destructive">{formatCurrency(summary.total_deductions)}</p>
+            {getChangeText(summary.total_deductions, prevMonthSummary?.deductions)}
           </CardContent>
         </Card>
         <Card className="border-border/50 bg-card/80 backdrop-blur-sm hover:border-emerald-500/20 transition-colors">
@@ -665,6 +873,7 @@ export default function PayrollManagement() {
           </CardHeader>
           <CardContent>
             <p className="text-xl sm:text-2xl font-bold text-emerald-600">{formatCurrency(summary.total_net)}</p>
+            {getChangeText(summary.total_net, prevMonthSummary?.net)}
           </CardContent>
         </Card>
       </div>
@@ -683,6 +892,9 @@ export default function PayrollManagement() {
           </TabsTrigger>
           <TabsTrigger value="deductions" className="gap-1 text-xs sm:text-sm">
             <Percent className="h-3.5 w-3.5" /> Deductions
+          </TabsTrigger>
+          <TabsTrigger value="history" className="gap-1 text-xs sm:text-sm">
+            <History className="h-3.5 w-3.5" /> History
           </TabsTrigger>
         </TabsList>
 
@@ -743,13 +955,18 @@ export default function PayrollManagement() {
                   </div>
                 ))}
 
-                <div className="pt-4 flex gap-2">
-                  <Button size="sm" variant="outline" onClick={handleBulkApprove} className="flex-1">
-                    <CheckCircle2 className="h-3.5 w-3.5 mr-1" /> Approve All Drafts
+                <div className="pt-4 flex gap-2 flex-wrap">
+                  <Button size="sm" variant="outline" onClick={() => draftCount > 0 ? setConfirmBulkApprove(true) : null} disabled={draftCount === 0} className="flex-1">
+                    <CheckCircle2 className="h-3.5 w-3.5 mr-1" /> Approve All ({draftCount})
                   </Button>
-                  <Button size="sm" onClick={handleBulkPay} className="flex-1">
-                    <Banknote className="h-3.5 w-3.5 mr-1" /> Pay All Approved
+                  <Button size="sm" onClick={() => approvedCount > 0 ? setConfirmBulkPay(true) : null} disabled={approvedCount === 0} className="flex-1">
+                    <Banknote className="h-3.5 w-3.5 mr-1" /> Pay All ({approvedCount})
                   </Button>
+                  {draftCount > 0 && (
+                    <Button size="sm" variant="destructive" onClick={() => setConfirmDeleteAllDrafts(true)} className="gap-1">
+                      <Trash2 className="h-3.5 w-3.5" /> Delete Drafts
+                    </Button>
+                  )}
                 </div>
               </CardContent>
             </Card>
@@ -798,9 +1015,14 @@ export default function PayrollManagement() {
                 <CardTitle className="text-base">Payroll Sheet — {selectedMonth} {selectedYear}</CardTitle>
                 <CardDescription>{filteredData.length} staff members</CardDescription>
               </div>
-              <Button size="sm" variant="outline" className="gap-1">
-                <Download className="h-3.5 w-3.5" /> Export
-              </Button>
+              <div className="flex gap-1">
+                <Button size="sm" variant="outline" className="gap-1" onClick={handleExportPDF}>
+                  <Download className="h-3.5 w-3.5" /> PDF
+                </Button>
+                <Button size="sm" variant="outline" className="gap-1" onClick={handleExportExcel}>
+                  <Download className="h-3.5 w-3.5" /> Excel
+                </Button>
+              </div>
             </CardHeader>
             <CardContent className="p-0">
               <div className="overflow-x-auto">
@@ -877,14 +1099,24 @@ export default function PayrollManagement() {
                               <TooltipContent>Edit Salary</TooltipContent>
                             </Tooltip>
                             {staff.status === "draft" && (
-                              <Tooltip>
-                                <TooltipTrigger asChild>
-                                  <Button size="icon" variant="ghost" className="h-7 w-7 text-blue-500" onClick={() => handleApprovePayroll(staff.id)}>
-                                    <CheckCircle2 className="h-3.5 w-3.5" />
-                                  </Button>
-                                </TooltipTrigger>
-                                <TooltipContent>Approve</TooltipContent>
-                              </Tooltip>
+                              <>
+                                <Tooltip>
+                                  <TooltipTrigger asChild>
+                                    <Button size="icon" variant="ghost" className="h-7 w-7 text-blue-500" onClick={() => handleApprovePayroll(staff.id)}>
+                                      <CheckCircle2 className="h-3.5 w-3.5" />
+                                    </Button>
+                                  </TooltipTrigger>
+                                  <TooltipContent>Approve</TooltipContent>
+                                </Tooltip>
+                                <Tooltip>
+                                  <TooltipTrigger asChild>
+                                    <Button size="icon" variant="ghost" className="h-7 w-7 text-destructive" onClick={() => setConfirmDeleteId(staff.id)}>
+                                      <Trash2 className="h-3.5 w-3.5" />
+                                    </Button>
+                                  </TooltipTrigger>
+                                  <TooltipContent>Delete</TooltipContent>
+                                </Tooltip>
+                              </>
                             )}
                             {staff.status === "approved" && (
                               <Tooltip>
@@ -995,6 +1227,16 @@ export default function PayrollManagement() {
             </CardContent>
           </Card>
         </TabsContent>
+
+        {/* HISTORY TAB */}
+        <TabsContent value="history" className="space-y-4 mt-4">
+          <PayrollHistory
+            schoolId={schoolId}
+            currentMonth={monthIndex}
+            currentYear={yearNum}
+            onSelectMonth={handleSelectHistoryMonth}
+          />
+        </TabsContent>
       </Tabs>
 
       {/* PAYSLIP DIALOG */}
@@ -1048,6 +1290,12 @@ export default function PayrollManagement() {
                   {selectedStaff.payment_date && <span>Paid: {selectedStaff.payment_date}</span>}
                 </div>
               </div>
+              <DialogFooter>
+                <Button variant="outline" onClick={() => setIsPayslipOpen(false)}>Close</Button>
+                <Button onClick={handleDownloadPayslip} className="gap-1">
+                  <Download className="h-4 w-4" /> Download PDF
+                </Button>
+              </DialogFooter>
             </>
           )}
         </DialogContent>
@@ -1130,6 +1378,65 @@ export default function PayrollManagement() {
           </DialogFooter>
         </DialogContent>
       </Dialog>
+
+      {/* CONFIRMATION DIALOGS */}
+      <AlertDialog open={confirmBulkApprove} onOpenChange={setConfirmBulkApprove}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Approve All Drafts?</AlertDialogTitle>
+            <AlertDialogDescription>
+              This will approve {draftCount} draft payroll entries for {selectedMonth} {selectedYear} with a total net of {formatCurrency(payrollData.filter(p => p.status === "draft").reduce((s, p) => s + p.net_salary, 0))}.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction onClick={handleBulkApprove}>Approve All</AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
+      <AlertDialog open={confirmBulkPay} onOpenChange={setConfirmBulkPay}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Mark All as Paid?</AlertDialogTitle>
+            <AlertDialogDescription>
+              This will mark {approvedCount} approved payroll entries as paid for {selectedMonth} {selectedYear} with a total net of {formatCurrency(payrollData.filter(p => p.status === "approved").reduce((s, p) => s + p.net_salary, 0))}.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction onClick={handleBulkPay}>Mark All Paid</AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
+      <AlertDialog open={!!confirmDeleteId} onOpenChange={() => setConfirmDeleteId(null)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Delete Payroll Entry?</AlertDialogTitle>
+            <AlertDialogDescription>This draft payroll entry will be permanently deleted.</AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction onClick={() => confirmDeleteId && handleDeleteDraft(confirmDeleteId)} className="bg-destructive text-destructive-foreground hover:bg-destructive/90">Delete</AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
+      <AlertDialog open={confirmDeleteAllDrafts} onOpenChange={setConfirmDeleteAllDrafts}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Delete All Draft Entries?</AlertDialogTitle>
+            <AlertDialogDescription>
+              This will permanently delete {draftCount} draft payroll entries for {selectedMonth} {selectedYear}. This cannot be undone.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction onClick={handleDeleteAllDrafts} className="bg-destructive text-destructive-foreground hover:bg-destructive/90">Delete All Drafts</AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }

@@ -69,6 +69,7 @@ export default function PasswordManagement() {
 
   useEffect(() => {
     fetchUsers();
+    fetchPasswordLogs();
   }, []);
 
   const fetchUsers = async () => {

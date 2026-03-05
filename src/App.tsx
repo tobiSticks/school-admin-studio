@@ -24,6 +24,7 @@ import { NotificationProvider, NotificationPage } from "./modules/notifications"
 import UserRegistration from "./pages/user-management/UserRegistration";
 import StaffDocumentation from "./pages/user-management/StaffDocumentation";
 import UserActivityMonitoring from "./pages/user-management/UserActivityMonitoring";
+import PasswordManagement from "./pages/user-management/PasswordManagement";
 import { ActivityTrackingProvider } from "@/contexts/ActivityTrackingContext";
 import AssignmentDashboard from "@/modules/academic-modules/assignment-module/pages/Dashboard";
 import { ExamDashboard } from "@/modules/academic-modules";
@@ -467,6 +468,7 @@ const App = () => {
                       <Route path="/user-management/registration" element={<DashboardLayout><UserRegistration /></DashboardLayout>} />
                       <Route path="/user-management/staff-documentation" element={<DashboardLayout><StaffDocumentation /></DashboardLayout>} />
                       <Route path="/user-management/activity" element={<DashboardLayout><UserActivityMonitoring /></DashboardLayout>} />
+                      <Route path="/user-management/passwords" element={<DashboardLayout><PasswordManagement /></DashboardLayout>} />
 
                       {/* User Portals - Protected by PortalProtectedRoute */}
                       <Route path="/communication/parent-portal" element={

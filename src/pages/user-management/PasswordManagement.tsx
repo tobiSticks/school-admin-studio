@@ -341,6 +341,26 @@ export default function PasswordManagement() {
                         </span>
                       ))}
                     </div>
+                    {passwordLogs[user.user_id] ? (
+                      <TooltipProvider>
+                        <Tooltip>
+                          <TooltipTrigger asChild>
+                            <p className="text-[11px] text-muted-foreground flex items-center gap-1 mt-1 cursor-default">
+                              <Clock className="h-3 w-3" />
+                              Password changed {formatDistanceToNow(new Date(passwordLogs[user.user_id]), { addSuffix: true })}
+                            </p>
+                          </TooltipTrigger>
+                          <TooltipContent>
+                            {format(new Date(passwordLogs[user.user_id]), "PPpp")}
+                          </TooltipContent>
+                        </Tooltip>
+                      </TooltipProvider>
+                    ) : (
+                      <p className="text-[11px] text-muted-foreground/60 flex items-center gap-1 mt-1">
+                        <Clock className="h-3 w-3" />
+                        No password change recorded
+                      </p>
+                    )}
                   </div>
                   <div className="flex gap-2 shrink-0">
                     <Button size="sm" variant="outline" onClick={() => openSetPassword(user)}>

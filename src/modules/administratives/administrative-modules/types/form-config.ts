@@ -11,6 +11,7 @@ export interface FormFieldConfig {
   colSpan?: number; // 1, 2, or 3
   isCustom?: boolean; // user-added field
   formDataKey: string; // maps to formData key
+  stateRef?: string; // formDataKey of the state field this LGA depends on
 }
 
 export interface FormSectionConfig {
@@ -52,16 +53,16 @@ export const defaultFormConfig: EnrollmentFormConfig = {
       visible: true,
       order: 2,
       fields: [
-        { id: 'surname', label: 'Surname', type: 'text', required: true, visible: true, placeholder: 'Enter surname', formDataKey: 'surname' },
         { id: 'firstName', label: 'First Name', type: 'text', required: true, visible: true, placeholder: 'Enter first name', formDataKey: 'firstName' },
         { id: 'middleName', label: 'Middle Name', type: 'text', required: false, visible: true, placeholder: 'Enter middle name', formDataKey: 'middleName' },
+        { id: 'surname', label: 'Surname', type: 'text', required: true, visible: true, placeholder: 'Enter surname', formDataKey: 'surname' },
         { id: 'sex', label: 'Sex', type: 'select', required: true, visible: true, options: ['Male', 'Female'], formDataKey: 'sex' },
         { id: 'age', label: 'Age', type: 'number', required: false, visible: true, placeholder: 'Enter age', formDataKey: 'age' },
         { id: 'dob', label: 'Date of Birth', type: 'date', required: true, visible: true, formDataKey: 'dob' },
         { id: 'placeOfBirth', label: 'Place of Birth', type: 'text', required: false, visible: true, placeholder: 'Enter place of birth', formDataKey: 'placeOfBirth' },
         { id: 'language', label: 'Language Spoken', type: 'language', required: false, visible: true, placeholder: 'Select language', formDataKey: 'language' },
         { id: 'stateOfOrigin', label: 'State of Origin', type: 'nigerian_state', required: false, visible: true, placeholder: 'Select state', formDataKey: 'stateOfOrigin' },
-        { id: 'lga', label: 'Local Government', type: 'lga', required: false, visible: true, placeholder: 'Select LGA', formDataKey: 'lga' },
+        { id: 'lga', label: 'Local Government', type: 'lga', required: false, visible: true, placeholder: 'Select LGA', formDataKey: 'lga', stateRef: 'stateOfOrigin' },
         { id: 'nationality', label: 'Nationality', type: 'nationality', required: false, visible: true, placeholder: 'Select nationality', formDataKey: 'nationality' },
         { id: 'religion', label: 'Religion', type: 'religion', required: false, visible: true, placeholder: 'Select religion', formDataKey: 'religion' },
         { id: 'previousSchools', label: 'Previous School(s) Attended', type: 'textarea', required: false, visible: true, placeholder: 'Provide details and dates', colSpan: 3, formDataKey: 'previousSchools' },
@@ -80,6 +81,7 @@ export const defaultFormConfig: EnrollmentFormConfig = {
         { id: 'fatherMiddleName', label: 'Middle Name', type: 'text', required: false, visible: true, placeholder: 'Enter middle name', formDataKey: 'fatherMiddleName' },
         { id: 'fatherOccupation', label: 'Occupation', type: 'occupation', required: false, visible: true, placeholder: 'Select occupation', formDataKey: 'fatherOccupation' },
         { id: 'fatherState', label: 'State of Origin', type: 'nigerian_state', required: false, visible: true, placeholder: 'Select state', formDataKey: 'fatherState' },
+        { id: 'fatherLga', label: 'Local Government', type: 'lga', required: false, visible: true, placeholder: 'Select LGA', formDataKey: 'fatherLga', stateRef: 'fatherState' },
         { id: 'fatherNationality', label: 'Nationality', type: 'nationality', required: false, visible: true, placeholder: 'Select nationality', formDataKey: 'fatherNationality' },
         { id: 'fatherPhone', label: 'Phone', type: 'tel', required: false, visible: true, placeholder: 'Enter phone number', formDataKey: 'fatherPhone' },
         { id: 'fatherEmail', label: 'Email', type: 'email', required: false, visible: true, placeholder: 'Enter email address', formDataKey: 'fatherEmail' },
@@ -98,6 +100,7 @@ export const defaultFormConfig: EnrollmentFormConfig = {
         { id: 'motherMiddleName', label: 'Middle Name', type: 'text', required: false, visible: true, placeholder: 'Enter middle name', formDataKey: 'motherMiddleName' },
         { id: 'motherOccupation', label: 'Occupation', type: 'occupation', required: false, visible: true, placeholder: 'Select occupation', formDataKey: 'motherOccupation' },
         { id: 'motherState', label: 'State of Origin', type: 'nigerian_state', required: false, visible: true, placeholder: 'Select state', formDataKey: 'motherState' },
+        { id: 'motherLga', label: 'Local Government', type: 'lga', required: false, visible: true, placeholder: 'Select LGA', formDataKey: 'motherLga', stateRef: 'motherState' },
         { id: 'motherNationality', label: 'Nationality', type: 'nationality', required: false, visible: true, placeholder: 'Select nationality', formDataKey: 'motherNationality' },
         { id: 'motherPhone', label: 'Phone', type: 'tel', required: false, visible: true, placeholder: 'Enter phone number', formDataKey: 'motherPhone' },
         { id: 'motherEmail', label: 'Email', type: 'email', required: false, visible: true, placeholder: 'Enter email address', formDataKey: 'motherEmail' },

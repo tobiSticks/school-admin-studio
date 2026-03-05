@@ -268,6 +268,7 @@ export function AppSidebar() {
                     <SidebarMenuButton asChild tooltip={item.name}>
                       <NavLink
                         to={item.link}
+                        onClick={handleMobileNavClick}
                         className={({ isActive }) =>
                           `group relative flex items-center gap-3 rounded-lg px-3 py-2 min-h-[44px] transition-all duration-300 ${
                             isActive

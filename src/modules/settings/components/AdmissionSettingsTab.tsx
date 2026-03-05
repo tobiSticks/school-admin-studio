@@ -5,21 +5,25 @@ import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
-import { Settings2, RefreshCw, Eye, Hash, GraduationCap } from "lucide-react";
+import { Settings2, RefreshCw, Eye, Hash, GraduationCap, Plus, Trash2, Pencil, X, Check } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { FormBuilderSettings } from "./FormBuilderSettings";
 import { supabase } from "@/integrations/supabase/client";
 import { useActiveSchool } from "@/contexts/ActiveSchoolContext";
+import { Badge } from "@/components/ui/badge";
 
-export type SchoolLevel = 'creche' | 'nursery' | 'primary' | 'secondary';
+export type SchoolLevel = string;
 
 export interface LevelPrefixConfig {
   prefix: string;
   enabled: boolean;
+  label: string;
+  classes: string[];
+  isDefault?: boolean;
 }
 
 export interface AdmissionNumberConfig {
-  levelPrefixes: Record<SchoolLevel, LevelPrefixConfig>;
+  levelPrefixes: Record<string, LevelPrefixConfig>;
   yearFormat: 'full' | 'short' | 'none';
   separator: string;
   digitCount: number;
@@ -27,20 +31,15 @@ export interface AdmissionNumberConfig {
   startingNumber: number;
 }
 
-const SCHOOL_LEVELS: { key: SchoolLevel; label: string; defaultPrefix: string; classes: string[] }[] = [
-  { key: 'creche', label: 'Crèche / Pre-Nursery', defaultPrefix: 'CRE', classes: ['Crèche', 'Pre-Nursery'] },
-  { key: 'nursery', label: 'Nursery', defaultPrefix: 'NUR', classes: ['Nursery 1', 'Nursery 2', 'Nursery 3'] },
-  { key: 'primary', label: 'Primary', defaultPrefix: 'PRI', classes: ['Primary 1', 'Primary 2', 'Primary 3', 'Primary 4', 'Primary 5', 'Primary 6'] },
-  { key: 'secondary', label: 'Secondary / High School', defaultPrefix: 'SEC', classes: ['JS 1', 'JS 2', 'JS 3', 'SS 1', 'SS 2', 'SS 3'] },
-];
+const DEFAULT_LEVELS: Record<string, LevelPrefixConfig> = {
+  creche: { prefix: 'CRE', enabled: true, label: 'Crèche / Pre-Nursery', classes: ['Crèche', 'Pre-Nursery'], isDefault: true },
+  nursery: { prefix: 'NUR', enabled: true, label: 'Nursery', classes: ['Nursery 1', 'Nursery 2', 'Nursery 3'], isDefault: true },
+  primary: { prefix: 'PRI', enabled: true, label: 'Primary', classes: ['Primary 1', 'Primary 2', 'Primary 3', 'Primary 4', 'Primary 5', 'Primary 6'], isDefault: true },
+  secondary: { prefix: 'SEC', enabled: true, label: 'Secondary / High School', classes: ['JS 1', 'JS 2', 'JS 3', 'SS 1', 'SS 2', 'SS 3'], isDefault: true },
+};
 
 const defaultConfig: AdmissionNumberConfig = {
-  levelPrefixes: {
-    creche: { prefix: 'CRE', enabled: true },
-    nursery: { prefix: 'NUR', enabled: true },
-    primary: { prefix: 'PRI', enabled: true },
-    secondary: { prefix: 'SEC', enabled: true },
-  },
+  levelPrefixes: { ...DEFAULT_LEVELS },
   yearFormat: 'short',
   separator: '/',
   digitCount: 4,
@@ -49,21 +48,41 @@ const defaultConfig: AdmissionNumberConfig = {
 };
 
 export const STORAGE_KEY = 'admissionNumberConfig';
-export { SCHOOL_LEVELS };
 const LAST_NUMBER_KEY_PREFIX = 'admissionLastNumber_';
 
 // Exported helper: determine the school level from a class name
-export const getSchoolLevelFromClass = (classSought: string): SchoolLevel => {
+export const getSchoolLevelFromClass = (classSought: string, config?: AdmissionNumberConfig): SchoolLevel => {
   const cls = classSought.toLowerCase().trim();
-  if (cls.includes('crèche') || cls.includes('creche') || cls.includes('pre-nursery') || cls.includes('pre nursery')) return 'creche';
+  if (!config) {
+    // Fallback to basic detection
+    if (cls.includes('crèche') || cls.includes('creche') || cls.includes('pre-nursery') || cls.includes('pre nursery')) return 'creche';
+    if (cls.includes('nursery')) return 'nursery';
+    if (cls.includes('primary')) return 'primary';
+    return 'secondary';
+  }
+  // Check all configured levels and match by their classes
+  for (const [key, levelConfig] of Object.entries(config.levelPrefixes)) {
+    for (const className of levelConfig.classes) {
+      if (cls.includes(className.toLowerCase())) return key;
+    }
+  }
+  // Fallback
+  if (cls.includes('crèche') || cls.includes('creche') || cls.includes('pre-nursery')) return 'creche';
   if (cls.includes('nursery')) return 'nursery';
   if (cls.includes('primary')) return 'primary';
   return 'secondary';
 };
 
-// Exported helper: get classes for a level
-export const getClassesForLevel = (level: SchoolLevel): string[] => {
-  return SCHOOL_LEVELS.find(l => l.key === level)?.classes || [];
+// Get all level keys from config
+export const getLevelKeys = (config: AdmissionNumberConfig): string[] => {
+  return Object.keys(config.levelPrefixes);
+};
+
+// Get enabled levels as array
+export const getEnabledLevels = (config: AdmissionNumberConfig): { key: string; label: string; prefix: string; classes: string[] }[] => {
+  return Object.entries(config.levelPrefixes)
+    .filter(([_, v]) => v.enabled)
+    .map(([key, v]) => ({ key, label: v.label, prefix: v.prefix, classes: v.classes }));
 };
 
 export const loadAdmissionConfig = (): AdmissionNumberConfig => {
@@ -71,7 +90,7 @@ export const loadAdmissionConfig = (): AdmissionNumberConfig => {
   if (saved) {
     try {
       const parsed = JSON.parse(saved);
-      // Migrate old format: if it has 'prefix' as string (old format), convert
+      // Migrate old format
       if (typeof parsed.prefix === 'string' && !parsed.levelPrefixes) {
         return {
           ...defaultConfig,
@@ -81,6 +100,22 @@ export const loadAdmissionConfig = (): AdmissionNumberConfig => {
           suffix: parsed.suffix || defaultConfig.suffix,
           startingNumber: parsed.startingNumber || defaultConfig.startingNumber,
         };
+      }
+      // Migrate old fixed-key format (no label/classes in levelPrefixes)
+      if (parsed.levelPrefixes) {
+        const migrated: Record<string, LevelPrefixConfig> = {};
+        for (const [key, val] of Object.entries(parsed.levelPrefixes)) {
+          const v = val as any;
+          const defaultLevel = DEFAULT_LEVELS[key];
+          migrated[key] = {
+            prefix: v.prefix || defaultLevel?.prefix || key.toUpperCase().slice(0, 3),
+            enabled: v.enabled !== undefined ? v.enabled : true,
+            label: v.label || defaultLevel?.label || key,
+            classes: v.classes || defaultLevel?.classes || [],
+            isDefault: v.isDefault !== undefined ? v.isDefault : !!defaultLevel,
+          };
+        }
+        return { ...defaultConfig, ...parsed, levelPrefixes: migrated };
       }
       return { ...defaultConfig, ...parsed };
     } catch {
@@ -98,30 +133,34 @@ interface LevelStats {
 
 export const AdmissionSettingsTab = () => {
   const [config, setConfig] = useState<AdmissionNumberConfig>(loadAdmissionConfig);
-  const [levelStats, setLevelStats] = useState<Record<SchoolLevel, LevelStats>>({
-    creche: { lastId: null, lastNumber: 0, count: 0 },
-    nursery: { lastId: null, lastNumber: 0, count: 0 },
-    primary: { lastId: null, lastNumber: 0, count: 0 },
-    secondary: { lastId: null, lastNumber: 0, count: 0 },
-  });
+  const [levelStats, setLevelStats] = useState<Record<string, LevelStats>>({});
   const [isLoadingLast, setIsLoadingLast] = useState(true);
+  const [editingLevel, setEditingLevel] = useState<string | null>(null);
+  const [editForm, setEditForm] = useState({ label: '', prefix: '', classes: '' });
+  const [showAddForm, setShowAddForm] = useState(false);
+  const [newLevel, setNewLevel] = useState({ key: '', label: '', prefix: '', classes: '' });
   const { toast } = useToast();
   const { activeSchool } = useActiveSchool();
   const schoolId = activeSchool?.school_id;
 
-  // Fetch last generated admission number per level from the database
+  // Initialize stats for all levels
+  useEffect(() => {
+    const initialStats: Record<string, LevelStats> = {};
+    for (const key of Object.keys(config.levelPrefixes)) {
+      initialStats[key] = levelStats[key] || { lastId: null, lastNumber: 0, count: 0 };
+    }
+    setLevelStats(initialStats);
+  }, [Object.keys(config.levelPrefixes).join(',')]);
+
   const fetchLevelStats = useCallback(async () => {
     if (!schoolId) return;
     setIsLoadingLast(true);
     try {
-      const newStats: Record<SchoolLevel, LevelStats> = {
-        creche: { lastId: null, lastNumber: 0, count: 0 },
-        nursery: { lastId: null, lastNumber: 0, count: 0 },
-        primary: { lastId: null, lastNumber: 0, count: 0 },
-        secondary: { lastId: null, lastNumber: 0, count: 0 },
-      };
+      const newStats: Record<string, LevelStats> = {};
+      for (const key of Object.keys(config.levelPrefixes)) {
+        newStats[key] = { lastId: null, lastNumber: 0, count: 0 };
+      }
 
-      // Fetch all enrolled students for this school
       const { data, error } = await supabase
         .from('enrolled_students')
         .select('auto_admission_number, class_sought, created_at')
@@ -131,17 +170,18 @@ export const AdmissionSettingsTab = () => {
       if (error) throw error;
 
       if (data) {
-        // Group by level and find last per level
-        const seenLevels = new Set<SchoolLevel>();
+        const seenLevels = new Set<string>();
         for (const student of data) {
-          const level = getSchoolLevelFromClass(student.class_sought || '');
-          newStats[level].count++;
-          if (!seenLevels.has(level) && student.auto_admission_number) {
-            seenLevels.add(level);
-            newStats[level].lastId = student.auto_admission_number;
-            const numMatch = student.auto_admission_number.match(/(\d+)(?=[^\d]*$)/);
-            newStats[level].lastNumber = numMatch ? parseInt(numMatch[1], 10) : 0;
-            localStorage.setItem(LAST_NUMBER_KEY_PREFIX + level, newStats[level].lastNumber.toString());
+          const level = getSchoolLevelFromClass(student.class_sought || '', config);
+          if (newStats[level]) {
+            newStats[level].count++;
+            if (!seenLevels.has(level) && student.auto_admission_number) {
+              seenLevels.add(level);
+              newStats[level].lastId = student.auto_admission_number;
+              const numMatch = student.auto_admission_number.match(/(\d+)(?=[^\d]*$)/);
+              newStats[level].lastNumber = numMatch ? parseInt(numMatch[1], 10) : 0;
+              localStorage.setItem(LAST_NUMBER_KEY_PREFIX + level, newStats[level].lastNumber.toString());
+            }
           }
         }
       }
@@ -152,17 +192,17 @@ export const AdmissionSettingsTab = () => {
     } finally {
       setIsLoadingLast(false);
     }
-  }, [schoolId]);
+  }, [schoolId, JSON.stringify(config.levelPrefixes)]);
 
   useEffect(() => {
     fetchLevelStats();
   }, [fetchLevelStats]);
 
-  const generatePreview = (level: SchoolLevel): string => {
+  const generatePreview = (levelKey: string): string => {
     const parts: string[] = [];
     const currentYear = new Date().getFullYear();
-    const levelConfig = config.levelPrefixes[level];
-    const lastNum = levelStats[level].lastNumber;
+    const levelConfig = config.levelPrefixes[levelKey];
+    const lastNum = levelStats[levelKey]?.lastNumber || 0;
     const nextNumber = Math.max(lastNum + 1, config.startingNumber);
 
     if (levelConfig.prefix) parts.push(levelConfig.prefix);
@@ -186,14 +226,73 @@ export const AdmissionSettingsTab = () => {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(newConfig));
   };
 
-  const handleLevelPrefixChange = (level: SchoolLevel, prefix: string) => {
-    const newPrefixes = { ...config.levelPrefixes, [level]: { ...config.levelPrefixes[level], prefix: prefix.toUpperCase() } };
+  const handleLevelPrefixChange = (levelKey: string, prefix: string) => {
+    const newPrefixes = { ...config.levelPrefixes, [levelKey]: { ...config.levelPrefixes[levelKey], prefix: prefix.toUpperCase() } };
     handleConfigChange('levelPrefixes', newPrefixes);
   };
 
-  const handleLevelToggle = (level: SchoolLevel, enabled: boolean) => {
-    const newPrefixes = { ...config.levelPrefixes, [level]: { ...config.levelPrefixes[level], enabled } };
+  const handleLevelToggle = (levelKey: string, enabled: boolean) => {
+    const newPrefixes = { ...config.levelPrefixes, [levelKey]: { ...config.levelPrefixes[levelKey], enabled } };
     handleConfigChange('levelPrefixes', newPrefixes);
+  };
+
+  const startEditLevel = (key: string) => {
+    const level = config.levelPrefixes[key];
+    setEditingLevel(key);
+    setEditForm({
+      label: level.label,
+      prefix: level.prefix,
+      classes: level.classes.join(', '),
+    });
+  };
+
+  const saveEditLevel = (key: string) => {
+    const classes = editForm.classes.split(',').map(c => c.trim()).filter(Boolean);
+    const newPrefixes = {
+      ...config.levelPrefixes,
+      [key]: {
+        ...config.levelPrefixes[key],
+        label: editForm.label,
+        prefix: editForm.prefix.toUpperCase(),
+        classes,
+      },
+    };
+    handleConfigChange('levelPrefixes', newPrefixes);
+    setEditingLevel(null);
+    toast({ title: "Level Updated", description: `${editForm.label} has been updated.` });
+  };
+
+  const deleteLevel = (key: string) => {
+    const { [key]: _, ...rest } = config.levelPrefixes;
+    handleConfigChange('levelPrefixes', rest);
+    toast({ title: "Level Removed", description: "The custom level has been removed." });
+  };
+
+  const addNewLevel = () => {
+    const key = newLevel.key.toLowerCase().replace(/[^a-z0-9_]/g, '_');
+    if (!key || config.levelPrefixes[key]) {
+      toast({ title: "Error", description: "Key must be unique and non-empty.", variant: "destructive" });
+      return;
+    }
+    if (!newLevel.label || !newLevel.prefix) {
+      toast({ title: "Error", description: "Label and prefix are required.", variant: "destructive" });
+      return;
+    }
+    const classes = newLevel.classes.split(',').map(c => c.trim()).filter(Boolean);
+    const newPrefixes = {
+      ...config.levelPrefixes,
+      [key]: {
+        prefix: newLevel.prefix.toUpperCase(),
+        enabled: true,
+        label: newLevel.label,
+        classes,
+        isDefault: false,
+      },
+    };
+    handleConfigChange('levelPrefixes', newPrefixes);
+    setNewLevel({ key: '', label: '', prefix: '', classes: '' });
+    setShowAddForm(false);
+    toast({ title: "Level Added", description: `${newLevel.label} pattern has been added.` });
   };
 
   const handleApply = () => {
@@ -205,6 +304,7 @@ export const AdmissionSettingsTab = () => {
   };
 
   const totalEnrolled = Object.values(levelStats).reduce((sum, s) => sum + s.count, 0);
+  const levelEntries = Object.entries(config.levelPrefixes);
 
   return (
     <div className="space-y-6">
@@ -228,58 +328,192 @@ export const AdmissionSettingsTab = () => {
 
           {/* Per-Level Prefix Configuration */}
           <div className="space-y-3">
-            <Label className="text-base font-semibold flex items-center gap-2">
-              <GraduationCap className="h-4 w-4" />
-              Level-Specific Prefixes
-            </Label>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              {SCHOOL_LEVELS.map((level) => {
-                const isEnabled = config.levelPrefixes[level.key].enabled;
-                return (
-                  <Card key={level.key} className={`p-4 space-y-3 transition-opacity ${!isEnabled ? 'opacity-50' : ''}`}>
-                    <div className="flex items-center justify-between">
-                      <Label className="font-medium">{level.label}</Label>
-                      <div className="flex items-center gap-2">
-                        <span className="text-xs text-muted-foreground">{isEnabled ? 'Active' : 'Inactive'}</span>
-                        <Switch
-                          checked={isEnabled}
-                          onCheckedChange={(checked) => handleLevelToggle(level.key, checked)}
-                        />
-                      </div>
-                    </div>
-                    <span className="text-xs text-muted-foreground block">
-                      {level.classes.join(', ')}
-                    </span>
+            <div className="flex items-center justify-between">
+              <Label className="text-base font-semibold flex items-center gap-2">
+                <GraduationCap className="h-4 w-4" />
+                Level-Specific Prefixes
+              </Label>
+              <Button variant="outline" size="sm" onClick={() => setShowAddForm(!showAddForm)}>
+                <Plus className="h-4 w-4 mr-1" />
+                Add Level
+              </Button>
+            </div>
+
+            {/* Add New Level Form */}
+            {showAddForm && (
+              <Card className="p-4 space-y-3 border-dashed border-2 border-primary/30 bg-primary/5">
+                <Label className="font-medium text-sm">New Custom Level</Label>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                  <div className="space-y-1">
+                    <Label className="text-xs text-muted-foreground">Key (unique identifier)</Label>
                     <Input
-                      value={config.levelPrefixes[level.key].prefix}
-                      onChange={(e) => handleLevelPrefixChange(level.key, e.target.value)}
-                      placeholder={`e.g., ${level.defaultPrefix}`}
+                      value={newLevel.key}
+                      onChange={(e) => setNewLevel({ ...newLevel, key: e.target.value })}
+                      placeholder="e.g., diploma"
+                      className="font-mono text-sm"
+                    />
+                  </div>
+                  <div className="space-y-1">
+                    <Label className="text-xs text-muted-foreground">Display Label</Label>
+                    <Input
+                      value={newLevel.label}
+                      onChange={(e) => setNewLevel({ ...newLevel, label: e.target.value })}
+                      placeholder="e.g., Diploma Programme"
+                    />
+                  </div>
+                  <div className="space-y-1">
+                    <Label className="text-xs text-muted-foreground">Prefix</Label>
+                    <Input
+                      value={newLevel.prefix}
+                      onChange={(e) => setNewLevel({ ...newLevel, prefix: e.target.value })}
+                      placeholder="e.g., DIP"
                       maxLength={10}
                       className="font-mono"
-                      disabled={!isEnabled}
                     />
-                    {/* Level stats */}
-                    <div className="grid grid-cols-2 gap-2 text-xs">
-                      <div className="p-2 bg-muted/30 rounded">
-                        <span className="text-muted-foreground block">Last ID</span>
-                        <span className="font-mono font-semibold">
-                          {isLoadingLast ? '...' : levelStats[level.key].lastId || 'None'}
+                  </div>
+                  <div className="space-y-1">
+                    <Label className="text-xs text-muted-foreground">Classes (comma-separated)</Label>
+                    <Input
+                      value={newLevel.classes}
+                      onChange={(e) => setNewLevel({ ...newLevel, classes: e.target.value })}
+                      placeholder="e.g., Diploma 1, Diploma 2"
+                    />
+                  </div>
+                </div>
+                <div className="flex gap-2">
+                  <Button size="sm" onClick={addNewLevel}>
+                    <Check className="h-3 w-3 mr-1" /> Add
+                  </Button>
+                  <Button size="sm" variant="ghost" onClick={() => setShowAddForm(false)}>
+                    <X className="h-3 w-3 mr-1" /> Cancel
+                  </Button>
+                </div>
+              </Card>
+            )}
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {levelEntries.map(([key, levelConfig]) => {
+                const isEnabled = levelConfig.enabled;
+                const isEditing = editingLevel === key;
+
+                return (
+                  <Card key={key} className={`p-4 space-y-3 transition-opacity ${!isEnabled ? 'opacity-50' : ''}`}>
+                    {isEditing ? (
+                      /* Edit Mode */
+                      <div className="space-y-3">
+                        <div className="flex items-center justify-between">
+                          <Label className="font-medium text-sm text-primary">Editing Level</Label>
+                          <div className="flex gap-1">
+                            <Button size="sm" variant="ghost" className="h-7 px-2" onClick={() => saveEditLevel(key)}>
+                              <Check className="h-3.5 w-3.5" />
+                            </Button>
+                            <Button size="sm" variant="ghost" className="h-7 px-2" onClick={() => setEditingLevel(null)}>
+                              <X className="h-3.5 w-3.5" />
+                            </Button>
+                          </div>
+                        </div>
+                        <div className="space-y-2">
+                          <div className="space-y-1">
+                            <Label className="text-xs text-muted-foreground">Label</Label>
+                            <Input
+                              value={editForm.label}
+                              onChange={(e) => setEditForm({ ...editForm, label: e.target.value })}
+                              className="text-sm"
+                            />
+                          </div>
+                          <div className="space-y-1">
+                            <Label className="text-xs text-muted-foreground">Prefix</Label>
+                            <Input
+                              value={editForm.prefix}
+                              onChange={(e) => setEditForm({ ...editForm, prefix: e.target.value })}
+                              className="font-mono text-sm"
+                              maxLength={10}
+                            />
+                          </div>
+                          <div className="space-y-1">
+                            <Label className="text-xs text-muted-foreground">Classes (comma-separated)</Label>
+                            <Input
+                              value={editForm.classes}
+                              onChange={(e) => setEditForm({ ...editForm, classes: e.target.value })}
+                              className="text-sm"
+                              placeholder="Class 1, Class 2"
+                            />
+                          </div>
+                        </div>
+                      </div>
+                    ) : (
+                      /* View Mode */
+                      <>
+                        <div className="flex items-center justify-between">
+                          <div className="flex items-center gap-2">
+                            <Label className="font-medium">{levelConfig.label}</Label>
+                            {levelConfig.isDefault && (
+                              <Badge variant="secondary" className="text-[10px] px-1.5 py-0">Default</Badge>
+                            )}
+                          </div>
+                          <div className="flex items-center gap-1.5">
+                            <Button
+                              size="sm"
+                              variant="ghost"
+                              className="h-7 w-7 p-0"
+                              onClick={() => startEditLevel(key)}
+                              title="Edit level"
+                            >
+                              <Pencil className="h-3.5 w-3.5" />
+                            </Button>
+                            {!levelConfig.isDefault && (
+                              <Button
+                                size="sm"
+                                variant="ghost"
+                                className="h-7 w-7 p-0 text-destructive hover:text-destructive"
+                                onClick={() => deleteLevel(key)}
+                                title="Remove level"
+                              >
+                                <Trash2 className="h-3.5 w-3.5" />
+                              </Button>
+                            )}
+                            <span className="text-xs text-muted-foreground">{isEnabled ? 'Active' : 'Off'}</span>
+                            <Switch
+                              checked={isEnabled}
+                              onCheckedChange={(checked) => handleLevelToggle(key, checked)}
+                            />
+                          </div>
+                        </div>
+                        <span className="text-xs text-muted-foreground block">
+                          {levelConfig.classes.length > 0 ? levelConfig.classes.join(', ') : 'No classes assigned'}
                         </span>
-                      </div>
-                      <div className="p-2 bg-muted/30 rounded">
-                        <span className="text-muted-foreground block">Count</span>
-                        <span className="font-mono font-semibold">
-                          {isLoadingLast ? '...' : levelStats[level.key].count}
-                        </span>
-                      </div>
-                    </div>
-                    {/* Preview for this level */}
-                    {isEnabled && (
-                      <div className="flex items-center gap-2 p-2 bg-primary/10 rounded text-xs">
-                        <Eye className="h-3 w-3 text-primary" />
-                        <span className="text-muted-foreground">Next:</span>
-                        <span className="font-mono font-semibold">{generatePreview(level.key)}</span>
-                      </div>
+                        <Input
+                          value={levelConfig.prefix}
+                          onChange={(e) => handleLevelPrefixChange(key, e.target.value)}
+                          placeholder="Prefix"
+                          maxLength={10}
+                          className="font-mono"
+                          disabled={!isEnabled}
+                        />
+                        {/* Level stats */}
+                        <div className="grid grid-cols-2 gap-2 text-xs">
+                          <div className="p-2 bg-muted/30 rounded">
+                            <span className="text-muted-foreground block">Last ID</span>
+                            <span className="font-mono font-semibold">
+                              {isLoadingLast ? '...' : levelStats[key]?.lastId || 'None'}
+                            </span>
+                          </div>
+                          <div className="p-2 bg-muted/30 rounded">
+                            <span className="text-muted-foreground block">Count</span>
+                            <span className="font-mono font-semibold">
+                              {isLoadingLast ? '...' : levelStats[key]?.count || 0}
+                            </span>
+                          </div>
+                        </div>
+                        {/* Preview for this level */}
+                        {isEnabled && (
+                          <div className="flex items-center gap-2 p-2 bg-primary/10 rounded text-xs">
+                            <Eye className="h-3 w-3 text-primary" />
+                            <span className="text-muted-foreground">Next:</span>
+                            <span className="font-mono font-semibold">{generatePreview(key)}</span>
+                          </div>
+                        )}
+                      </>
                     )}
                   </Card>
                 );

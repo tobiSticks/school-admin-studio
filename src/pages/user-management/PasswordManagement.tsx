@@ -218,6 +218,7 @@ export default function PasswordManagement() {
 
       setTempPassword(data.temp_password);
       toast({ title: "Temporary Password Generated", description: "Copy it now — it won't be shown again." });
+      fetchPasswordLogs();
     } catch (err: any) {
       toast({ title: "Failed to generate password", description: err.message, variant: "destructive" });
     } finally {

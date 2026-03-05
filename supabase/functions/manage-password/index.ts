@@ -61,6 +61,9 @@ Deno.serve(async (req) => {
 
     const { action, target_user_id, new_password } = await req.json();
 
+    // Get caller's school_id for logging
+    const { data: callerSchoolId } = await adminClient.rpc("get_user_school_id", { _user_id: caller.id });
+
     if (!action || !target_user_id) {
       return new Response(JSON.stringify({ error: "Missing required fields: action, target_user_id" }), {
         status: 400,
@@ -102,6 +105,11 @@ Deno.serve(async (req) => {
         });
       }
 
+      // Log password change
+      await adminClient.from("password_change_logs").insert({
+        target_user_id, changed_by: caller.id, change_type: "manual_set", school_id: callerSchoolId,
+      });
+
       return new Response(JSON.stringify({ success: true, message: "Password updated successfully" }), {
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
@@ -125,6 +133,11 @@ Deno.serve(async (req) => {
           headers: { ...corsHeaders, "Content-Type": "application/json" },
         });
       }
+
+      // Log password change
+      await adminClient.from("password_change_logs").insert({
+        target_user_id, changed_by: caller.id, change_type: "temp_generated", school_id: callerSchoolId,
+      });
 
       return new Response(JSON.stringify({ success: true, message: "Temporary password generated", temp_password: tempPassword }), {
         headers: { ...corsHeaders, "Content-Type": "application/json" },

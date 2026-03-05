@@ -546,6 +546,41 @@ export type Database = {
           },
         ]
       }
+      password_change_logs: {
+        Row: {
+          change_type: string
+          changed_at: string
+          changed_by: string
+          id: string
+          school_id: string | null
+          target_user_id: string
+        }
+        Insert: {
+          change_type?: string
+          changed_at?: string
+          changed_by: string
+          id?: string
+          school_id?: string | null
+          target_user_id: string
+        }
+        Update: {
+          change_type?: string
+          changed_at?: string
+          changed_by?: string
+          id?: string
+          school_id?: string | null
+          target_user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "password_change_logs_school_id_fkey"
+            columns: ["school_id"]
+            isOneToOne: false
+            referencedRelation: "schools"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       profiles: {
         Row: {
           avatar_url: string | null

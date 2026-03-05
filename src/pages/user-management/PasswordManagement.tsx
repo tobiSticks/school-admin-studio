@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -6,9 +6,11 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { useToast } from "@/hooks/use-toast";
-import { KeyRound, Search, Eye, EyeOff, Copy, Check, RefreshCw, Lock, ShieldCheck, Users } from "lucide-react";
+import { KeyRound, Search, Eye, EyeOff, Copy, Check, RefreshCw, Lock, ShieldCheck, Users, Clock } from "lucide-react";
 import { Constants } from "@/integrations/supabase/types";
+import { formatDistanceToNow, format } from "date-fns";
 
 const PORTAL_ROLES = Constants.public.Enums.portal_role;
 
@@ -52,6 +54,7 @@ interface PortalUser {
 export default function PasswordManagement() {
   const { toast } = useToast();
   const [users, setUsers] = useState<PortalUser[]>([]);
+  const [passwordLogs, setPasswordLogs] = useState<Record<string, string>>({});
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState("");
   const [roleFilter, setRoleFilter] = useState<string>("all");
@@ -66,6 +69,7 @@ export default function PasswordManagement() {
 
   useEffect(() => {
     fetchUsers();
+    fetchPasswordLogs();
   }, []);
 
   const fetchUsers = async () => {
@@ -127,6 +131,27 @@ export default function PasswordManagement() {
     }
   };
 
+  const fetchPasswordLogs = async () => {
+    try {
+      const { data, error } = await supabase
+        .from("password_change_logs")
+        .select("target_user_id, changed_at, change_type")
+        .order("changed_at", { ascending: false });
+
+      if (error) throw error;
+
+      const logMap: Record<string, string> = {};
+      for (const log of data || []) {
+        if (!logMap[log.target_user_id]) {
+          logMap[log.target_user_id] = log.changed_at;
+        }
+      }
+      setPasswordLogs(logMap);
+    } catch {
+      // Non-critical
+    }
+  };
+
   const filteredUsers = users.filter((u) => {
     const matchesSearch =
       !searchQuery ||
@@ -172,6 +197,7 @@ export default function PasswordManagement() {
       if (data?.error) throw new Error(data.error);
 
       toast({ title: "Password Updated", description: `Password set for ${selectedUser.full_name || selectedUser.email}` });
+      fetchPasswordLogs();
       setDialogMode(null);
     } catch (err: any) {
       toast({ title: "Failed to set password", description: err.message, variant: "destructive" });
@@ -192,6 +218,7 @@ export default function PasswordManagement() {
 
       setTempPassword(data.temp_password);
       toast({ title: "Temporary Password Generated", description: "Copy it now — it won't be shown again." });
+      fetchPasswordLogs();
     } catch (err: any) {
       toast({ title: "Failed to generate password", description: err.message, variant: "destructive" });
     } finally {
@@ -315,6 +342,26 @@ export default function PasswordManagement() {
                         </span>
                       ))}
                     </div>
+                    {passwordLogs[user.user_id] ? (
+                      <TooltipProvider>
+                        <Tooltip>
+                          <TooltipTrigger asChild>
+                            <p className="text-[11px] text-muted-foreground flex items-center gap-1 mt-1 cursor-default">
+                              <Clock className="h-3 w-3" />
+                              Password changed {formatDistanceToNow(new Date(passwordLogs[user.user_id]), { addSuffix: true })}
+                            </p>
+                          </TooltipTrigger>
+                          <TooltipContent>
+                            {format(new Date(passwordLogs[user.user_id]), "PPpp")}
+                          </TooltipContent>
+                        </Tooltip>
+                      </TooltipProvider>
+                    ) : (
+                      <p className="text-[11px] text-muted-foreground/60 flex items-center gap-1 mt-1">
+                        <Clock className="h-3 w-3" />
+                        No password change recorded
+                      </p>
+                    )}
                   </div>
                   <div className="flex gap-2 shrink-0">
                     <Button size="sm" variant="outline" onClick={() => openSetPassword(user)}>

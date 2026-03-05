@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -6,9 +6,11 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { useToast } from "@/hooks/use-toast";
-import { KeyRound, Search, Eye, EyeOff, Copy, Check, RefreshCw, Lock, ShieldCheck, Users } from "lucide-react";
+import { KeyRound, Search, Eye, EyeOff, Copy, Check, RefreshCw, Lock, ShieldCheck, Users, Clock } from "lucide-react";
 import { Constants } from "@/integrations/supabase/types";
+import { formatDistanceToNow, format } from "date-fns";
 
 const PORTAL_ROLES = Constants.public.Enums.portal_role;
 

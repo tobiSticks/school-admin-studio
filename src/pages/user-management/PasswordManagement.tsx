@@ -54,6 +54,7 @@ interface PortalUser {
 export default function PasswordManagement() {
   const { toast } = useToast();
   const [users, setUsers] = useState<PortalUser[]>([]);
+  const [passwordLogs, setPasswordLogs] = useState<Record<string, string>>({});
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState("");
   const [roleFilter, setRoleFilter] = useState<string>("all");

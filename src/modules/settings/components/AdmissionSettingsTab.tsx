@@ -1,13 +1,15 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Settings2, RefreshCw, Eye } from "lucide-react";
+import { Settings2, RefreshCw, Eye, Hash } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { FormBuilderSettings } from "./FormBuilderSettings";
+import { supabase } from "@/integrations/supabase/client";
+import { useActiveSchool } from "@/contexts/ActiveSchoolContext";
 
 interface AdmissionNumberConfig {
   prefix: string;
@@ -47,13 +49,64 @@ const loadLastNumber = (): number => {
 export const AdmissionSettingsTab = () => {
   const [config, setConfig] = useState<AdmissionNumberConfig>(loadConfig);
   const [previewNumber, setPreviewNumber] = useState('');
+  const [lastGeneratedId, setLastGeneratedId] = useState<string | null>(null);
+  const [lastSequentialNumber, setLastSequentialNumber] = useState<number>(0);
+  const [totalEnrolled, setTotalEnrolled] = useState<number>(0);
+  const [isLoadingLast, setIsLoadingLast] = useState(true);
   const { toast } = useToast();
+  const { activeSchool } = useActiveSchool();
+  const schoolId = activeSchool?.school_id;
+
+  // Fetch last generated admission number from the database
+  const fetchLastAdmissionNumber = useCallback(async () => {
+    if (!schoolId) return;
+    setIsLoadingLast(true);
+    try {
+      // Get the most recently created enrolled student's auto admission number
+      const { data, error } = await supabase
+        .from('enrolled_students')
+        .select('auto_admission_number, created_at')
+        .eq('school_id', schoolId)
+        .order('created_at', { ascending: false })
+        .limit(1);
+
+      if (error) throw error;
+
+      if (data && data.length > 0 && data[0].auto_admission_number) {
+        setLastGeneratedId(data[0].auto_admission_number);
+        // Extract the sequential number from the admission number
+        const numMatch = data[0].auto_admission_number.match(/(\d+)(?=[^\d]*$)/);
+        const lastNum = numMatch ? parseInt(numMatch[1], 10) : 0;
+        setLastSequentialNumber(lastNum);
+        // Persist to localStorage for AdmissionNumberSection to use
+        localStorage.setItem(LAST_NUMBER_KEY, lastNum.toString());
+      } else {
+        setLastGeneratedId(null);
+        setLastSequentialNumber(0);
+        localStorage.setItem(LAST_NUMBER_KEY, '0');
+      }
+
+      // Also get total count
+      const { count } = await supabase
+        .from('enrolled_students')
+        .select('id', { count: 'exact', head: true })
+        .eq('school_id', schoolId);
+      setTotalEnrolled(count || 0);
+    } catch (err) {
+      console.error('Error fetching last admission number:', err);
+    } finally {
+      setIsLoadingLast(false);
+    }
+  }, [schoolId]);
+
+  useEffect(() => {
+    fetchLastAdmissionNumber();
+  }, [fetchLastAdmissionNumber]);
 
   const generatePreview = (configToUse: AdmissionNumberConfig = config): string => {
     const parts: string[] = [];
     const currentYear = new Date().getFullYear();
-    const lastNumber = loadLastNumber();
-    const nextNumber = Math.max(lastNumber + 1, configToUse.startingNumber);
+    const nextNumber = Math.max(lastSequentialNumber + 1, configToUse.startingNumber);
 
     if (configToUse.prefix) parts.push(configToUse.prefix);
 
@@ -80,7 +133,7 @@ export const AdmissionSettingsTab = () => {
 
   useEffect(() => {
     setPreviewNumber(generatePreview(config));
-  }, [config]);
+  }, [config, lastSequentialNumber]);
 
   const handleConfigChange = (field: keyof AdmissionNumberConfig, value: any) => {
     const newConfig = { ...config, [field]: value };
@@ -107,10 +160,41 @@ export const AdmissionSettingsTab = () => {
           <CardDescription>Configure how admission numbers are automatically generated for new students</CardDescription>
         </CardHeader>
         <CardContent className="space-y-6">
+          {/* Last Generated ID & Stats */}
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+            <div className="flex items-center gap-2 p-3 bg-muted/50 rounded-lg border border-border">
+              <Hash className="h-4 w-4 text-muted-foreground" />
+              <div className="flex flex-col">
+                <span className="text-xs text-muted-foreground">Last Generated ID</span>
+                <span className="font-mono font-semibold text-sm text-foreground">
+                  {isLoadingLast ? '...' : lastGeneratedId || 'No enrollments yet'}
+                </span>
+              </div>
+            </div>
+            <div className="flex items-center gap-2 p-3 bg-muted/50 rounded-lg border border-border">
+              <Hash className="h-4 w-4 text-muted-foreground" />
+              <div className="flex flex-col">
+                <span className="text-xs text-muted-foreground">Last Sequential Number</span>
+                <span className="font-mono font-semibold text-sm text-foreground">
+                  {isLoadingLast ? '...' : lastSequentialNumber}
+                </span>
+              </div>
+            </div>
+            <div className="flex items-center gap-2 p-3 bg-muted/50 rounded-lg border border-border">
+              <Hash className="h-4 w-4 text-muted-foreground" />
+              <div className="flex flex-col">
+                <span className="text-xs text-muted-foreground">Total Enrolled Students</span>
+                <span className="font-mono font-semibold text-sm text-foreground">
+                  {isLoadingLast ? '...' : totalEnrolled}
+                </span>
+              </div>
+            </div>
+          </div>
+
           {/* Preview */}
           <div className="flex items-center gap-2 p-3 bg-primary/10 rounded-lg">
             <Eye className="h-4 w-4 text-primary" />
-            <span className="text-sm text-muted-foreground">Preview:</span>
+            <span className="text-sm text-muted-foreground">Next ID Preview:</span>
             <span className="font-mono font-semibold text-foreground">{previewNumber}</span>
           </div>
 

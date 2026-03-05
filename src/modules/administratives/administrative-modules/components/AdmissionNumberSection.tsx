@@ -78,16 +78,23 @@ const AdmissionNumberSection = ({
   useEffect(() => {
     if (!autoAdmissionNumber && schoolId) {
       const fetchNextNumber = async () => {
-        const { count, error } = await supabase
+        // First try to get the last sequential number from the most recent enrollment
+        const { data, error: fetchError } = await supabase
           .from('enrolled_students')
-          .select('id', { count: 'exact', head: true })
-          .eq('school_id', schoolId);
+          .select('auto_admission_number')
+          .eq('school_id', schoolId)
+          .order('created_at', { ascending: false })
+          .limit(1);
 
-        if (error) {
-          console.error('Error fetching student count:', error);
+        let lastNum = 0;
+        if (!fetchError && data && data.length > 0 && data[0].auto_admission_number) {
+          const numMatch = data[0].auto_admission_number.match(/(\d+)(?=[^\d]*$)/);
+          lastNum = numMatch ? parseInt(numMatch[1], 10) : 0;
+          // Sync to localStorage for settings page
+          localStorage.setItem('admissionLastNumber', lastNum.toString());
         }
 
-        const nextNumber = Math.max((count || 0) + 1, config.startingNumber);
+        const nextNumber = Math.max(lastNum + 1, config.startingNumber);
         const newNumber = generateAdmissionNumber(nextNumber);
         onAutoNumberChange(newNumber);
       };

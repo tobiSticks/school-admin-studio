@@ -1,69 +1,108 @@
 
 
-## Plan: Add Dynamic LGA Selection Based on State of Origin
+## Lesson Planning & Curriculum -- Deep Research & Improvement Plan
 
-### Problem
-The "Local Government" field on the Enrollment form is currently a plain text input. It needs to be a searchable dropdown that dynamically shows the correct LGAs based on the selected "State of Origin".
+### Current State
 
-### Previous Attempts Failed
-The AI's previous attempts to build this were blocked by content filters, likely because the full 774-LGA dataset in a single file triggered false positives. The fix: **split the data across multiple smaller files** (by geopolitical zone).
+The module is a **completely mock-data prototype** with zero database integration:
 
-### Implementation
+- **Lesson Plans page**: 1 hardcoded lesson plan, in-memory `useState` for creation, edit/delete buttons are non-functional, no Nigerian curriculum structure (uses generic "Grade 5" instead of JSS/SSS), no term/week context, no approval workflow
+- **Curriculum page**: 3 hardcoded topics, "Add Topic" button does nothing, no NERDC/WAEC alignment, no scheme of work structure
+- **Weekly Planner**: Hardcoded to 4 mock lessons, "Add Lesson" buttons non-functional, no link to actual lesson plans
+- **Dashboard**: All stats are hardcoded strings ("24", "8", "156", "87%"), recent activity is fake
+- **DashboardLayout**: Has its own sidebar that conflicts with the app's main sidebar (it renders a full secondary navigation)
+- **No database tables** for lesson plans or curriculum
 
-**1. Create LGA data files (split by zone to avoid content filter)**
+### Plan
 
-Create 7 small data files under `src/modules/administratives/administrative-modules/data/`:
-- `lgas-north-central.ts` -- FCT, Benue, Kogi, Kwara, Nasarawa, Niger, Plateau
-- `lgas-north-east.ts` -- Adamawa, Bauchi, Borno, Gombe, Taraba, Yobe
-- `lgas-north-west.ts` -- Jigawa, Kaduna, Kano, Katsina, Kebbi, Sokoto, Zamfara
-- `lgas-south-east.ts` -- Abia, Anambra, Ebonyi, Enugu, Imo
-- `lgas-south-south.ts` -- Akwa Ibom, Bayelsa, Cross River, Delta, Edo, Rivers
-- `lgas-south-west.ts` -- Ekiti, Lagos, Ogun, Ondo, Osun, Oyo
-- `nigerian-lgas.ts` -- barrel file that merges all zones into one `Record<string, string[]>` export
+#### 1. Database: Create `lesson_plans` and `curriculum_topics` tables
 
-Each file exports a `Record<string, string[]>` mapping state name to its LGAs.
+**`lesson_plans`**:
+- `id`, `school_id`, `created_by` (user_id), `created_by_name`
+- `title`, `subject`, `class_level` (e.g. "JSS 1", "SS 2"), `term` (1st/2nd/3rd), `week_number`
+- `topic`, `sub_topic`, `duration_minutes`
+- `objectives` (text[]), `previous_knowledge`, `teaching_aids`, `teaching_methods` (text[])
+- `presentation_steps` (jsonb -- array of step objects with title/content/duration)
+- `evaluation` (text), `assignment` (text), `conclusion` (text)
+- `status` (draft/submitted/approved/rejected), `approved_by`, `approved_by_name`, `approved_at`, `rejection_reason`
+- `created_at`, `updated_at`
 
-**2. Create `LGACombobox` component**
+RLS: school admins full CRUD, school members can insert/view own + view approved ones, super admins full access.
 
-New file: `src/modules/administratives/administrative-modules/components/LGACombobox.tsx`
-- Props: `value`, `onChange`, `stateOfOrigin` (the selected state), `id`, `placeholder`
-- When `stateOfOrigin` changes, reset the LGA value and filter options from the data
-- Same UI pattern as `NigerianStateCombobox` (searchable popover + manual entry fallback)
-- If no state is selected, show "Please select a state first"
+**`curriculum_topics`**:
+- `id`, `school_id`, `created_by`
+- `subject`, `class_level`, `term`, `week_number`
+- `topic`, `sub_topic`, `learning_objectives` (text[]), `learning_activities` (text[]), `teaching_resources` (text[]), `assessment_methods` (text[])
+- `periods_required` (integer), `is_completed` (boolean), `completed_at`
+- `created_at`, `updated_at`
 
-**3. Add `lga` field type to form config**
+RLS: same pattern as lesson_plans.
 
-In `form-config.ts`:
-- Add `'lga'` to the `FieldType` union
-- Change the LGA field's type from `'text'` to `'lga'`
+#### 2. Rebuild with Nigerian school structure
 
-**4. Update `DynamicField` in `EnrollmentForm.tsx`**
+**Nigerian lesson plan format** (follows NERDC/FME standard):
+- School name, class, subject, term, week, date, duration
+- Topic & sub-topic
+- Behavioural objectives (students should be able to...)
+- Previous knowledge / Entry behaviour
+- Teaching aids / Instructional materials
+- Presentation (Step I: Introduction, Step II: Body, Step III: Evaluation, etc.)
+- Teacher's activities vs Learner's activities (side-by-side)
+- Evaluation questions
+- Assignment / Homework
+- Conclusion / Summary
 
-- Pass `formData` into `DynamicField` so it can read `formData.stateOfOrigin`
-- Add a `case 'lga'` that renders `<LGACombobox stateOfOrigin={formData.stateOfOrigin} />`
-- When `stateOfOrigin` changes, auto-clear the LGA value
+**Class levels**: Creche, Nursery 1-3, Primary 1-6, JSS 1-3, SS 1-3
+**Terms**: 1st Term, 2nd Term, 3rd Term
+**Weeks**: Week 1-13 per term
 
-**5. Update `FormBuilderSettings.tsx`**
+#### 3. Rebuild pages
 
-- Add `'lga'` to the field type options dropdown
+**Remove DashboardLayout.tsx** -- the module should use the app's main layout, not its own sidebar.
 
-**6. Fix the `useNetworkStrength.ts` error**
+**Dashboard** (main landing at `/academic/lesson-planning`):
+- Summary cards from DB: Total Plans, Approved, Pending Review, This Term's Topics
+- Recent lesson plans with status badges
+- Term/week progress indicator
+- Quick links to create plan or view curriculum
 
-The `QuotaExceededError` is still present -- the previous fix wasn't applied. Will chunk the `getRandomValues` call to stay under the 65,536-byte limit.
+**Lesson Plans** (`/academic/lesson-planning/lesson-plans`):
+- Filterable table: by subject, class, term, week, status
+- Create form following Nigerian format (objectives list, presentation steps, teacher/learner activities)
+- Edit and delete with confirmation
+- **Approval workflow**: Teachers submit → Admin/HOD approves or rejects with comment
+- Status badges: Draft, Submitted, Approved, Rejected
+- View mode showing the full formatted lesson note
 
-### Files to Create/Edit
-| File | Action |
-|------|--------|
-| `data/lgas-north-central.ts` | Create |
-| `data/lgas-north-east.ts` | Create |
-| `data/lgas-north-west.ts` | Create |
-| `data/lgas-south-east.ts` | Create |
-| `data/lgas-south-south.ts` | Create |
-| `data/lgas-south-west.ts` | Create |
-| `data/nigerian-lgas.ts` | Create (barrel) |
-| `components/LGACombobox.tsx` | Create |
-| `types/form-config.ts` | Edit (add `lga` type, change field config) |
-| `pages/EnrollmentForm.tsx` | Edit (wire `formData` into DynamicField, add `lga` case) |
-| `FormBuilderSettings.tsx` | Edit (add `lga` option) |
-| `hooks/useNetworkStrength.ts` | Edit (fix QuotaExceededError) |
+**Curriculum / Scheme of Work** (`/academic/lesson-planning/curriculum`):
+- Term-based scheme of work grid: Week 1-13 rows × subject columns
+- CRUD for curriculum topics per subject/class/term/week
+- Progress tracking: mark topics as completed
+- Filter by class level, subject, term
+
+**Weekly Planner** (`/academic/lesson-planning/weekly`):
+- Pulls from `lesson_plans` table for the selected week
+- Shows Monday-Friday grid with lesson slots
+- Click lesson to view full plan
+- Filter by class level
+
+#### 4. Files to create/modify
+
+- **Migration SQL**: Create `lesson_plans` and `curriculum_topics` tables with RLS
+- **Delete**: `DashboardLayout.tsx` (module uses app layout)
+- **Rewrite**: `Dashboard.tsx`, `LessonPlans.tsx`, `Curriculum.tsx`, `WeeklyPlanner.tsx`
+- **Create**: `src/modules/academic-modules/lesson-planning&curriculum/hooks/useLessonPlans.ts` -- DB operations hook
+- **Create**: `src/modules/academic-modules/lesson-planning&curriculum/hooks/useCurriculum.ts` -- DB operations hook
+- **Create**: `src/modules/academic-modules/lesson-planning&curriculum/components/LessonPlanForm.tsx` -- Nigerian format form
+- **Create**: `src/modules/academic-modules/lesson-planning&curriculum/components/LessonPlanView.tsx` -- Full view of a plan
+- **Create**: `src/modules/academic-modules/lesson-planning&curriculum/components/ApprovalDialog.tsx` -- Approve/reject dialog
+- **Create**: `src/modules/academic-modules/lesson-planning&curriculum/components/SchemeOfWork.tsx` -- Term grid component
+- **Update**: `Index.tsx` and `NotFound.tsx` for proper routing
+
+#### 5. Scope boundaries
+
+- Does NOT create a separate subjects table (uses text field, or references existing subject module data)
+- Does NOT auto-generate lesson plans (no AI generation in this phase)
+- Approval is simple admin/HOD approve/reject, not multi-level workflow
+- Curriculum is school-managed, not a centralized NERDC database
 

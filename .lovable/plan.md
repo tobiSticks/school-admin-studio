@@ -1,69 +1,69 @@
 
 
-## Plan: Add Dynamic LGA Selection Based on State of Origin
+## Promotion Module -- Gap Analysis and Improvement Plan
 
-### Problem
-The "Local Government" field on the Enrollment form is currently a plain text input. It needs to be a searchable dropdown that dynamically shows the correct LGAs based on the selected "State of Origin".
+### What works now
+- Session creation with configurable criteria
+- Auto-promote a class (generates records with random scores since no grades table exists)
+- Manual promote individual students (promote button per row)
+- Promote selected (multi-select checkboxes + bulk promote)
+- Reverse individual promotions (reverse button per row)
+- Class map configuration with default Nigerian school structure
+- Dashboard with summary cards and bar chart
+- History tab with expandable session records
+- Session locking
 
-### Previous Attempts Failed
-The AI's previous attempts to build this were blocked by content filters, likely because the full 774-LGA dataset in a single file triggered false positives. The fix: **split the data across multiple smaller files** (by geopolitical zone).
+### Issues and gaps found
 
-### Implementation
+**1. No "Promote Entire Class" without random scores**
+Auto-promote currently generates random scores for demo purposes (lines 115-116 in usePromotion.ts). There is no way to promote an entire class directly as "promoted" without fake score generation. A "Promote All in Class" action that simply marks everyone as promoted (manual method) is missing.
 
-**1. Create LGA data files (split by zone to avoid content filter)**
+**2. No confirmation dialog for individual reverse**
+Reversing a promotion happens with a single click -- no confirmation. This is dangerous for accidental clicks.
 
-Create 7 small data files under `src/modules/administratives/administrative-modules/data/`:
-- `lgas-north-central.ts` -- FCT, Benue, Kogi, Kwara, Nasarawa, Niger, Plateau
-- `lgas-north-east.ts` -- Adamawa, Bauchi, Borno, Gombe, Taraba, Yobe
-- `lgas-north-west.ts` -- Jigawa, Kaduna, Kano, Katsina, Kebbi, Sokoto, Zamfara
-- `lgas-south-east.ts` -- Abia, Anambra, Ebonyi, Enugu, Imo
-- `lgas-south-south.ts` -- Akwa Ibom, Bayelsa, Cross River, Delta, Edo, Rivers
-- `lgas-south-west.ts` -- Ekiti, Lagos, Ogun, Ondo, Osun, Oyo
-- `nigerian-lgas.ts` -- barrel file that merges all zones into one `Record<string, string[]>` export
+**3. No way to mark student as "conditional" from the table**
+The individual action buttons only show "Promote" (checkmark). There is no button to mark a student as "conditional" from the table row -- only "promoted" is available via the icon button.
 
-Each file exports a `Record<string, string[]>` mapping state name to its LGAs.
+**4. History tab doesn't show "reversed" status badge**
+The PromotionHistory component only renders badges for promoted, conditional, and not_promoted -- missing the "reversed" status.
 
-**2. Create `LGACombobox` component**
+**5. No export capability**
+No PDF or Excel export of promotion records for printing or record-keeping.
 
-New file: `src/modules/administratives/administrative-modules/components/LGACombobox.tsx`
-- Props: `value`, `onChange`, `stateOfOrigin` (the selected state), `id`, `placeholder`
-- When `stateOfOrigin` changes, reset the LGA value and filter options from the data
-- Same UI pattern as `NigerianStateCombobox` (searchable popover + manual entry fallback)
-- If no state is selected, show "Please select a state first"
+**6. No summary counts in Promote Students tab**
+No quick count bar showing how many are promoted/conditional/pending in the current class view.
 
-**3. Add `lga` field type to form config**
+**7. Session status management is incomplete**
+Sessions can only be locked. There is no way to mark a session as "completed" before locking, and draft sessions cannot be activated.
 
-In `form-config.ts`:
-- Add `'lga'` to the `FieldType` union
-- Change the LGA field's type from `'text'` to `'lga'`
+## Plan
 
-**4. Update `DynamicField` in `EnrollmentForm.tsx`**
+### 1. Add "Promote Entire Class" bulk action
+- Add a button alongside "Auto-Promote Class" that promotes ALL students in the selected class as "promoted" (manual method) without requiring scores
+- Uses the class map to determine the destination class
+- Inserts records for students without existing records and updates existing not_promoted/conditional records
 
-- Pass `formData` into `DynamicField` so it can read `formData.stateOfOrigin`
-- Add a `case 'lga'` that renders `<LGACombobox stateOfOrigin={formData.stateOfOrigin} />`
-- When `stateOfOrigin` changes, auto-clear the LGA value
+### 2. Add conditional promotion option per student
+- Add a second action button (warning-colored) on each student row to mark as "conditional"
+- Both promote and conditional buttons visible when student is not yet promoted
 
-**5. Update `FormBuilderSettings.tsx`**
+### 3. Add confirmation dialog for reversal
+- Wrap the reverse button action in an AlertDialog confirming the student name and action
 
-- Add `'lga'` to the field type options dropdown
+### 4. Add class-level summary bar
+- Show a small stats bar above the table: "12 students: 8 promoted, 2 conditional, 2 pending"
 
-**6. Fix the `useNetworkStrength.ts` error**
+### 5. Fix History tab reversed status
+- Add a "Reversed" badge case in PromotionHistory component
 
-The `QuotaExceededError` is still present -- the previous fix wasn't applied. Will chunk the `getRandomValues` call to stay under the 65,536-byte limit.
+### 6. Add PDF/Excel export
+- Add export buttons to the Promote Students tab header
+- PDF export using jspdf + jspdf-autotable for the current class promotion list
+- Excel export using xlsx for the full session records
 
-### Files to Create/Edit
-| File | Action |
-|------|--------|
-| `data/lgas-north-central.ts` | Create |
-| `data/lgas-north-east.ts` | Create |
-| `data/lgas-north-west.ts` | Create |
-| `data/lgas-south-east.ts` | Create |
-| `data/lgas-south-south.ts` | Create |
-| `data/lgas-south-west.ts` | Create |
-| `data/nigerian-lgas.ts` | Create (barrel) |
-| `components/LGACombobox.tsx` | Create |
-| `types/form-config.ts` | Edit (add `lga` type, change field config) |
-| `pages/EnrollmentForm.tsx` | Edit (wire `formData` into DynamicField, add `lga` case) |
-| `FormBuilderSettings.tsx` | Edit (add `lga` option) |
-| `hooks/useNetworkStrength.ts` | Edit (fix QuotaExceededError) |
+### 7. Files to modify
+- **`src/modules/promotion/hooks/usePromotion.ts`** -- Add `promoteEntireClass` function
+- **`src/modules/promotion/components/PromotionTable.tsx`** -- Add conditional button, reversal confirmation dialog, "Promote Entire Class" button, summary bar, export buttons
+- **`src/modules/promotion/components/PromotionHistory.tsx`** -- Add reversed badge
+- **`src/modules/promotion/pages/Index.tsx`** -- Wire new `promoteEntireClass` function
 

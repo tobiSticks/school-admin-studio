@@ -1,162 +1,144 @@
 import { useState } from "react";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { ChevronLeft, ChevronRight, Plus } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { ChevronLeft, ChevronRight, Eye } from "lucide-react";
+import { useLessonPlans, CLASS_LEVELS, TERMS } from "../hooks/useLessonPlans";
+import { LessonPlanView } from "../components/LessonPlanView";
+import type { LessonPlan } from "../hooks/useLessonPlans";
 
-interface LessonSlot {
-  id: string;
-  title: string;
-  subject: string;
-  time: string;
-  duration: number;
-}
+const statusColors: Record<string, string> = {
+  draft: "bg-muted text-muted-foreground",
+  submitted: "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200",
+  approved: "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200",
+  rejected: "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200",
+};
 
 const WeeklyPlanner = () => {
-  const [currentWeek, setCurrentWeek] = useState(new Date());
+  const { plans, loading } = useLessonPlans();
+  const [selectedWeek, setSelectedWeek] = useState(1);
+  const [filterClass, setFilterClass] = useState("");
+  const [filterTerm, setFilterTerm] = useState("1st Term");
+  const [viewingPlan, setViewingPlan] = useState<LessonPlan | null>(null);
 
-  const daysOfWeek = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"];
-  
-  const [weeklySchedule, setWeeklySchedule] = useState<Record<string, LessonSlot[]>>({
-    Monday: [
-      { id: "1", title: "Introduction to Fractions", subject: "Mathematics", time: "09:00", duration: 45 },
-      { id: "2", title: "Shakespeare's Sonnets", subject: "English", time: "10:00", duration: 60 },
-    ],
-    Tuesday: [
-      { id: "3", title: "Ecosystems", subject: "Science", time: "09:00", duration: 45 },
-    ],
-    Wednesday: [],
-    Thursday: [
-      { id: "4", title: "World War II", subject: "History", time: "11:00", duration: 45 },
-    ],
-    Friday: [],
-  });
+  const weekPlans = plans.filter(p =>
+    p.week_number === selectedWeek &&
+    p.term === filterTerm &&
+    (!filterClass || p.class_level === filterClass)
+  );
 
-  const getWeekDates = () => {
-    const startOfWeek = new Date(currentWeek);
-    const day = startOfWeek.getDay();
-    const diff = startOfWeek.getDate() - day + (day === 0 ? -6 : 1);
-    startOfWeek.setDate(diff);
+  // Group by subject
+  const subjects = Array.from(new Set(weekPlans.map(p => p.subject)));
 
-    return daysOfWeek.map((_, index) => {
-      const date = new Date(startOfWeek);
-      date.setDate(startOfWeek.getDate() + index);
-      return date;
-    });
-  };
-
-  const weekDates = getWeekDates();
-
-  const previousWeek = () => {
-    const newDate = new Date(currentWeek);
-    newDate.setDate(newDate.getDate() - 7);
-    setCurrentWeek(newDate);
-  };
-
-  const nextWeek = () => {
-    const newDate = new Date(currentWeek);
-    newDate.setDate(newDate.getDate() + 7);
-    setCurrentWeek(newDate);
-  };
-
-  const subjectColors: Record<string, string> = {
-    Mathematics: "bg-primary",
-    English: "bg-secondary",
-    Science: "bg-accent",
-    History: "bg-primary",
-  };
+  if (viewingPlan) {
+    return <LessonPlanView plan={viewingPlan} onBack={() => setViewingPlan(null)} />;
+  }
 
   return (
-    <div className="space-y-6">
-      {/* Week Navigation */}
-      <div className="flex items-center justify-between">
+    <div className="space-y-4">
+      {/* Header */}
+      <div className="flex flex-col sm:flex-row justify-between gap-3">
         <div>
           <h2 className="text-2xl font-bold text-foreground">Weekly Planner</h2>
-          <p className="text-sm text-muted-foreground mt-1">
-            Week of {weekDates[0].toLocaleDateString()} - {weekDates[4].toLocaleDateString()}
-          </p>
+          <p className="text-sm text-muted-foreground mt-1">View lesson plans organized by week</p>
         </div>
-        <div className="flex gap-2">
-          <Button variant="outline" size="icon" onClick={previousWeek}>
+        <div className="flex gap-2 items-center">
+          <Button variant="outline" size="icon" disabled={selectedWeek <= 1} onClick={() => setSelectedWeek(w => w - 1)}>
             <ChevronLeft className="h-4 w-4" />
           </Button>
-          <Button variant="outline" onClick={() => setCurrentWeek(new Date())}>
-            Today
-          </Button>
-          <Button variant="outline" size="icon" onClick={nextWeek}>
+          <span className="font-semibold text-foreground min-w-[80px] text-center">Week {selectedWeek}</span>
+          <Button variant="outline" size="icon" disabled={selectedWeek >= 13} onClick={() => setSelectedWeek(w => w + 1)}>
             <ChevronRight className="h-4 w-4" />
           </Button>
         </div>
       </div>
 
-      {/* Weekly Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-5 gap-4">
-        {daysOfWeek.map((day, index) => (
-          <Card key={day} className="p-4">
-            <div className="mb-4">
-              <h3 className="font-semibold text-foreground">{day}</h3>
-              <p className="text-xs text-muted-foreground">
-                {weekDates[index].toLocaleDateString("en-US", { month: "short", day: "numeric" })}
-              </p>
-            </div>
-
-            <div className="space-y-3">
-              {weeklySchedule[day]?.map((lesson) => (
-                <div
-                  key={lesson.id}
-                  className={`p-3 rounded-lg ${subjectColors[lesson.subject] || "bg-muted"} text-white`}
-                >
-                  <p className="font-medium text-sm mb-1">{lesson.title}</p>
-                  <div className="flex items-center justify-between text-xs opacity-90">
-                    <span>{lesson.time}</span>
-                    <span>{lesson.duration}min</span>
-                  </div>
-                </div>
-              ))}
-
-              <Button
-                variant="outline"
-                size="sm"
-                className="w-full border-dashed"
-              >
-                <Plus className="h-3 w-3 mr-1" />
-                Add Lesson
-              </Button>
-            </div>
-          </Card>
-        ))}
+      {/* Filters */}
+      <div className="flex gap-2 flex-wrap">
+        <Select value={filterTerm} onValueChange={setFilterTerm}>
+          <SelectTrigger className="w-32"><SelectValue /></SelectTrigger>
+          <SelectContent>
+            {TERMS.map(t => <SelectItem key={t} value={t}>{t}</SelectItem>)}
+          </SelectContent>
+        </Select>
+        <Select value={filterClass} onValueChange={v => setFilterClass(v === "all" ? "" : v)}>
+          <SelectTrigger className="w-36"><SelectValue placeholder="All Classes" /></SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">All Classes</SelectItem>
+            {CLASS_LEVELS.map(c => <SelectItem key={c} value={c}>{c}</SelectItem>)}
+          </SelectContent>
+        </Select>
       </div>
 
       {/* Week Summary */}
-      <Card className="p-6">
-        <h3 className="text-lg font-semibold text-foreground mb-4">Week Summary</h3>
+      <Card className="p-4">
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
           <div>
             <p className="text-sm text-muted-foreground">Total Lessons</p>
-            <p className="text-2xl font-bold text-foreground">
-              {Object.values(weeklySchedule).flat().length}
-            </p>
+            <p className="text-2xl font-bold text-foreground">{loading ? "—" : weekPlans.length}</p>
           </div>
           <div>
             <p className="text-sm text-muted-foreground">Total Hours</p>
             <p className="text-2xl font-bold text-foreground">
-              {(Object.values(weeklySchedule).flat().reduce((acc, lesson) => acc + lesson.duration, 0) / 60).toFixed(1)}
+              {loading ? "—" : (weekPlans.reduce((acc, p) => acc + p.duration_minutes, 0) / 60).toFixed(1)}
             </p>
           </div>
           <div>
             <p className="text-sm text-muted-foreground">Subjects</p>
-            <div className="flex flex-wrap gap-1 mt-2">
-              {Array.from(new Set(Object.values(weeklySchedule).flat().map(l => l.subject))).map(subject => (
-                <Badge key={subject} variant="secondary" className="text-xs">
-                  {subject}
-                </Badge>
-              ))}
-            </div>
+            <p className="text-2xl font-bold text-foreground">{loading ? "—" : subjects.length}</p>
           </div>
           <div>
-            <p className="text-sm text-muted-foreground">Completion</p>
-            <p className="text-2xl font-bold text-accent">92%</p>
+            <p className="text-sm text-muted-foreground">Approved</p>
+            <p className="text-2xl font-bold text-foreground">
+              {loading ? "—" : weekPlans.filter(p => p.status === "approved").length}
+            </p>
           </div>
+        </div>
+      </Card>
+
+      {/* Lesson Cards */}
+      {loading ? (
+        <div className="text-center py-8 text-muted-foreground">Loading...</div>
+      ) : weekPlans.length === 0 ? (
+        <Card className="p-8 text-center">
+          <p className="text-muted-foreground">No lesson plans for Week {selectedWeek} of {filterTerm}.</p>
+        </Card>
+      ) : (
+        <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-3">
+          {weekPlans.map(plan => (
+            <Card key={plan.id} className="p-4 hover:shadow-md transition-shadow cursor-pointer" onClick={() => setViewingPlan(plan)}>
+              <div className="flex items-start justify-between mb-2">
+                <Badge variant="secondary" className="text-xs">{plan.subject}</Badge>
+                <Badge className={statusColors[plan.status] + " text-xs"}>{plan.status}</Badge>
+              </div>
+              <h4 className="font-semibold text-foreground text-sm mb-1">{plan.title}</h4>
+              <p className="text-xs text-muted-foreground mb-2">{plan.topic}</p>
+              <div className="flex items-center justify-between text-xs text-muted-foreground">
+                <span>{plan.class_level}</span>
+                <span>{plan.duration_minutes} min</span>
+              </div>
+              <p className="text-xs text-muted-foreground mt-1">By {plan.created_by_name}</p>
+            </Card>
+          ))}
+        </div>
+      )}
+
+      {/* Week Navigation */}
+      <Card className="p-4">
+        <p className="text-sm text-muted-foreground mb-2">Jump to Week</p>
+        <div className="flex flex-wrap gap-2">
+          {Array.from({ length: 13 }, (_, i) => i + 1).map(week => (
+            <Button
+              key={week}
+              variant={selectedWeek === week ? "default" : "outline"}
+              size="sm"
+              className="w-10"
+              onClick={() => setSelectedWeek(week)}
+            >
+              {week}
+            </Button>
+          ))}
         </div>
       </Card>
     </div>

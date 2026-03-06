@@ -1,69 +1,61 @@
 
 
-## Plan: Add Dynamic LGA Selection Based on State of Origin
+## Lesson Planning & Curriculum -- Remaining Features
 
-### Problem
-The "Local Government" field on the Enrollment form is currently a plain text input. It needs to be a searchable dropdown that dynamically shows the correct LGAs based on the selected "State of Origin".
+### What's already solid
+The module has database-backed CRUD, Nigerian format lesson notes, approval workflow, PDF export, breadcrumbs, duplicate, date picker, validation, scheme of work with 13-week grid, and weekly planner. Core functionality is complete.
 
-### Previous Attempts Failed
-The AI's previous attempts to build this were blocked by content filters, likely because the full 774-LGA dataset in a single file triggered false positives. The fix: **split the data across multiple smaller files** (by geopolitical zone).
+### Remaining gaps to address
 
-### Implementation
+#### 1. Dashboard lacks "Rejected Plans" stat and filter by term
+The dashboard shows Total, Approved, Pending, Topics -- but doesn't show **Rejected** count (teachers need to see how many plans need rework). Also, there's no term filter on the dashboard, so stats mix all terms together.
 
-**1. Create LGA data files (split by zone to avoid content filter)**
+#### 2. No "Resubmit" action for rejected plans
+When a plan is rejected, teachers can edit it (draft/rejected status), but the edit form doesn't clearly show the rejection reason so the teacher knows what to fix. The rejection reason should be displayed at the top of the edit form.
 
-Create 7 small data files under `src/modules/administratives/administrative-modules/data/`:
-- `lgas-north-central.ts` -- FCT, Benue, Kogi, Kwara, Nasarawa, Niger, Plateau
-- `lgas-north-east.ts` -- Adamawa, Bauchi, Borno, Gombe, Taraba, Yobe
-- `lgas-north-west.ts` -- Jigawa, Kaduna, Kano, Katsina, Kebbi, Sokoto, Zamfara
-- `lgas-south-east.ts` -- Abia, Anambra, Ebonyi, Enugu, Imo
-- `lgas-south-south.ts` -- Akwa Ibom, Bayelsa, Cross River, Delta, Edo, Rivers
-- `lgas-south-west.ts` -- Ekiti, Lagos, Ogun, Ondo, Osun, Oyo
-- `nigerian-lgas.ts` -- barrel file that merges all zones into one `Record<string, string[]>` export
+#### 3. Scheme of Work has no Excel/CSV export
+Teachers and HODs frequently need to print or share the full scheme of work for a subject/class/term. No export option exists on the Curriculum page.
 
-Each file exports a `Record<string, string[]>` mapping state name to its LGAs.
+#### 4. No link from Curriculum topic to related Lesson Plans
+When viewing a week's curriculum topic, there's no way to see which lesson plans cover that topic. A "View linked plans" action would connect the two sections.
 
-**2. Create `LGACombobox` component**
+#### 5. Weekly Planner doesn't link to "Create Lesson Plan" for empty weeks
+If a teacher sees an empty week, there's no quick "Create plan for this week" button that pre-fills the week/term.
 
-New file: `src/modules/administratives/administrative-modules/components/LGACombobox.tsx`
-- Props: `value`, `onChange`, `stateOfOrigin` (the selected state), `id`, `placeholder`
-- When `stateOfOrigin` changes, reset the LGA value and filter options from the data
-- Same UI pattern as `NigerianStateCombobox` (searchable popover + manual entry fallback)
-- If no state is selected, show "Please select a state first"
+#### 6. No "My Plans" vs "All Plans" toggle
+Teachers see all school plans. There should be a quick toggle to filter "My Plans Only" vs "All Plans" on the Lesson Plans page.
 
-**3. Add `lga` field type to form config**
+### Plan
 
-In `form-config.ts`:
-- Add `'lga'` to the `FieldType` union
-- Change the LGA field's type from `'text'` to `'lga'`
+#### Changes to `Dashboard.tsx`
+- Add "Rejected" stat card (count of rejected plans)
+- Add term filter dropdown to scope all dashboard stats to a selected term
+- Add "Draft" stat too (so teacher sees: Total | Draft | Pending | Approved | Rejected)
 
-**4. Update `DynamicField` in `EnrollmentForm.tsx`**
+#### Changes to `LessonPlans.tsx`
+- Add "My Plans" toggle button next to the search bar that filters by `created_by === user.id`
+- Show rejection reason banner when viewing the list card of a rejected plan
 
-- Pass `formData` into `DynamicField` so it can read `formData.stateOfOrigin`
-- Add a `case 'lga'` that renders `<LGACombobox stateOfOrigin={formData.stateOfOrigin} />`
-- When `stateOfOrigin` changes, auto-clear the LGA value
+#### Changes to `LessonPlanForm.tsx`
+- When editing a rejected plan, show the rejection reason and reviewer name at the top of the form in a warning banner so the teacher knows what to fix
 
-**5. Update `FormBuilderSettings.tsx`**
+#### Changes to `WeeklyPlanner.tsx`
+- Add a "Create Plan" button on each empty week card that links to the create form with week_number and term pre-filled (pass via URL params or state)
 
-- Add `'lga'` to the field type options dropdown
+#### Changes to `Curriculum.tsx` / `SchemeOfWork.tsx`
+- Add an "Export" button that exports the filtered scheme of work to Excel using the `xlsx` library (already installed)
+- On each topic row, add a small "Plans" link/count showing how many lesson plans exist for that subject+class+term+week
 
-**6. Fix the `useNetworkStrength.ts` error**
+#### Changes to `useLessonPlans.ts`
+- No schema changes needed -- all data is already available
 
-The `QuotaExceededError` is still present -- the previous fix wasn't applied. Will chunk the `getRandomValues` call to stay under the 65,536-byte limit.
+### Files to modify
+- `Dashboard.tsx` -- term filter, additional stat cards
+- `LessonPlans.tsx` -- "My Plans" toggle
+- `LessonPlanForm.tsx` -- rejection reason banner for rejected plans
+- `WeeklyPlanner.tsx` -- "Create Plan" button with pre-filled params
+- `SchemeOfWork.tsx` -- Excel export, linked plans count
+- `Curriculum.tsx` -- pass plans data to SchemeOfWork
 
-### Files to Create/Edit
-| File | Action |
-|------|--------|
-| `data/lgas-north-central.ts` | Create |
-| `data/lgas-north-east.ts` | Create |
-| `data/lgas-north-west.ts` | Create |
-| `data/lgas-south-east.ts` | Create |
-| `data/lgas-south-south.ts` | Create |
-| `data/lgas-south-west.ts` | Create |
-| `data/nigerian-lgas.ts` | Create (barrel) |
-| `components/LGACombobox.tsx` | Create |
-| `types/form-config.ts` | Edit (add `lga` type, change field config) |
-| `pages/EnrollmentForm.tsx` | Edit (wire `formData` into DynamicField, add `lga` case) |
-| `FormBuilderSettings.tsx` | Edit (add `lga` option) |
-| `hooks/useNetworkStrength.ts` | Edit (fix QuotaExceededError) |
+No database changes required.
 

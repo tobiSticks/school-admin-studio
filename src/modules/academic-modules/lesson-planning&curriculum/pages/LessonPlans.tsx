@@ -7,7 +7,7 @@ import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Plus, Search, Eye, Edit, Trash2, CheckCircle, ArrowLeft, Copy, User } from "lucide-react";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams as _unused } from "react-router-dom";
 import { useLessonPlans, CLASS_LEVELS, TERMS, NIGERIAN_SUBJECTS } from "../hooks/useLessonPlans";
 import { LessonPlanForm } from "../components/LessonPlanForm";
 import { LessonPlanView } from "../components/LessonPlanView";

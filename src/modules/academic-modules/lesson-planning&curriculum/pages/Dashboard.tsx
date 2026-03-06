@@ -49,18 +49,44 @@ const Dashboard = () => {
           <h2 className="text-2xl font-bold text-foreground">Lesson Planning & Curriculum</h2>
           <p className="text-sm text-muted-foreground mt-1">Nigerian Standard Lesson Note Format</p>
         </div>
-        <div className="flex gap-2 items-center">
-          <Select value={filterTerm || "all"} onValueChange={v => setFilterTerm(v === "all" ? "" : v)}>
-            <SelectTrigger className="w-36"><SelectValue placeholder="All Terms" /></SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">All Terms</SelectItem>
-              {TERMS.map(t => <SelectItem key={t} value={t}>{t}</SelectItem>)}
-            </SelectContent>
-          </Select>
-          <Link to="/academic/lesson-planning/lesson-plans">
-            <Button>Create Lesson Plan</Button>
-          </Link>
-        </div>
+        <Select value={filterTerm || "all"} onValueChange={v => setFilterTerm(v === "all" ? "" : v)}>
+          <SelectTrigger className="w-36"><SelectValue placeholder="All Terms" /></SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">All Terms</SelectItem>
+            {TERMS.map(t => <SelectItem key={t} value={t}>{t}</SelectItem>)}
+          </SelectContent>
+        </Select>
+      </div>
+
+      {/* Quick Actions */}
+      <div className="grid gap-3 sm:grid-cols-3">
+        <Link to="/academic/lesson-planning/lesson-plans?action=create">
+          <Button className="w-full h-auto py-3 gap-2" size="lg">
+            <Plus className="h-5 w-5" />
+            <div className="text-left">
+              <div className="font-semibold">Create Lesson Plan</div>
+              <div className="text-xs opacity-80">Nigerian standard format</div>
+            </div>
+          </Button>
+        </Link>
+        <Link to="/academic/lesson-planning/curriculum?action=add">
+          <Button variant="outline" className="w-full h-auto py-3 gap-2" size="lg">
+            <Plus className="h-5 w-5" />
+            <div className="text-left">
+              <div className="font-semibold">Add Curriculum Topic</div>
+              <div className="text-xs opacity-60">Scheme of work entry</div>
+            </div>
+          </Button>
+        </Link>
+        <Link to="/academic/lesson-planning/weekly">
+          <Button variant="outline" className="w-full h-auto py-3 gap-2" size="lg">
+            <Calendar className="h-5 w-5" />
+            <div className="text-left">
+              <div className="font-semibold">Weekly Planner</div>
+              <div className="text-xs opacity-60">View by week</div>
+            </div>
+          </Button>
+        </Link>
       </div>
 
       {/* Stats */}

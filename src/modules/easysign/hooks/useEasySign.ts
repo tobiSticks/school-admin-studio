@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
-import type { EasySignDocument, EasySignSignature } from "../types";
+import type { EasySignDocument, EasySignSignature, SavedSignature, PlacedSignature } from "../types";
 
 export function useEasySign() {
   const { toast } = useToast();
@@ -9,6 +9,7 @@ export function useEasySign() {
   const [loading, setLoading] = useState(true);
   const [schoolId, setSchoolId] = useState<string | null>(null);
   const [currentUser, setCurrentUser] = useState<{ id: string; name: string; email: string } | null>(null);
+  const [savedSignatures, setSavedSignatures] = useState<SavedSignature[]>([]);
 
   useEffect(() => {
     loadInitialData();
@@ -36,11 +37,23 @@ export function useEasySign() {
         setSchoolId(sid);
         await loadDocuments(sid);
       }
+
+      // Load saved signatures
+      await loadSavedSignatures(user.id);
     } catch (err) {
       console.error(err);
     } finally {
       setLoading(false);
     }
+  };
+
+  const loadSavedSignatures = async (userId: string) => {
+    const { data } = await supabase
+      .from("easysign_saved_signatures")
+      .select("*")
+      .eq("user_id", userId)
+      .order("created_at", { ascending: false });
+    if (data) setSavedSignatures(data as unknown as SavedSignature[]);
   };
 
   const loadDocuments = async (sid: string) => {
@@ -51,7 +64,6 @@ export function useEasySign() {
       .order("created_at", { ascending: false });
 
     if (!error && data) {
-      // Load signatures for each document
       const docsWithSigs = await Promise.all(
         (data as unknown as EasySignDocument[]).map(async (doc) => {
           const { data: sigs } = await supabase
@@ -67,10 +79,8 @@ export function useEasySign() {
   };
 
   const uploadDocument = useCallback(async (file: File) => {
-    console.log("[EasySign] uploadDocument called, schoolId:", schoolId, "currentUser:", currentUser?.id);
     if (!schoolId || !currentUser) {
-      console.error("[EasySign] No school or user context", { schoolId, currentUser });
-      toast({ title: "Upload failed", description: "No school or user context found. Please log in again.", variant: "destructive" });
+      toast({ title: "Upload failed", description: "No school or user context found.", variant: "destructive" });
       return null;
     }
 
@@ -85,10 +95,6 @@ export function useEasySign() {
       toast({ title: "Upload failed", description: uploadError.message, variant: "destructive" });
       return null;
     }
-
-    const { data: urlData } = supabase.storage
-      .from("easysign-documents")
-      .getPublicUrl(filePath);
 
     const { data, error } = await supabase
       .from("easysign_documents")
@@ -115,41 +121,79 @@ export function useEasySign() {
     return data;
   }, [schoolId, currentUser, toast]);
 
-  const signDocument = useCallback(async (documentId: string, signatureData: string) => {
-    if (!currentUser) return false;
+  const signDocument = useCallback(async (
+    documentId: string,
+    signatures: PlacedSignature[]
+  ) => {
+    if (!currentUser || signatures.length === 0) return false;
 
-    const { error } = await supabase
-      .from("easysign_signatures")
-      .insert({
-        document_id: documentId,
-        signer_id: currentUser.id,
-        signer_name: currentUser.name,
-        signer_email: currentUser.email,
-        signature_data: signatureData,
-      });
+    try {
+      for (const sig of signatures) {
+        const { error } = await supabase
+          .from("easysign_signatures")
+          .insert({
+            document_id: documentId,
+            signer_id: currentUser.id,
+            signer_name: currentUser.name,
+            signer_email: currentUser.email,
+            signature_data: sig.dataUrl,
+            position_x: sig.x,
+            position_y: sig.y,
+            position_page: sig.pageIndex,
+            width: sig.width,
+            height: sig.height,
+          });
 
-    if (error) {
-      toast({ title: "Signing failed", description: error.message, variant: "destructive" });
+        if (error) {
+          toast({ title: "Signing failed", description: error.message, variant: "destructive" });
+          return false;
+        }
+      }
+
+      await supabase
+        .from("easysign_documents")
+        .update({ status: "signed" })
+        .eq("id", documentId);
+
+      toast({ title: "Document signed", description: `${signatures.length} signature(s) applied.` });
+      if (schoolId) await loadDocuments(schoolId);
+      return true;
+    } catch (err) {
+      console.error(err);
       return false;
     }
-
-    // Update document status
-    await supabase
-      .from("easysign_documents")
-      .update({ status: "signed" })
-      .eq("id", documentId);
-
-    toast({ title: "Document signed", description: "Your signature has been applied." });
-    if (schoolId) await loadDocuments(schoolId);
-    return true;
   }, [currentUser, schoolId, toast]);
+
+  const saveSignature = useCallback(async (signatureData: string, label?: string) => {
+    if (!currentUser) return;
+    const { error } = await supabase
+      .from("easysign_saved_signatures")
+      .insert({
+        user_id: currentUser.id,
+        signature_data: signatureData,
+        label: label || "My Signature",
+      });
+    if (!error) {
+      await loadSavedSignatures(currentUser.id);
+      toast({ title: "Signature saved", description: "Available for future use." });
+    }
+  }, [currentUser, toast]);
+
+  const deleteSavedSignature = useCallback(async (id: string) => {
+    const { error } = await supabase
+      .from("easysign_saved_signatures")
+      .delete()
+      .eq("id", id);
+    if (!error && currentUser) {
+      await loadSavedSignatures(currentUser.id);
+      toast({ title: "Saved signature removed" });
+    }
+  }, [currentUser, toast]);
 
   const deleteDocument = useCallback(async (doc: EasySignDocument) => {
     if (!schoolId) return;
-
     await supabase.storage.from("easysign-documents").remove([doc.file_url]);
     await supabase.from("easysign_documents").delete().eq("id", doc.id);
-
     toast({ title: "Document deleted" });
     await loadDocuments(schoolId);
   }, [schoolId, toast]);
@@ -163,7 +207,8 @@ export function useEasySign() {
   }, []);
 
   return {
-    documents, loading, currentUser, schoolId,
+    documents, loading, currentUser, schoolId, savedSignatures,
     uploadDocument, signDocument, deleteDocument, getDownloadUrl,
+    saveSignature, deleteSavedSignature,
   };
 }

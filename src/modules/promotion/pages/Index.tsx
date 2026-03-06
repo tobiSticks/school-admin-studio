@@ -40,7 +40,7 @@ const Index = () => {
 
   const {
     sessions, activeSession, setActiveSession, records, classMap, students, loading,
-    createSession, autoPromoteClass, promoteStudent, reversePromotion,
+    createSession, autoPromoteClass, promoteEntireClass, promoteStudent, reversePromotion,
     saveClassMapping, deleteClassMapping, lockSession,
   } = usePromotion(schoolId);
 

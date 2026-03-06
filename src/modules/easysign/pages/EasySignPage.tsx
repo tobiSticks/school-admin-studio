@@ -11,6 +11,7 @@ import type { PlacedSignature } from "../types";
 const ACCEPTED_TYPES = ".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document";
 
 export default function EasySignPage() {
+  const { toast } = useToast();
   const {
     documents, loading, currentUser, savedSignatures,
     uploadDocument, signDocument, deleteDocument, getDownloadUrl,

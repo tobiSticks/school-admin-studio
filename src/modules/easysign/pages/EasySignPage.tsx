@@ -4,7 +4,9 @@ import { Input } from "@/components/ui/input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Upload, FileText, CheckCircle2, Clock, Search, PenTool } from "lucide-react";
 import { useEasySign } from "../hooks/useEasySign";
+import { useToast } from "@/hooks/use-toast";
 import { DocumentCard } from "../components/DocumentCard";
+import type { PlacedSignature } from "../types";
 import type { PlacedSignature } from "../types";
 
 const ACCEPTED_TYPES = ".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document";

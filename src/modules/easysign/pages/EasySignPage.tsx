@@ -7,7 +7,6 @@ import { useEasySign } from "../hooks/useEasySign";
 import { useToast } from "@/hooks/use-toast";
 import { DocumentCard } from "../components/DocumentCard";
 import type { PlacedSignature } from "../types";
-import type { PlacedSignature } from "../types";
 
 const ACCEPTED_TYPES = ".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document";
 

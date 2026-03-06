@@ -3,14 +3,15 @@ import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Checkbox } from "@/components/ui/checkbox";
-import { Plus, Edit2, Trash2 } from "lucide-react";
+import { Plus, Edit2, Trash2, Download, BookOpen } from "lucide-react";
 import { CLASS_LEVELS, TERMS, NIGERIAN_SUBJECTS } from "../hooks/useLessonPlans";
 import type { CurriculumTopic, CurriculumFormData } from "../hooks/useCurriculum";
+import type { LessonPlan } from "../hooks/useLessonPlans";
+import * as XLSX from "xlsx";
 
 interface SchemeOfWorkProps {
   topics: CurriculumTopic[];
@@ -19,6 +20,7 @@ interface SchemeOfWorkProps {
   onUpdateTopic: (id: string, data: Partial<CurriculumFormData>) => Promise<boolean>;
   onDeleteTopic: (id: string) => Promise<boolean>;
   onToggleCompleted: (id: string, completed: boolean) => Promise<boolean>;
+  plans?: LessonPlan[];
 }
 
 const emptyForm: CurriculumFormData = {
@@ -29,7 +31,7 @@ const emptyForm: CurriculumFormData = {
   periods_required: 1,
 };
 
-export function SchemeOfWork({ topics, loading, onCreateTopic, onUpdateTopic, onDeleteTopic, onToggleCompleted }: SchemeOfWorkProps) {
+export function SchemeOfWork({ topics, loading, onCreateTopic, onUpdateTopic, onDeleteTopic, onToggleCompleted, plans = [] }: SchemeOfWorkProps) {
   const [filterClass, setFilterClass] = useState("");
   const [filterSubject, setFilterSubject] = useState("");
   const [filterTerm, setFilterTerm] = useState("1st Term");
@@ -46,6 +48,15 @@ export function SchemeOfWork({ topics, loading, onCreateTopic, onUpdateTopic, on
   const weeks = Array.from({ length: 13 }, (_, i) => i + 1);
   const topicsByWeek = (week: number) => filtered.filter(t => t.week_number === week);
   const completedCount = filtered.filter(t => t.is_completed).length;
+
+  const getLinkedPlansCount = (topic: CurriculumTopic) => {
+    return plans.filter(p =>
+      p.subject === topic.subject &&
+      p.class_level === topic.class_level &&
+      p.term === topic.term &&
+      p.week_number === topic.week_number
+    ).length;
+  };
 
   const openCreate = (week?: number) => {
     setEditingTopic(null);
@@ -86,6 +97,27 @@ export function SchemeOfWork({ topics, loading, onCreateTopic, onUpdateTopic, on
     setForm(prev => ({ ...prev, [field]: [...(prev[field] as string[]), ""] }));
   };
 
+  const exportToExcel = () => {
+    const rows = filtered.map(t => ({
+      Week: t.week_number,
+      Subject: t.subject,
+      Class: t.class_level,
+      Topic: t.topic,
+      "Sub-Topic": t.sub_topic,
+      "Periods Required": t.periods_required,
+      "Learning Objectives": t.learning_objectives.join("; "),
+      "Learning Activities": t.learning_activities.join("; "),
+      "Teaching Resources": t.teaching_resources.join("; "),
+      "Assessment Methods": t.assessment_methods.join("; "),
+      Completed: t.is_completed ? "Yes" : "No",
+    }));
+    const ws = XLSX.utils.json_to_sheet(rows);
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, "Scheme of Work");
+    const fileName = `Scheme_of_Work_${filterTerm.replace(/\s/g, "_")}${filterSubject ? `_${filterSubject}` : ""}${filterClass ? `_${filterClass}` : ""}.xlsx`;
+    XLSX.writeFile(wb, fileName);
+  };
+
   return (
     <div className="space-y-6">
       {/* Filters */}
@@ -113,6 +145,11 @@ export function SchemeOfWork({ topics, loading, onCreateTopic, onUpdateTopic, on
         <Button onClick={() => openCreate()}>
           <Plus className="h-4 w-4 mr-2" /> Add Topic
         </Button>
+        {filtered.length > 0 && (
+          <Button variant="outline" onClick={exportToExcel}>
+            <Download className="h-4 w-4 mr-2" /> Export Excel
+          </Button>
+        )}
       </div>
 
       {/* Progress */}
@@ -147,25 +184,34 @@ export function SchemeOfWork({ topics, loading, onCreateTopic, onUpdateTopic, on
                   <p className="text-sm text-muted-foreground italic">No topics scheduled</p>
                 ) : (
                   <div className="space-y-2">
-                    {weekTopics.map(topic => (
-                      <div key={topic.id} className="flex items-center gap-3 p-2 rounded-lg bg-muted/50">
-                        <Checkbox checked={topic.is_completed} onCheckedChange={(checked) => onToggleCompleted(topic.id, !!checked)} />
-                        <div className="flex-1 min-w-0">
-                          <p className={`text-sm font-medium ${topic.is_completed ? "line-through text-muted-foreground" : "text-foreground"}`}>{topic.topic}</p>
-                          <div className="flex gap-2 mt-0.5">
-                            <Badge variant="secondary" className="text-xs">{topic.subject}</Badge>
-                            <Badge variant="outline" className="text-xs">{topic.class_level}</Badge>
-                            <span className="text-xs text-muted-foreground">{topic.periods_required} period(s)</span>
+                    {weekTopics.map(topic => {
+                      const linkedCount = getLinkedPlansCount(topic);
+                      return (
+                        <div key={topic.id} className="flex items-center gap-3 p-2 rounded-lg bg-muted/50">
+                          <Checkbox checked={topic.is_completed} onCheckedChange={(checked) => onToggleCompleted(topic.id, !!checked)} />
+                          <div className="flex-1 min-w-0">
+                            <p className={`text-sm font-medium ${topic.is_completed ? "line-through text-muted-foreground" : "text-foreground"}`}>{topic.topic}</p>
+                            <div className="flex gap-2 mt-0.5 flex-wrap">
+                              <Badge variant="secondary" className="text-xs">{topic.subject}</Badge>
+                              <Badge variant="outline" className="text-xs">{topic.class_level}</Badge>
+                              <span className="text-xs text-muted-foreground">{topic.periods_required} period(s)</span>
+                              {linkedCount > 0 && (
+                                <Badge variant="outline" className="text-xs gap-1">
+                                  <BookOpen className="h-3 w-3" />
+                                  {linkedCount} plan{linkedCount > 1 ? "s" : ""}
+                                </Badge>
+                              )}
+                            </div>
                           </div>
+                          <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => openEdit(topic)}>
+                            <Edit2 className="h-3 w-3" />
+                          </Button>
+                          <Button variant="ghost" size="icon" className="h-7 w-7 text-destructive" onClick={() => onDeleteTopic(topic.id)}>
+                            <Trash2 className="h-3 w-3" />
+                          </Button>
                         </div>
-                        <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => openEdit(topic)}>
-                          <Edit2 className="h-3 w-3" />
-                        </Button>
-                        <Button variant="ghost" size="icon" className="h-7 w-7 text-destructive" onClick={() => onDeleteTopic(topic.id)}>
-                          <Trash2 className="h-3 w-3" />
-                        </Button>
-                      </div>
-                    ))}
+                      );
+                    })}
                   </div>
                 )}
               </Card>

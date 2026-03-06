@@ -4,12 +4,14 @@ import { Input } from "@/components/ui/input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Upload, FileText, CheckCircle2, Clock, Search, PenTool } from "lucide-react";
 import { useEasySign } from "../hooks/useEasySign";
+import { useToast } from "@/hooks/use-toast";
 import { DocumentCard } from "../components/DocumentCard";
 import type { PlacedSignature } from "../types";
 
 const ACCEPTED_TYPES = ".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document";
 
 export default function EasySignPage() {
+  const { toast } = useToast();
   const {
     documents, loading, currentUser, savedSignatures,
     uploadDocument, signDocument, deleteDocument, getDownloadUrl,
@@ -22,13 +24,21 @@ export default function EasySignPage() {
 
   const handleFiles = async (files: FileList | null) => {
     if (!files || files.length === 0) return;
+    if (!currentUser) {
+      toast({ title: "Not ready", description: "Please wait for your session to load.", variant: "destructive" });
+      return;
+    }
     setUploading(true);
     try {
       for (let i = 0; i < files.length; i++) {
-        await uploadDocument(files[i]);
+        const result = await uploadDocument(files[i]);
+        if (!result) {
+          console.warn("[EasySign] Upload returned null for:", files[i].name);
+        }
       }
-    } catch (err) {
+    } catch (err: any) {
       console.error("[EasySign] Upload error:", err);
+      toast({ title: "Upload failed", description: err?.message || "An unexpected error occurred.", variant: "destructive" });
     } finally {
       setUploading(false);
       if (fileRef.current) fileRef.current.value = "";

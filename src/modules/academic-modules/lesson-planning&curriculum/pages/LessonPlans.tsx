@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -6,7 +6,7 @@ import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Plus, Search, Eye, Edit, Trash2, CheckCircle, ArrowLeft, Copy, User } from "lucide-react";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { useLessonPlans, CLASS_LEVELS, TERMS, NIGERIAN_SUBJECTS } from "../hooks/useLessonPlans";
 import { LessonPlanForm } from "../components/LessonPlanForm";
 import { LessonPlanView } from "../components/LessonPlanView";
@@ -25,6 +25,7 @@ const LessonPlans = () => {
   const { plans, loading, createPlan, updatePlan, deletePlan, duplicatePlan, approvePlan, rejectPlan } = useLessonPlans();
   const { schoolAssignment, user } = useTenantAuth();
   const isAdmin = schoolAssignment?.is_admin;
+  const [searchParams, setSearchParams] = useSearchParams();
 
   const [searchTerm, setSearchTerm] = useState("");
   const [filterSubject, setFilterSubject] = useState("");
@@ -33,10 +34,20 @@ const LessonPlans = () => {
   const [filterStatus, setFilterStatus] = useState("");
   const [myPlansOnly, setMyPlansOnly] = useState(false);
 
-  const [mode, setMode] = useState<"list" | "create" | "edit" | "view">("list");
+  const [mode, setMode] = useState<"list" | "create" | "edit" | "view">(
+    searchParams.get("action") === "create" ? "create" : "list"
+  );
   const [selectedPlan, setSelectedPlan] = useState<LessonPlan | null>(null);
   const [deleteId, setDeleteId] = useState<string | null>(null);
   const [approvalPlan, setApprovalPlan] = useState<LessonPlan | null>(null);
+
+  // Clear action param when leaving create mode
+  useEffect(() => {
+    if (mode !== "create" && searchParams.get("action") === "create") {
+      searchParams.delete("action");
+      setSearchParams(searchParams, { replace: true });
+    }
+  }, [mode]);
 
   const filtered = plans.filter(p => {
     const matchesSearch = !searchTerm || p.title.toLowerCase().includes(searchTerm.toLowerCase()) || p.topic.toLowerCase().includes(searchTerm.toLowerCase());

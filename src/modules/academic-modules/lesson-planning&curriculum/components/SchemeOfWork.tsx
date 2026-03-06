@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -21,6 +21,7 @@ interface SchemeOfWorkProps {
   onDeleteTopic: (id: string) => Promise<boolean>;
   onToggleCompleted: (id: string, completed: boolean) => Promise<boolean>;
   plans?: LessonPlan[];
+  initialOpenAdd?: boolean;
 }
 
 const emptyForm: CurriculumFormData = {
@@ -31,13 +32,22 @@ const emptyForm: CurriculumFormData = {
   periods_required: 1,
 };
 
-export function SchemeOfWork({ topics, loading, onCreateTopic, onUpdateTopic, onDeleteTopic, onToggleCompleted, plans = [] }: SchemeOfWorkProps) {
+export function SchemeOfWork({ topics, loading, onCreateTopic, onUpdateTopic, onDeleteTopic, onToggleCompleted, plans = [], initialOpenAdd = false }: SchemeOfWorkProps) {
   const [filterClass, setFilterClass] = useState("");
   const [filterSubject, setFilterSubject] = useState("");
   const [filterTerm, setFilterTerm] = useState("1st Term");
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editingTopic, setEditingTopic] = useState<CurriculumTopic | null>(null);
   const [form, setForm] = useState<CurriculumFormData>({ ...emptyForm });
+
+  // Auto-open add dialog when navigated with ?action=add
+  useEffect(() => {
+    if (initialOpenAdd) {
+      setEditingTopic(null);
+      setForm({ ...emptyForm });
+      setDialogOpen(true);
+    }
+  }, [initialOpenAdd]);
 
   const filtered = topics.filter(t =>
     (!filterClass || t.class_level === filterClass) &&

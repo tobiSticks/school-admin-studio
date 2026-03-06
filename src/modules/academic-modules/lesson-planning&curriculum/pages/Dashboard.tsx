@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Card } from "@/components/ui/card";
-import { BookOpen, CheckCircle, Clock, FileText, XCircle, FileEdit } from "lucide-react";
+import { BookOpen, CheckCircle, Clock, FileText, XCircle, FileEdit, Plus, Calendar, ArrowRight } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -49,18 +49,44 @@ const Dashboard = () => {
           <h2 className="text-2xl font-bold text-foreground">Lesson Planning & Curriculum</h2>
           <p className="text-sm text-muted-foreground mt-1">Nigerian Standard Lesson Note Format</p>
         </div>
-        <div className="flex gap-2 items-center">
-          <Select value={filterTerm || "all"} onValueChange={v => setFilterTerm(v === "all" ? "" : v)}>
-            <SelectTrigger className="w-36"><SelectValue placeholder="All Terms" /></SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">All Terms</SelectItem>
-              {TERMS.map(t => <SelectItem key={t} value={t}>{t}</SelectItem>)}
-            </SelectContent>
-          </Select>
-          <Link to="/academic/lesson-planning/lesson-plans">
-            <Button>Create Lesson Plan</Button>
-          </Link>
-        </div>
+        <Select value={filterTerm || "all"} onValueChange={v => setFilterTerm(v === "all" ? "" : v)}>
+          <SelectTrigger className="w-36"><SelectValue placeholder="All Terms" /></SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">All Terms</SelectItem>
+            {TERMS.map(t => <SelectItem key={t} value={t}>{t}</SelectItem>)}
+          </SelectContent>
+        </Select>
+      </div>
+
+      {/* Quick Actions */}
+      <div className="grid gap-3 sm:grid-cols-3">
+        <Link to="/academic/lesson-planning/lesson-plans?action=create">
+          <Button className="w-full h-auto py-3 gap-2" size="lg">
+            <Plus className="h-5 w-5" />
+            <div className="text-left">
+              <div className="font-semibold">Create Lesson Plan</div>
+              <div className="text-xs opacity-80">Nigerian standard format</div>
+            </div>
+          </Button>
+        </Link>
+        <Link to="/academic/lesson-planning/curriculum?action=add">
+          <Button variant="outline" className="w-full h-auto py-3 gap-2" size="lg">
+            <Plus className="h-5 w-5" />
+            <div className="text-left">
+              <div className="font-semibold">Add Curriculum Topic</div>
+              <div className="text-xs opacity-60">Scheme of work entry</div>
+            </div>
+          </Button>
+        </Link>
+        <Link to="/academic/lesson-planning/weekly">
+          <Button variant="outline" className="w-full h-auto py-3 gap-2" size="lg">
+            <Calendar className="h-5 w-5" />
+            <div className="text-left">
+              <div className="font-semibold">Weekly Planner</div>
+              <div className="text-xs opacity-60">View by week</div>
+            </div>
+          </Button>
+        </Link>
       </div>
 
       {/* Stats */}
@@ -139,29 +165,51 @@ const Dashboard = () => {
         )}
       </Card>
 
-      {/* Quick Links */}
+      {/* Quick Links with counts and actions */}
       <div className="grid gap-4 md:grid-cols-3">
-        <Link to="/academic/lesson-planning/lesson-plans">
-          <Card className="p-5 hover:shadow-md transition-shadow cursor-pointer">
-            <BookOpen className="h-8 w-8 text-primary mb-2" />
-            <h4 className="font-semibold text-foreground">Lesson Plans</h4>
-            <p className="text-xs text-muted-foreground mt-1">Create, edit, and manage lesson notes</p>
-          </Card>
-        </Link>
-        <Link to="/academic/lesson-planning/curriculum">
-          <Card className="p-5 hover:shadow-md transition-shadow cursor-pointer">
-            <FileText className="h-8 w-8 text-primary mb-2" />
-            <h4 className="font-semibold text-foreground">Scheme of Work</h4>
-            <p className="text-xs text-muted-foreground mt-1">Term-based curriculum planning</p>
-          </Card>
-        </Link>
-        <Link to="/academic/lesson-planning/weekly">
-          <Card className="p-5 hover:shadow-md transition-shadow cursor-pointer">
-            <Clock className="h-8 w-8 text-primary mb-2" />
-            <h4 className="font-semibold text-foreground">Weekly Planner</h4>
-            <p className="text-xs text-muted-foreground mt-1">View lesson plans by week</p>
-          </Card>
-        </Link>
+        <Card className="p-5 hover:shadow-md transition-shadow">
+          <div className="flex items-start justify-between mb-3">
+            <BookOpen className="h-8 w-8 text-primary" />
+            <span className="text-2xl font-bold text-foreground">{loading ? "—" : totalPlans}</span>
+          </div>
+          <h4 className="font-semibold text-foreground">Lesson Plans</h4>
+          <p className="text-xs text-muted-foreground mt-1 mb-3">Create, edit, and manage lesson notes</p>
+          <div className="flex gap-2">
+            <Link to="/academic/lesson-planning/lesson-plans" className="flex-1">
+              <Button variant="outline" size="sm" className="w-full gap-1">View All <ArrowRight className="h-3 w-3" /></Button>
+            </Link>
+            <Link to="/academic/lesson-planning/lesson-plans?action=create">
+              <Button size="sm" className="gap-1"><Plus className="h-3 w-3" /> Create</Button>
+            </Link>
+          </div>
+        </Card>
+        <Card className="p-5 hover:shadow-md transition-shadow">
+          <div className="flex items-start justify-between mb-3">
+            <FileText className="h-8 w-8 text-primary" />
+            <span className="text-2xl font-bold text-foreground">{loading ? "—" : filteredTopics.length}</span>
+          </div>
+          <h4 className="font-semibold text-foreground">Scheme of Work</h4>
+          <p className="text-xs text-muted-foreground mt-1 mb-3">{completedTopics} of {filteredTopics.length} topics completed</p>
+          <div className="flex gap-2">
+            <Link to="/academic/lesson-planning/curriculum" className="flex-1">
+              <Button variant="outline" size="sm" className="w-full gap-1">View All <ArrowRight className="h-3 w-3" /></Button>
+            </Link>
+            <Link to="/academic/lesson-planning/curriculum?action=add">
+              <Button size="sm" className="gap-1"><Plus className="h-3 w-3" /> Add</Button>
+            </Link>
+          </div>
+        </Card>
+        <Card className="p-5 hover:shadow-md transition-shadow">
+          <div className="flex items-start justify-between mb-3">
+            <Calendar className="h-8 w-8 text-primary" />
+            <span className="text-2xl font-bold text-foreground">13</span>
+          </div>
+          <h4 className="font-semibold text-foreground">Weekly Planner</h4>
+          <p className="text-xs text-muted-foreground mt-1 mb-3">View lesson plans by week across terms</p>
+          <Link to="/academic/lesson-planning/weekly">
+            <Button variant="outline" size="sm" className="w-full gap-1">Open Planner <ArrowRight className="h-3 w-3" /></Button>
+          </Link>
+        </Card>
       </div>
     </div>
   );

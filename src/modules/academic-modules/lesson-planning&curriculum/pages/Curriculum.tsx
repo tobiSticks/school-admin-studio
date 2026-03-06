@@ -38,6 +38,7 @@ const Curriculum = () => {
         onDeleteTopic={deleteTopic}
         onToggleCompleted={toggleCompleted}
         plans={plans}
+        initialOpenAdd={autoOpenAdd}
       />
     </div>
   );

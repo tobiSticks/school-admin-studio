@@ -32,13 +32,22 @@ const emptyForm: CurriculumFormData = {
   periods_required: 1,
 };
 
-export function SchemeOfWork({ topics, loading, onCreateTopic, onUpdateTopic, onDeleteTopic, onToggleCompleted, plans = [] }: SchemeOfWorkProps) {
+export function SchemeOfWork({ topics, loading, onCreateTopic, onUpdateTopic, onDeleteTopic, onToggleCompleted, plans = [], initialOpenAdd = false }: SchemeOfWorkProps) {
   const [filterClass, setFilterClass] = useState("");
   const [filterSubject, setFilterSubject] = useState("");
   const [filterTerm, setFilterTerm] = useState("1st Term");
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editingTopic, setEditingTopic] = useState<CurriculumTopic | null>(null);
   const [form, setForm] = useState<CurriculumFormData>({ ...emptyForm });
+
+  // Auto-open add dialog when navigated with ?action=add
+  useEffect(() => {
+    if (initialOpenAdd) {
+      setEditingTopic(null);
+      setForm({ ...emptyForm });
+      setDialogOpen(true);
+    }
+  }, [initialOpenAdd]);
 
   const filtered = topics.filter(t =>
     (!filterClass || t.class_level === filterClass) &&

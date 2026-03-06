@@ -1,183 +1,118 @@
-import { Clock, User, FileEdit, LogIn, Download, Mail, Settings } from "lucide-react";
+import { useState, useEffect } from "react";
+import { Clock, User, Search, Activity } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
-import { useState } from "react";
-import { Search } from "lucide-react";
+import { supabase } from "@/integrations/supabase/client";
+import { useToast } from "@/hooks/use-toast";
 
-interface Activity {
-  id: number;
-  staffId: number;
-  staffName: string;
+interface ActivityItem {
+  id: string;
+  user_name: string;
   action: string;
-  description: string;
-  timestamp: string;
-  type: 'login' | 'edit' | 'download' | 'email' | 'settings';
+  action_category: string;
+  performed_at: string;
+  portal: string | null;
+  page_url: string | null;
+  details: any;
 }
 
-const mockActivities: Activity[] = [
-  {
-    id: 1,
-    staffId: 1,
-    staffName: "Dr. Sarah Johnson",
-    action: "Profile Updated",
-    description: "Updated contact information and work history",
-    timestamp: "2025-01-15 09:23:45",
-    type: 'edit'
-  },
-  {
-    id: 2,
-    staffId: 2,
-    staffName: "Prof. Michael Chen",
-    action: "Login",
-    description: "Logged into the system",
-    timestamp: "2025-01-15 08:15:22",
-    type: 'login'
-  },
-  {
-    id: 3,
-    staffId: 1,
-    staffName: "Dr. Sarah Johnson",
-    action: "Document Download",
-    description: "Downloaded student performance report",
-    timestamp: "2025-01-15 07:45:12",
-    type: 'download'
-  },
-  {
-    id: 4,
-    staffId: 3,
-    staffName: "Ms. Emily Rodriguez",
-    action: "Email Sent",
-    description: "Sent course materials to students",
-    timestamp: "2025-01-14 16:30:00",
-    type: 'email'
-  },
-  {
-    id: 5,
-    staffId: 4,
-    staffName: "Mr. David Kumar",
-    action: "Settings Changed",
-    description: "Updated notification preferences",
-    timestamp: "2025-01-14 14:20:33",
-    type: 'settings'
-  },
-  {
-    id: 6,
-    staffId: 2,
-    staffName: "Prof. Michael Chen",
-    action: "Profile Updated",
-    description: "Added new educational qualification",
-    timestamp: "2025-01-14 11:10:18",
-    type: 'edit'
-  },
-  {
-    id: 7,
-    staffName: "Ms. Emily Rodriguez",
-    staffId: 3,
-    action: "Login",
-    description: "Logged into the system",
-    timestamp: "2025-01-14 09:05:47",
-    type: 'login'
-  }
-];
-
-const getActivityIcon = (type: Activity['type']) => {
-  switch (type) {
-    case 'login':
-      return <LogIn className="h-5 w-5" />;
-    case 'edit':
-      return <FileEdit className="h-5 w-5" />;
-    case 'download':
-      return <Download className="h-5 w-5" />;
-    case 'email':
-      return <Mail className="h-5 w-5" />;
-    case 'settings':
-      return <Settings className="h-5 w-5" />;
-  }
-};
-
-const getActivityColor = (type: Activity['type']) => {
-  switch (type) {
-    case 'login':
-      return 'bg-success/10 text-success';
-    case 'edit':
-      return 'bg-primary/10 text-primary';
-    case 'download':
-      return 'bg-info/10 text-info';
-    case 'email':
-      return 'bg-warning/10 text-warning';
-    case 'settings':
-      return 'bg-accent text-accent-foreground';
-  }
-};
-
 export default function ActivityLog() {
+  const [activities, setActivities] = useState<ActivityItem[]>([]);
+  const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState("");
+  const { toast } = useToast();
 
-  const filteredActivities = mockActivities.filter(activity =>
-    activity.staffName.toLowerCase().includes(searchQuery.toLowerCase()) ||
-    activity.action.toLowerCase().includes(searchQuery.toLowerCase()) ||
-    activity.description.toLowerCase().includes(searchQuery.toLowerCase())
-  );
+  useEffect(() => {
+    fetchActivities();
+  }, []);
+
+  const fetchActivities = async () => {
+    try {
+      const { data: userData } = await supabase.auth.getUser();
+      if (!userData.user) return;
+
+      const { data: sid } = await supabase.rpc('get_user_school_id', { _user_id: userData.user.id });
+      if (!sid) return;
+
+      const { data, error } = await supabase
+        .from('user_activity_logs')
+        .select('id, user_name, action, action_category, performed_at, portal, page_url, details')
+        .eq('school_id', sid)
+        .order('performed_at', { ascending: false })
+        .limit(100);
+
+      if (error) throw error;
+      setActivities(data || []);
+    } catch (err: any) {
+      toast({ title: "Error loading activities", description: err.message, variant: "destructive" });
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const filtered = activities.filter(a => {
+    const q = searchQuery.toLowerCase();
+    return a.user_name.toLowerCase().includes(q) || a.action.toLowerCase().includes(q) || (a.action_category || '').toLowerCase().includes(q);
+  });
+
+  const getCategoryColor = (cat: string) => {
+    switch (cat) {
+      case 'auth': return 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400';
+      case 'navigation': return 'bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400';
+      case 'crud': return 'bg-purple-100 text-purple-700 dark:bg-purple-900/30 dark:text-purple-400';
+      default: return 'bg-muted text-muted-foreground';
+    }
+  };
+
+  if (loading) {
+    return <div className="flex items-center justify-center py-12"><div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary" /></div>;
+  }
 
   return (
     <div className="space-y-6">
       <div className="relative">
         <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
-        <Input
-          type="text"
-          placeholder="Search activities by staff name, action, or description..."
-          value={searchQuery}
-          onChange={(e) => setSearchQuery(e.target.value)}
-          className="pl-10 h-12"
-        />
+        <Input type="text" placeholder="Search activities by staff name or action..." value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} className="pl-10 h-12" />
       </div>
 
       <Card>
         <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <Clock className="h-5 w-5" />
-            Staff Activity Timeline
-          </CardTitle>
+          <CardTitle className="flex items-center gap-2"><Activity className="h-5 w-5" />Staff Activity Timeline</CardTitle>
         </CardHeader>
         <CardContent>
-          <div className="space-y-4">
-            {filteredActivities.map((activity) => (
-              <div
-                key={activity.id}
-                className="flex gap-4 pb-4 border-b last:border-b-0 last:pb-0"
-              >
-                <div className={`flex-shrink-0 w-10 h-10 rounded-full flex items-center justify-center ${getActivityColor(activity.type)}`}>
-                  {getActivityIcon(activity.type)}
-                </div>
-                <div className="flex-1 min-w-0">
-                  <div className="flex items-start justify-between gap-2 mb-1">
-                    <div>
-                      <p className="font-semibold">{activity.action}</p>
-                      <p className="text-sm text-muted-foreground flex items-center gap-2">
-                        <User className="h-3 w-3" />
-                        {activity.staffName}
-                      </p>
-                    </div>
-                    <Badge variant="outline" className="flex-shrink-0">
-                      <Clock className="h-3 w-3 mr-1" />
-                      {activity.timestamp}
-                    </Badge>
+          {filtered.length === 0 ? (
+            <div className="text-center py-12"><Clock className="h-12 w-12 mx-auto text-muted-foreground mb-4" /><p className="text-muted-foreground">No activities found.</p></div>
+          ) : (
+            <div className="space-y-4">
+              {filtered.map((a) => (
+                <div key={a.id} className="flex gap-4 pb-4 border-b last:border-b-0 last:pb-0">
+                  <div className={`flex-shrink-0 w-10 h-10 rounded-full flex items-center justify-center ${getCategoryColor(a.action_category)}`}>
+                    <Activity className="h-5 w-5" />
                   </div>
-                  <p className="text-sm text-muted-foreground">{activity.description}</p>
+                  <div className="flex-1 min-w-0">
+                    <div className="flex items-start justify-between gap-2 mb-1">
+                      <div>
+                        <p className="font-semibold">{a.action}</p>
+                        <p className="text-sm text-muted-foreground flex items-center gap-2">
+                          <User className="h-3 w-3" />{a.user_name}
+                        </p>
+                      </div>
+                      <div className="flex items-center gap-2 flex-shrink-0">
+                        <Badge variant="outline" className="text-xs">{a.action_category}</Badge>
+                        <Badge variant="outline" className="flex-shrink-0 text-xs">
+                          <Clock className="h-3 w-3 mr-1" />{new Date(a.performed_at).toLocaleString()}
+                        </Badge>
+                      </div>
+                    </div>
+                    {a.portal && <p className="text-xs text-muted-foreground">Portal: {a.portal}</p>}
+                  </div>
                 </div>
-              </div>
-            ))}
-          </div>
+              ))}
+            </div>
+          )}
         </CardContent>
       </Card>
-
-      {filteredActivities.length === 0 && (
-        <div className="text-center py-12">
-          <Clock className="h-12 w-12 mx-auto text-muted-foreground mb-4" />
-          <p className="text-muted-foreground">No activities found matching your search.</p>
-        </div>
-      )}
     </div>
   );
 }

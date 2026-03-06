@@ -80,21 +80,32 @@ export function useEasySign() {
 
   const uploadDocument = useCallback(async (file: File) => {
     if (!schoolId || !currentUser) {
-      toast({ title: "Upload failed", description: "No school or user context found.", variant: "destructive" });
+      toast({ title: "Upload failed", description: "No school or user context found. Please reload.", variant: "destructive" });
+      return null;
+    }
+
+    const MAX_SIZE = 20 * 1024 * 1024; // 20MB
+    if (file.size > MAX_SIZE) {
+      toast({ title: "File too large", description: `${file.name} exceeds 20MB limit.`, variant: "destructive" });
       return null;
     }
 
     const fileExt = file.name.split(".").pop();
     const filePath = `${schoolId}/${Date.now()}-${file.name}`;
 
+    console.log("[EasySign] Uploading to storage:", filePath, "size:", file.size);
+
     const { error: uploadError } = await supabase.storage
       .from("easysign-documents")
       .upload(filePath, file);
 
     if (uploadError) {
+      console.error("[EasySign] Storage upload error:", uploadError);
       toast({ title: "Upload failed", description: uploadError.message, variant: "destructive" });
       return null;
     }
+
+    console.log("[EasySign] Storage upload success, saving record...");
 
     const { data, error } = await supabase
       .from("easysign_documents")
@@ -112,10 +123,12 @@ export function useEasySign() {
       .single();
 
     if (error) {
+      console.error("[EasySign] DB insert error:", error);
       toast({ title: "Error saving document", description: error.message, variant: "destructive" });
       return null;
     }
 
+    console.log("[EasySign] Document saved:", data?.id);
     toast({ title: "Document uploaded", description: `${file.name} uploaded successfully.` });
     await loadDocuments(schoolId);
     return data;

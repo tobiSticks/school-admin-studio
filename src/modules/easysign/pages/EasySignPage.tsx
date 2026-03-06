@@ -22,13 +22,21 @@ export default function EasySignPage() {
 
   const handleFiles = async (files: FileList | null) => {
     if (!files || files.length === 0) return;
+    if (!currentUser) {
+      toast({ title: "Not ready", description: "Please wait for your session to load.", variant: "destructive" });
+      return;
+    }
     setUploading(true);
     try {
       for (let i = 0; i < files.length; i++) {
-        await uploadDocument(files[i]);
+        const result = await uploadDocument(files[i]);
+        if (!result) {
+          console.warn("[EasySign] Upload returned null for:", files[i].name);
+        }
       }
-    } catch (err) {
+    } catch (err: any) {
       console.error("[EasySign] Upload error:", err);
+      toast({ title: "Upload failed", description: err?.message || "An unexpected error occurred.", variant: "destructive" });
     } finally {
       setUploading(false);
       if (fileRef.current) fileRef.current.value = "";

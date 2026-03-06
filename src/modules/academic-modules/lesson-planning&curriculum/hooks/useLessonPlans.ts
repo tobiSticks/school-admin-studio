@@ -119,7 +119,7 @@ export function useLessonPlans() {
       created_by: user.id,
       created_by_name: tenantUser?.full_name || "",
       ...formData,
-      presentation_steps: formData.presentation_steps as unknown as Record<string, unknown>[],
+      presentation_steps: JSON.parse(JSON.stringify(formData.presentation_steps)),
       status: submitForApproval ? "submitted" : "draft",
     }]);
     if (error) {

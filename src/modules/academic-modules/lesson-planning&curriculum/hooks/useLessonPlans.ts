@@ -104,7 +104,7 @@ export function useLessonPlans() {
         ...d,
         objectives: d.objectives || [],
         teaching_methods: d.teaching_methods || [],
-        presentation_steps: (d.presentation_steps as PresentationStep[]) || [],
+        presentation_steps: (d.presentation_steps as unknown as PresentationStep[]) || [],
       })));
     }
     setLoading(false);

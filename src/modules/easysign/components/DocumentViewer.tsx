@@ -2,12 +2,12 @@ import { useState, useEffect, useRef, useCallback } from "react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import {
-  ChevronLeft, ChevronRight, ZoomIn, ZoomOut, Pen, X, Download, Loader2, Check, Trash2,
+  ZoomIn, ZoomOut, Pen, X, Download, Loader2, Check, Trash2,
 } from "lucide-react";
 import { SignaturePad } from "./SignaturePad";
 import * as pdfjsLib from "pdfjs-dist";
 import { VisuallyHidden } from "@radix-ui/react-visually-hidden";
-import type { PlacedSignature, SavedSignature } from "../types";
+import type { PlacedSignature, SavedSignature, EasySignSignature } from "../types";
 
 const PDFJS_VERSION = "4.10.38";
 pdfjsLib.GlobalWorkerOptions.workerSrc = `https://cdnjs.cloudflare.com/ajax/libs/pdf.js/${PDFJS_VERSION}/pdf.worker.min.mjs`;
@@ -23,6 +23,7 @@ interface DocumentViewerProps {
   savedSignatures?: SavedSignature[];
   onSaveSignature?: (dataUrl: string) => void;
   onDeleteSavedSignature?: (id: string) => void;
+  existingSignatures?: EasySignSignature[];
 }
 
 let sigIdCounter = 0;
@@ -30,9 +31,9 @@ let sigIdCounter = 0;
 export function DocumentViewer({
   open, onClose, fileUrl, fileName, onSign, alreadySigned, onDownload,
   savedSignatures = [], onSaveSignature, onDeleteSavedSignature,
+  existingSignatures = [],
 }: DocumentViewerProps) {
-  const [pages, setPages] = useState<HTMLCanvasElement[]>([]);
-  const [currentPage, setCurrentPage] = useState(0);
+  const [pageCanvases, setPageCanvases] = useState<HTMLCanvasElement[]>([]);
   const [totalPages, setTotalPages] = useState(0);
   const [zoom, setZoom] = useState(1);
   const [loading, setLoading] = useState(true);
@@ -42,17 +43,18 @@ export function DocumentViewer({
   const [placedSignatures, setPlacedSignatures] = useState<PlacedSignature[]>([]);
   const [signing, setSigning] = useState(false);
   const [selectedSigId, setSelectedSigId] = useState<string | null>(null);
-  const [dragging, setDragging] = useState<{ id: string; offsetX: number; offsetY: number } | null>(null);
+  const [dragging, setDragging] = useState<{ id: string; pageIndex: number; offsetX: number; offsetY: number } | null>(null);
   const [resizing, setResizing] = useState<{ id: string; startX: number; startY: number; startW: number; startH: number } | null>(null);
+  const [currentVisiblePage, setCurrentVisiblePage] = useState(0);
 
-  const containerRef = useRef<HTMLDivElement>(null);
-  const displayCanvasRef = useRef<HTMLCanvasElement>(null);
-  const docAreaRef = useRef<HTMLDivElement>(null);
+  const scrollContainerRef = useRef<HTMLDivElement>(null);
+  const pageRefs = useRef<(HTMLDivElement | null)[]>([]);
 
   const fileExt = fileName.split(".").pop()?.toLowerCase() || "";
   const isWordDoc = ["doc", "docx"].includes(fileExt);
   const isPdf = fileExt === "pdf";
 
+  // Load PDF and render all pages
   useEffect(() => {
     if (!open || !fileUrl || !isPdf) {
       if (open && !isPdf) setLoading(false);
@@ -60,9 +62,9 @@ export function DocumentViewer({
     }
     setLoading(true);
     setError(null);
-    setPages([]);
-    setCurrentPage(0);
+    setPageCanvases([]);
     setPlacedSignatures([]);
+    setCurrentVisiblePage(0);
 
     const loadPdf = async () => {
       try {
@@ -79,7 +81,7 @@ export function DocumentViewer({
           await page.render({ canvasContext: ctx, viewport }).promise;
           rendered.push(canvas);
         }
-        setPages(rendered);
+        setPageCanvases(rendered);
       } catch (err: any) {
         console.error("PDF load error:", err);
         setError("Could not load this PDF document.");
@@ -90,34 +92,59 @@ export function DocumentViewer({
     loadPdf();
   }, [open, fileUrl, isPdf]);
 
+  // Intersection observer for page tracking
   useEffect(() => {
-    if (!pages[currentPage] || !displayCanvasRef.current) return;
-    const src = pages[currentPage];
-    const dest = displayCanvasRef.current;
-    dest.width = src.width;
-    dest.height = src.height;
-    const ctx = dest.getContext("2d")!;
-    ctx.drawImage(src, 0, 0);
-  }, [pages, currentPage]);
+    if (pageCanvases.length === 0) return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        let maxRatio = 0;
+        let maxIndex = 0;
+        entries.forEach((entry) => {
+          const idx = Number(entry.target.getAttribute("data-page-index"));
+          if (entry.intersectionRatio > maxRatio) {
+            maxRatio = entry.intersectionRatio;
+            maxIndex = idx;
+          }
+        });
+        if (maxRatio > 0) setCurrentVisiblePage(maxIndex);
+      },
+      { root: scrollContainerRef.current, threshold: [0, 0.25, 0.5, 0.75, 1] }
+    );
 
-  // When sigMode enabled and user clicks canvas, open pad
-  const handleCanvasClick = useCallback((e: React.MouseEvent<HTMLCanvasElement>) => {
-    if (!sigMode || !displayCanvasRef.current) return;
-    // Don't open pad if clicking on an existing sig
-    setShowSigPad(true);
-  }, [sigMode]);
+    pageRefs.current.forEach((el) => {
+      if (el) observer.observe(el);
+    });
+
+    return () => observer.disconnect();
+  }, [pageCanvases]);
 
   const handleSigSave = (dataUrl: string, saveForLater: boolean) => {
-    // Place signature at center of current view
+    // Place at center of visible viewport
+    const container = scrollContainerRef.current;
+    const targetPage = currentVisiblePage;
+
     const newSig: PlacedSignature = {
       id: `sig-${++sigIdCounter}`,
-      pageIndex: currentPage,
+      pageIndex: targetPage,
       x: 50,
       y: 50,
       width: 180,
       height: 72,
       dataUrl,
     };
+
+    // Adjust y to be at center of visible area within the page
+    if (container && pageRefs.current[targetPage]) {
+      const pageEl = pageRefs.current[targetPage]!;
+      const pageRect = pageEl.getBoundingClientRect();
+      const containerRect = container.getBoundingClientRect();
+      const visibleTop = Math.max(containerRect.top, pageRect.top);
+      const visibleBottom = Math.min(containerRect.bottom, pageRect.bottom);
+      const visibleCenterY = (visibleTop + visibleBottom) / 2;
+      const relY = ((visibleCenterY - pageRect.top) / pageRect.height) * 100;
+      newSig.y = Math.max(5, Math.min(95, relY));
+    }
+
     setPlacedSignatures((prev) => [...prev, newSig]);
     setSelectedSigId(newSig.id);
     setShowSigPad(false);
@@ -143,15 +170,16 @@ export function DocumentViewer({
     if (selectedSigId === id) setSelectedSigId(null);
   };
 
-  // Drag handlers
-  const handleMouseDown = (e: React.MouseEvent, sig: PlacedSignature) => {
+  // Drag handlers - scoped to page
+  const handleMouseDown = (e: React.MouseEvent, sig: PlacedSignature, pageEl: HTMLDivElement | null) => {
     e.stopPropagation();
     e.preventDefault();
     setSelectedSigId(sig.id);
-    const rect = docAreaRef.current?.getBoundingClientRect();
-    if (!rect) return;
+    if (!pageEl) return;
+    const rect = pageEl.getBoundingClientRect();
     setDragging({
       id: sig.id,
+      pageIndex: sig.pageIndex,
       offsetX: e.clientX - (rect.left + (sig.x / 100) * rect.width),
       offsetY: e.clientY - (rect.top + (sig.y / 100) * rect.height),
     });
@@ -167,17 +195,16 @@ export function DocumentViewer({
     if (!dragging && !resizing) return;
 
     const handleMove = (e: MouseEvent) => {
-      const rect = docAreaRef.current?.getBoundingClientRect();
-      if (!rect) return;
-
       if (dragging) {
+        const pageEl = pageRefs.current[dragging.pageIndex];
+        if (!pageEl) return;
+        const rect = pageEl.getBoundingClientRect();
         const newX = ((e.clientX - dragging.offsetX - rect.left) / rect.width) * 100;
         const newY = ((e.clientY - dragging.offsetY - rect.top) / rect.height) * 100;
         setPlacedSignatures((prev) =>
           prev.map((s) => s.id === dragging.id ? { ...s, x: Math.max(0, Math.min(100, newX)), y: Math.max(0, Math.min(100, newY)) } : s)
         );
       }
-
       if (resizing) {
         const dx = e.clientX - resizing.startX;
         const dy = e.clientY - resizing.startY;
@@ -200,15 +227,16 @@ export function DocumentViewer({
     };
   }, [dragging, resizing]);
 
-  // Touch handlers for mobile drag
-  const handleTouchStart = (e: React.TouchEvent, sig: PlacedSignature) => {
+  // Touch drag
+  const handleTouchStart = (e: React.TouchEvent, sig: PlacedSignature, pageEl: HTMLDivElement | null) => {
     e.stopPropagation();
     setSelectedSigId(sig.id);
-    const rect = docAreaRef.current?.getBoundingClientRect();
-    if (!rect) return;
+    if (!pageEl) return;
+    const rect = pageEl.getBoundingClientRect();
     const touch = e.touches[0];
     setDragging({
       id: sig.id,
+      pageIndex: sig.pageIndex,
       offsetX: touch.clientX - (rect.left + (sig.x / 100) * rect.width),
       offsetY: touch.clientY - (rect.top + (sig.y / 100) * rect.height),
     });
@@ -217,8 +245,9 @@ export function DocumentViewer({
   useEffect(() => {
     if (!dragging) return;
     const handleTouchMove = (e: TouchEvent) => {
-      const rect = docAreaRef.current?.getBoundingClientRect();
-      if (!rect) return;
+      const pageEl = pageRefs.current[dragging.pageIndex];
+      if (!pageEl) return;
+      const rect = pageEl.getBoundingClientRect();
       const touch = e.touches[0];
       const newX = ((touch.clientX - dragging.offsetX - rect.left) / rect.width) * 100;
       const newY = ((touch.clientY - dragging.offsetY - rect.top) / rect.height) * 100;
@@ -235,13 +264,18 @@ export function DocumentViewer({
     };
   }, [dragging]);
 
-  const nextPage = () => setCurrentPage((p) => Math.min(p + 1, totalPages - 1));
-  const prevPage = () => setCurrentPage((p) => Math.max(p - 1, 0));
   const zoomIn = () => setZoom((z) => Math.min(z + 0.25, 3));
   const zoomOut = () => setZoom((z) => Math.max(z - 0.25, 0.5));
 
-  const currentPageSigs = placedSignatures.filter((s) => s.pageIndex === currentPage);
   const hasUnconfirmed = placedSignatures.length > 0;
+
+  // Group existing signatures by page
+  const existingSigsByPage = (pageIndex: number) =>
+    existingSignatures.filter((s) => (s.position_page ?? 0) === pageIndex);
+
+  // Group new signatures by page
+  const newSigsByPage = (pageIndex: number) =>
+    placedSignatures.filter((s) => s.pageIndex === pageIndex);
 
   return (
     <Dialog open={open} onOpenChange={(v) => !v && onClose()}>
@@ -254,7 +288,7 @@ export function DocumentViewer({
             <h3 className="font-semibold text-foreground truncate text-sm">{fileName}</h3>
             {isPdf && totalPages > 0 && (
               <span className="text-xs text-muted-foreground whitespace-nowrap">
-                Page {currentPage + 1} of {totalPages}
+                Page {currentVisiblePage + 1} of {totalPages}
               </span>
             )}
           </div>
@@ -264,9 +298,6 @@ export function DocumentViewer({
                 <Button variant="ghost" size="icon" className="h-8 w-8" onClick={zoomOut}><ZoomOut className="h-4 w-4" /></Button>
                 <span className="text-xs text-muted-foreground w-12 text-center">{Math.round(zoom * 100)}%</span>
                 <Button variant="ghost" size="icon" className="h-8 w-8" onClick={zoomIn}><ZoomIn className="h-4 w-4" /></Button>
-                <div className="w-px h-5 bg-border mx-1" />
-                <Button variant="ghost" size="icon" className="h-8 w-8" onClick={prevPage} disabled={currentPage === 0}><ChevronLeft className="h-4 w-4" /></Button>
-                <Button variant="ghost" size="icon" className="h-8 w-8" onClick={nextPage} disabled={currentPage >= totalPages - 1}><ChevronRight className="h-4 w-4" /></Button>
                 <div className="w-px h-5 bg-border mx-1" />
               </>
             )}
@@ -307,8 +338,12 @@ export function DocumentViewer({
           </div>
         </div>
 
-        {/* Document area */}
-        <div ref={containerRef} className="flex-1 overflow-auto bg-muted/30 flex items-start justify-center p-4" onClick={() => setSelectedSigId(null)}>
+        {/* Document area - continuous scroll */}
+        <div
+          ref={scrollContainerRef}
+          className="flex-1 overflow-auto bg-muted/30 flex flex-col items-center py-4 gap-4"
+          onClick={() => setSelectedSigId(null)}
+        >
           {loading && (
             <div className="flex items-center justify-center h-full">
               <Loader2 className="h-8 w-8 animate-spin text-primary" />
@@ -329,20 +364,15 @@ export function DocumentViewer({
                 className="w-full h-full rounded bg-white border-0"
                 title={fileName}
               />
-              {/* Overlay for Word doc signing */}
               {sigMode && (
-                <div
-                  ref={docAreaRef}
-                  className="absolute inset-0 z-10"
-                  style={{ cursor: "default" }}
-                >
-                  {currentPageSigs.map((sig) => (
+                <div className="absolute inset-0 z-10">
+                  {newSigsByPage(0).map((sig) => (
                     <DraggableSignature
                       key={sig.id}
                       sig={sig}
                       selected={selectedSigId === sig.id}
-                      onMouseDown={(e) => handleMouseDown(e, sig)}
-                      onTouchStart={(e) => handleTouchStart(e, sig)}
+                      onMouseDown={(e) => handleMouseDown(e, sig, null)}
+                      onTouchStart={(e) => handleTouchStart(e, sig, null)}
                       onResizeDown={(e) => handleResizeDown(e, sig)}
                       onRemove={() => removeSig(sig.id)}
                     />
@@ -352,40 +382,71 @@ export function DocumentViewer({
             </div>
           )}
 
-          {/* PDF viewer */}
-          {!loading && !error && isPdf && pages.length > 0 && (
+          {/* PDF viewer - continuous scroll - all pages stacked */}
+          {!loading && !error && isPdf && pageCanvases.map((canvas, pageIndex) => (
             <div
-              ref={docAreaRef}
-              className="relative inline-block shadow-lg"
-              style={{ cursor: sigMode && !dragging ? "default" : "default" }}
+              key={pageIndex}
+              ref={(el) => { pageRefs.current[pageIndex] = el; }}
+              data-page-index={pageIndex}
+              className="relative shadow-lg flex-shrink-0"
+              style={{ cursor: "default" }}
               onClick={(e) => e.stopPropagation()}
             >
-              <canvas
-                ref={displayCanvasRef}
-                onClick={handleCanvasClick}
-                style={{
-                  width: `${(pages[currentPage]?.width || 800) / 2 * zoom}px`,
-                  height: `${(pages[currentPage]?.height || 1100) / 2 * zoom}px`,
-                }}
-                className="bg-white rounded"
-              />
-              {/* Placed signatures on current page */}
-              {currentPageSigs.map((sig) => (
+              <PageCanvas canvas={canvas} zoom={zoom} />
+
+              {/* Existing (saved) signatures - non-editable overlay */}
+              {existingSigsByPage(pageIndex).map((sig) => (
+                <div
+                  key={sig.id}
+                  className="absolute pointer-events-none"
+                  style={{
+                    left: `${sig.position_x ?? 50}%`,
+                    top: `${sig.position_y ?? 50}%`,
+                    transform: "translate(-50%, -50%)",
+                    width: `${(sig.width ?? 150) * zoom}px`,
+                    height: `${(sig.height ?? 60) * zoom}px`,
+                    opacity: 0.85,
+                  }}
+                >
+                  <img
+                    src={sig.signature_data}
+                    alt={`Signed by ${sig.signer_name}`}
+                    className="w-full h-full object-contain"
+                    draggable={false}
+                  />
+                  <div className="absolute -bottom-5 left-1/2 -translate-x-1/2 whitespace-nowrap">
+                    <span className="text-[10px] bg-emerald-100 text-emerald-700 px-1.5 py-0.5 rounded-full font-medium">
+                      {sig.signer_name}
+                    </span>
+                  </div>
+                </div>
+              ))}
+
+              {/* New (draggable) signatures on this page */}
+              {newSigsByPage(pageIndex).map((sig) => (
                 <DraggableSignature
                   key={sig.id}
                   sig={sig}
                   selected={selectedSigId === sig.id}
-                  onMouseDown={(e) => handleMouseDown(e, sig)}
-                  onTouchStart={(e) => handleTouchStart(e, sig)}
+                  zoom={zoom}
+                  onMouseDown={(e) => handleMouseDown(e, sig, pageRefs.current[pageIndex])}
+                  onTouchStart={(e) => handleTouchStart(e, sig, pageRefs.current[pageIndex])}
                   onResizeDown={(e) => handleResizeDown(e, sig)}
                   onRemove={() => removeSig(sig.id)}
                 />
               ))}
+
+              {/* Sign mode border indicator */}
               {sigMode && (
                 <div className="absolute inset-0 border-2 border-dashed border-amber-400 rounded pointer-events-none" />
               )}
+
+              {/* Page number label */}
+              <div className="absolute bottom-2 right-3 bg-background/80 text-muted-foreground text-[10px] px-2 py-0.5 rounded-full">
+                Page {pageIndex + 1}
+              </div>
             </div>
-          )}
+          ))}
         </div>
 
         {signing && (
@@ -414,12 +475,38 @@ export function DocumentViewer({
   );
 }
 
+// Renders an offscreen canvas onto a visible canvas element
+function PageCanvas({ canvas, zoom }: { canvas: HTMLCanvasElement; zoom: number }) {
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+
+  useEffect(() => {
+    if (!canvasRef.current) return;
+    const dest = canvasRef.current;
+    dest.width = canvas.width;
+    dest.height = canvas.height;
+    const ctx = dest.getContext("2d")!;
+    ctx.drawImage(canvas, 0, 0);
+  }, [canvas]);
+
+  return (
+    <canvas
+      ref={canvasRef}
+      style={{
+        width: `${(canvas.width / 2) * zoom}px`,
+        height: `${(canvas.height / 2) * zoom}px`,
+      }}
+      className="bg-white rounded block"
+    />
+  );
+}
+
 // Draggable signature overlay component
 function DraggableSignature({
-  sig, selected, onMouseDown, onTouchStart, onResizeDown, onRemove,
+  sig, selected, zoom = 1, onMouseDown, onTouchStart, onResizeDown, onRemove,
 }: {
   sig: PlacedSignature;
   selected: boolean;
+  zoom?: number;
   onMouseDown: (e: React.MouseEvent) => void;
   onTouchStart: (e: React.TouchEvent) => void;
   onResizeDown: (e: React.MouseEvent) => void;
@@ -432,8 +519,8 @@ function DraggableSignature({
         left: `${sig.x}%`,
         top: `${sig.y}%`,
         transform: "translate(-50%, -50%)",
-        width: `${sig.width}px`,
-        height: `${sig.height}px`,
+        width: `${sig.width * zoom}px`,
+        height: `${sig.height * zoom}px`,
         zIndex: selected ? 20 : 10,
       }}
       onMouseDown={onMouseDown}

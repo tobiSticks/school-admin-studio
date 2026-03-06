@@ -120,6 +120,7 @@ export function DocumentCard({ doc, currentUserId, onSign, onDelete, onDownload,
         savedSignatures={savedSignatures}
         onSaveSignature={onSaveSignature}
         onDeleteSavedSignature={onDeleteSavedSignature}
+        existingSignatures={doc.signatures || []}
       />
     </>
   );

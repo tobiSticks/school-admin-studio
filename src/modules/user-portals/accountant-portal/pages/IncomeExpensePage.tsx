@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useAccountantPortal } from '../contexts/AccountantPortalContext';
+import { useTransactions } from '../hooks/useAccountingData';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -8,22 +8,22 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ArrowUpCircle, ArrowDownCircle, Plus, Search } from 'lucide-react';
 import { formatCurrency } from '@/lib/currency';
+import { RecordIncomeExpenseDialog } from '../components/RecordIncomeExpenseDialog';
 
 export default function IncomeExpensePage() {
-  const { incomeExpenses } = useAccountantPortal();
+  const { data: transactions = [] } = useTransactions();
   const [search, setSearch] = useState('');
-  const [filterType, setFilterType] = useState<string>('all');
   const [activeTab, setActiveTab] = useState('all');
+  const [showDialog, setShowDialog] = useState(false);
 
-  const filtered = incomeExpenses.filter(r => {
+  const filtered = transactions.filter(r => {
     const matchSearch = r.description.toLowerCase().includes(search.toLowerCase()) || r.category.toLowerCase().includes(search.toLowerCase());
-    const matchType = filterType === 'all' || r.type === filterType;
     const matchTab = activeTab === 'all' || r.type === activeTab;
-    return matchSearch && matchType && matchTab;
+    return matchSearch && matchTab;
   });
 
-  const totalIncome = incomeExpenses.filter(r => r.type === 'income').reduce((s, r) => s + r.amount, 0);
-  const totalExpense = incomeExpenses.filter(r => r.type === 'expense').reduce((s, r) => s + r.amount, 0);
+  const totalIncome = transactions.filter(r => r.type === 'income').reduce((s, r) => s + Number(r.amount), 0);
+  const totalExpense = transactions.filter(r => r.type === 'expense').reduce((s, r) => s + Number(r.amount), 0);
 
   return (
     <div className="space-y-6 sm:space-y-8">
@@ -37,7 +37,7 @@ export default function IncomeExpensePage() {
           </h1>
           <p className="text-muted-foreground mt-1.5 text-sm sm:text-base ml-[52px] sm:ml-[60px]">Categorized revenue and expenditure management</p>
         </div>
-        <Button className="shadow-[0_2px_8px_hsl(var(--primary)/0.25)] hover:shadow-[0_4px_16px_hsl(var(--primary)/0.35)] transition-shadow">
+        <Button onClick={() => setShowDialog(true)} className="shadow-[0_2px_8px_hsl(var(--primary)/0.25)] hover:shadow-[0_4px_16px_hsl(var(--primary)/0.35)] transition-shadow">
           <Plus className="mr-2 h-4 w-4" /> Record Entry
         </Button>
       </div>
@@ -87,6 +87,9 @@ export default function IncomeExpensePage() {
                     </TableRow>
                   </TableHeader>
                   <TableBody>
+                    {filtered.length === 0 && (
+                      <TableRow><TableCell colSpan={7} className="text-center text-muted-foreground py-8">No transactions found. Click "Record Entry" to add one.</TableCell></TableRow>
+                    )}
                     {filtered.map(record => (
                       <TableRow key={record.id} className="hover:bg-muted/20 transition-colors">
                         <TableCell className="text-xs sm:text-sm whitespace-nowrap">{record.date}</TableCell>
@@ -100,7 +103,7 @@ export default function IncomeExpensePage() {
                         <TableCell className="max-w-[200px] truncate text-sm hidden md:table-cell">{record.description}</TableCell>
                         <TableCell className="text-muted-foreground text-xs hidden lg:table-cell">{record.accountName}</TableCell>
                         <TableCell className={`text-right font-semibold text-sm ${record.type === 'income' ? 'text-emerald-600' : 'text-red-500'}`}>
-                          {record.type === 'income' ? '+' : '-'}{formatCurrency(record.amount)}
+                          {record.type === 'income' ? '+' : '-'}{formatCurrency(Number(record.amount))}
                         </TableCell>
                         <TableCell>
                           <Badge variant={record.status === 'approved' ? 'default' : record.status === 'pending' ? 'secondary' : 'destructive'} className="text-[10px] sm:text-xs">
@@ -116,6 +119,8 @@ export default function IncomeExpensePage() {
           </Card>
         </TabsContent>
       </Tabs>
+
+      <RecordIncomeExpenseDialog open={showDialog} onOpenChange={setShowDialog} />
     </div>
   );
 }

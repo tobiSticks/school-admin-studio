@@ -1,4 +1,5 @@
-import { useAccountantPortal } from '../contexts/AccountantPortalContext';
+import { useState } from 'react';
+import { useAccountingDashboardStats, useTransactions, useChartOfAccounts } from '../hooks/useAccountingData';
 import { StatCard } from '../../shared/components/StatCard';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -9,7 +10,9 @@ import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContaine
 const COLORS = ['hsl(var(--primary))', 'hsl(var(--destructive))', 'hsl(var(--muted-foreground))', 'hsl(142 76% 36%)'];
 
 export default function AccountantPortalDashboard() {
-  const { stats, transactions, chartOfAccounts } = useAccountantPortal();
+  const stats = useAccountingDashboardStats();
+  const { data: transactions = [] } = useTransactions();
+  const { data: chartOfAccounts = [] } = useChartOfAccounts();
 
   const revenueVsExpense = [
     { name: 'Revenue', amount: stats.monthlyRevenue },
@@ -19,12 +22,11 @@ export default function AccountantPortalDashboard() {
 
   const accountTypeData = ['asset', 'liability', 'equity', 'revenue', 'expense'].map(type => ({
     name: type.charAt(0).toUpperCase() + type.slice(1),
-    value: chartOfAccounts.filter(a => a.type === type).reduce((sum, a) => sum + a.balance, 0),
+    value: chartOfAccounts.filter(a => a.type === type).reduce((sum, a) => sum + Number(a.balance), 0),
   }));
 
   return (
     <div className="space-y-6 sm:space-y-8">
-      {/* Page Header */}
       <div className="relative">
         <div className="absolute inset-0 bg-gradient-to-r from-primary/5 via-accent/3 to-transparent rounded-2xl -z-10" />
         <div className="py-4 sm:py-6 px-1">
@@ -38,7 +40,6 @@ export default function AccountantPortalDashboard() {
         </div>
       </div>
 
-      {/* Primary Stats Row */}
       <div className="grid gap-3 sm:gap-4 grid-cols-2 lg:grid-cols-4">
         <StatCard title="Today's Transactions" value={stats.todayTransactions} icon={Calculator} />
         <StatCard title="Monthly Revenue" value={formatCurrency(stats.monthlyRevenue)} icon={TrendingUp} />
@@ -46,7 +47,6 @@ export default function AccountantPortalDashboard() {
         <StatCard title="Net Income" value={formatCurrency(stats.netIncome)} icon={Wallet} />
       </div>
 
-      {/* Secondary Stats Row */}
       <div className="grid gap-3 sm:gap-4 grid-cols-2 lg:grid-cols-4">
         <StatCard title="Total Assets" value={formatCurrency(stats.totalAssets)} icon={Landmark} />
         <StatCard title="Total Liabilities" value={formatCurrency(stats.totalLiabilities)} icon={AlertCircle} />
@@ -54,12 +54,11 @@ export default function AccountantPortalDashboard() {
         <StatCard title="Pending Reconciliation" value={stats.pendingReconciliation} icon={PiggyBank} />
       </div>
 
-      {/* Charts */}
       <div className="grid gap-4 sm:gap-6 lg:grid-cols-2">
         <Card className="border-border/50 bg-card/80 backdrop-blur-sm overflow-hidden">
           <CardHeader className="pb-2">
             <CardTitle className="text-base sm:text-lg font-semibold">Revenue vs Expenses</CardTitle>
-            <CardDescription className="text-xs sm:text-sm">Monthly financial summary</CardDescription>
+            <CardDescription className="text-xs sm:text-sm">Financial summary</CardDescription>
           </CardHeader>
           <CardContent className="pb-4">
             <ResponsiveContainer width="100%" height={280}>
@@ -93,7 +92,6 @@ export default function AccountantPortalDashboard() {
         </Card>
       </div>
 
-      {/* Recent Transactions */}
       <Card className="border-border/50 bg-card/80 backdrop-blur-sm overflow-hidden">
         <CardHeader>
           <CardTitle className="text-base sm:text-lg font-semibold">Recent Transactions</CardTitle>
@@ -101,6 +99,9 @@ export default function AccountantPortalDashboard() {
         </CardHeader>
         <CardContent>
           <div className="space-y-2.5 sm:space-y-3">
+            {transactions.length === 0 && (
+              <p className="text-sm text-muted-foreground text-center py-8">No transactions recorded yet. Use the Income & Expense page to get started.</p>
+            )}
             {transactions.slice(0, 5).map((txn) => (
               <div key={txn.id} className="group flex flex-col sm:flex-row sm:items-center justify-between p-3 sm:p-4 border border-border/40 rounded-xl bg-background/50 hover:bg-muted/30 hover:border-primary/15 transition-all duration-300 gap-2 sm:gap-4">
                 <div className="flex-1 min-w-0">
@@ -109,11 +110,11 @@ export default function AccountantPortalDashboard() {
                     <Badge variant="outline" className="text-[10px] sm:text-xs">{txn.status}</Badge>
                   </div>
                   <h4 className="font-semibold text-sm sm:text-base truncate">{txn.description}</h4>
-                  <p className="text-[11px] sm:text-xs text-muted-foreground truncate">{txn.category} • {txn.paymentMethod} • Ref: {txn.reference}</p>
+                  <p className="text-[11px] sm:text-xs text-muted-foreground truncate">{txn.category} • {txn.payment_method} • Ref: {txn.reference}</p>
                 </div>
                 <div className="text-left sm:text-right shrink-0">
                   <p className={`text-base sm:text-lg font-bold ${txn.type === 'income' ? 'text-emerald-600' : 'text-red-500'}`}>
-                    {txn.type === 'income' ? '+' : '-'}{formatCurrency(txn.amount)}
+                    {txn.type === 'income' ? '+' : '-'}{formatCurrency(Number(txn.amount))}
                   </p>
                   <p className="text-[10px] sm:text-xs text-muted-foreground">{txn.date}</p>
                 </div>

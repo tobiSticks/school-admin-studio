@@ -1,23 +1,42 @@
 import { useState } from 'react';
-import { useAccountantPortal } from '../contexts/AccountantPortalContext';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Shield, Search } from 'lucide-react';
+import { useQuery } from '@tanstack/react-query';
+import { supabase } from '@/integrations/supabase/client';
 
 export default function AuditTrailPage() {
-  const { auditLog } = useAccountantPortal();
   const [search, setSearch] = useState('');
-  const [filterModule, setFilterModule] = useState('all');
+  const [filterCategory, setFilterCategory] = useState('all');
 
-  const modules = [...new Set(auditLog.map(a => a.module))];
+  // Use the existing user_activity_logs table for audit trail
+  const { data: auditLog = [] } = useQuery({
+    queryKey: ['accounting-audit-trail'],
+    queryFn: async () => {
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) return [];
+      const { data: schoolId } = await supabase.rpc('get_user_school_id', { _user_id: user.id });
+      if (!schoolId) return [];
+      const { data, error } = await supabase
+        .from('user_activity_logs')
+        .select('*')
+        .eq('school_id', schoolId)
+        .order('performed_at', { ascending: false })
+        .limit(100);
+      if (error) throw error;
+      return data || [];
+    },
+  });
+
+  const categories = [...new Set(auditLog.map(a => a.action_category))];
 
   const filtered = auditLog.filter(entry => {
-    const matchSearch = entry.action.toLowerCase().includes(search.toLowerCase()) || entry.details.toLowerCase().includes(search.toLowerCase()) || entry.user.toLowerCase().includes(search.toLowerCase());
-    const matchModule = filterModule === 'all' || entry.module === filterModule;
-    return matchSearch && matchModule;
+    const matchSearch = entry.action.toLowerCase().includes(search.toLowerCase()) || entry.user_name.toLowerCase().includes(search.toLowerCase());
+    const matchCategory = filterCategory === 'all' || entry.action_category === filterCategory;
+    return matchSearch && matchCategory;
   });
 
   return (
@@ -29,7 +48,7 @@ export default function AuditTrailPage() {
           </div>
           Audit Trail
         </h1>
-        <p className="text-muted-foreground mt-1.5 text-sm sm:text-base ml-[52px] sm:ml-[60px]">Full activity logs and role-based access control</p>
+        <p className="text-muted-foreground mt-1.5 text-sm sm:text-base ml-[52px] sm:ml-[60px]">Full activity logs and tracking</p>
       </div>
 
       <div className="flex flex-col sm:flex-row gap-3 sm:gap-4">
@@ -37,13 +56,13 @@ export default function AuditTrailPage() {
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
           <Input placeholder="Search audit logs..." value={search} onChange={e => setSearch(e.target.value)} className="pl-9 bg-card/60 border-border/50 focus:border-primary/40" />
         </div>
-        <Select value={filterModule} onValueChange={setFilterModule}>
+        <Select value={filterCategory} onValueChange={setFilterCategory}>
           <SelectTrigger className="w-full sm:w-[200px] bg-card/60 border-border/50">
-            <SelectValue placeholder="Filter by module" />
+            <SelectValue placeholder="Filter by category" />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="all">All Modules</SelectItem>
-            {modules.map(m => <SelectItem key={m} value={m}>{m}</SelectItem>)}
+            <SelectItem value="all">All Categories</SelectItem>
+            {categories.map(m => <SelectItem key={m} value={m}>{m}</SelectItem>)}
           </SelectContent>
         </Select>
       </div>
@@ -61,22 +80,25 @@ export default function AuditTrailPage() {
                   <TableHead className="text-xs font-semibold uppercase tracking-wider">Timestamp</TableHead>
                   <TableHead className="text-xs font-semibold uppercase tracking-wider">User</TableHead>
                   <TableHead className="text-xs font-semibold uppercase tracking-wider">Action</TableHead>
-                  <TableHead className="text-xs font-semibold uppercase tracking-wider hidden sm:table-cell">Module</TableHead>
-                  <TableHead className="text-xs font-semibold uppercase tracking-wider hidden md:table-cell">Details</TableHead>
+                  <TableHead className="text-xs font-semibold uppercase tracking-wider hidden sm:table-cell">Category</TableHead>
+                  <TableHead className="text-xs font-semibold uppercase tracking-wider hidden md:table-cell">Portal</TableHead>
                   <TableHead className="text-xs font-semibold uppercase tracking-wider hidden lg:table-cell">IP Address</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
+                {filtered.length === 0 && (
+                  <TableRow><TableCell colSpan={6} className="text-center text-muted-foreground py-8">No audit logs found.</TableCell></TableRow>
+                )}
                 {filtered.map(entry => (
                   <TableRow key={entry.id} className="hover:bg-muted/20 transition-colors">
                     <TableCell className="text-xs whitespace-nowrap">
-                      {new Date(entry.timestamp).toLocaleDateString()} {new Date(entry.timestamp).toLocaleTimeString()}
+                      {new Date(entry.performed_at).toLocaleDateString()} {new Date(entry.performed_at).toLocaleTimeString()}
                     </TableCell>
-                    <TableCell className="font-medium text-sm">{entry.user}</TableCell>
+                    <TableCell className="font-medium text-sm">{entry.user_name}</TableCell>
                     <TableCell><Badge variant="outline" className="text-[10px] sm:text-xs">{entry.action}</Badge></TableCell>
-                    <TableCell className="hidden sm:table-cell"><Badge variant="secondary" className="text-[10px] sm:text-xs">{entry.module}</Badge></TableCell>
-                    <TableCell className="max-w-[250px] truncate text-muted-foreground text-xs hidden md:table-cell">{entry.details}</TableCell>
-                    <TableCell className="font-mono text-xs text-muted-foreground hidden lg:table-cell">{entry.ipAddress}</TableCell>
+                    <TableCell className="hidden sm:table-cell"><Badge variant="secondary" className="text-[10px] sm:text-xs">{entry.action_category}</Badge></TableCell>
+                    <TableCell className="text-muted-foreground text-xs hidden md:table-cell">{entry.portal || '—'}</TableCell>
+                    <TableCell className="font-mono text-xs text-muted-foreground hidden lg:table-cell">{entry.ip_address || '—'}</TableCell>
                   </TableRow>
                 ))}
               </TableBody>

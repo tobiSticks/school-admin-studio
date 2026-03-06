@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useAccountantPortal } from '../contexts/AccountantPortalContext';
+import { useChartOfAccounts, useAllJournalEntriesWithLines } from '../hooks/useAccountingData';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -8,22 +8,33 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { BookOpen, Plus, Search, Filter } from 'lucide-react';
 import { formatCurrency } from '@/lib/currency';
+import { CreateJournalEntryDialog } from '../components/CreateJournalEntryDialog';
 
 export default function GeneralLedgerPage() {
-  const { chartOfAccounts, journalEntries, trialBalance } = useAccountantPortal();
+  const { data: chartOfAccounts = [] } = useChartOfAccounts();
+  const { data: journalEntries = [] } = useAllJournalEntriesWithLines();
   const [search, setSearch] = useState('');
   const [activeTab, setActiveTab] = useState('accounts');
+  const [showJournalDialog, setShowJournalDialog] = useState(false);
 
   const filteredAccounts = chartOfAccounts.filter(a =>
     a.name.toLowerCase().includes(search.toLowerCase()) || a.code.includes(search)
   );
 
-  const typeColors: Record<string, string> = {
-    asset: 'default', liability: 'destructive', equity: 'secondary', revenue: 'default', expense: 'destructive'
-  };
+  // Compute trial balance from chart of accounts
+  const trialBalance = chartOfAccounts.filter(a => a.is_active && Number(a.balance) !== 0).map(a => ({
+    accountCode: a.code,
+    accountName: a.name,
+    debit: ['asset', 'expense'].includes(a.type) ? Number(a.balance) : 0,
+    credit: ['liability', 'equity', 'revenue'].includes(a.type) ? Number(a.balance) : 0,
+  }));
 
   const totalDebits = trialBalance.reduce((s, r) => s + r.debit, 0);
   const totalCredits = trialBalance.reduce((s, r) => s + r.credit, 0);
+
+  const typeColors: Record<string, string> = {
+    asset: 'default', liability: 'destructive', equity: 'secondary', revenue: 'default', expense: 'destructive'
+  };
 
   return (
     <div className="space-y-6 sm:space-y-8">
@@ -38,7 +49,7 @@ export default function GeneralLedgerPage() {
           </h1>
           <p className="text-muted-foreground mt-1.5 text-sm sm:text-base ml-[52px] sm:ml-[60px]">Chart of accounts, journal entries & trial balance</p>
         </div>
-        <Button className="shadow-[0_2px_8px_hsl(var(--primary)/0.25)] hover:shadow-[0_4px_16px_hsl(var(--primary)/0.35)] transition-shadow">
+        <Button onClick={() => setShowJournalDialog(true)} className="shadow-[0_2px_8px_hsl(var(--primary)/0.25)] hover:shadow-[0_4px_16px_hsl(var(--primary)/0.35)] transition-shadow">
           <Plus className="mr-2 h-4 w-4" /> New Journal Entry
         </Button>
       </div>
@@ -72,6 +83,9 @@ export default function GeneralLedgerPage() {
                     </TableRow>
                   </TableHeader>
                   <TableBody>
+                    {filteredAccounts.length === 0 && (
+                      <TableRow><TableCell colSpan={5} className="text-center text-muted-foreground py-8">No accounts found. Add accounts via the admin panel.</TableCell></TableRow>
+                    )}
                     {filteredAccounts.map(account => (
                       <TableRow key={account.id} className="hover:bg-muted/20 transition-colors">
                         <TableCell className="font-mono text-xs sm:text-sm">{account.code}</TableCell>
@@ -79,9 +93,9 @@ export default function GeneralLedgerPage() {
                         <TableCell>
                           <Badge variant={typeColors[account.type] as any} className="text-[10px] sm:text-xs">{account.type}</Badge>
                         </TableCell>
-                        <TableCell className="text-right font-semibold text-sm">{formatCurrency(account.balance)}</TableCell>
+                        <TableCell className="text-right font-semibold text-sm">{formatCurrency(Number(account.balance))}</TableCell>
                         <TableCell>
-                          <Badge variant={account.isActive ? 'default' : 'secondary'} className="text-[10px] sm:text-xs">{account.isActive ? 'Active' : 'Inactive'}</Badge>
+                          <Badge variant={account.is_active ? 'default' : 'secondary'} className="text-[10px] sm:text-xs">{account.is_active ? 'Active' : 'Inactive'}</Badge>
                         </TableCell>
                       </TableRow>
                     ))}
@@ -93,13 +107,16 @@ export default function GeneralLedgerPage() {
         </TabsContent>
 
         <TabsContent value="journal" className="space-y-4 mt-4">
+          {journalEntries.length === 0 && (
+            <Card className="border-border/50 bg-card/80 backdrop-blur-sm"><CardContent className="py-8 text-center text-muted-foreground">No journal entries yet. Click "New Journal Entry" to create one.</CardContent></Card>
+          )}
           {journalEntries.map(entry => (
             <Card key={entry.id} className="border-border/50 bg-card/80 backdrop-blur-sm overflow-hidden hover:border-primary/15 transition-colors">
               <CardHeader className="pb-3">
                 <div className="flex flex-col sm:flex-row justify-between items-start gap-2">
                   <div>
                     <CardTitle className="text-sm sm:text-base">{entry.reference} — {entry.description}</CardTitle>
-                    <CardDescription className="text-xs mt-1">{entry.date} • By {entry.createdBy}</CardDescription>
+                    <CardDescription className="text-xs mt-1">{entry.date}</CardDescription>
                   </div>
                   <Badge variant={entry.status === 'posted' ? 'default' : entry.status === 'draft' ? 'secondary' : 'destructive'} className="text-[10px] sm:text-xs">
                     {entry.status}
@@ -118,12 +135,12 @@ export default function GeneralLedgerPage() {
                       </TableRow>
                     </TableHeader>
                     <TableBody>
-                      {entry.lines.map((line, i) => (
+                      {(entry.lines || []).map((line: any, i: number) => (
                         <TableRow key={i}>
                           <TableCell className="font-mono text-xs">{line.accountCode}</TableCell>
                           <TableCell className="text-sm">{line.accountName}</TableCell>
-                          <TableCell className="text-right text-sm">{line.debit > 0 ? formatCurrency(line.debit) : '—'}</TableCell>
-                          <TableCell className="text-right text-sm">{line.credit > 0 ? formatCurrency(line.credit) : '—'}</TableCell>
+                          <TableCell className="text-right text-sm">{Number(line.debit) > 0 ? formatCurrency(Number(line.debit)) : '—'}</TableCell>
+                          <TableCell className="text-right text-sm">{Number(line.credit) > 0 ? formatCurrency(Number(line.credit)) : '—'}</TableCell>
                         </TableRow>
                       ))}
                     </TableBody>
@@ -138,7 +155,7 @@ export default function GeneralLedgerPage() {
           <Card className="border-border/50 bg-card/80 backdrop-blur-sm overflow-hidden">
             <CardHeader>
               <CardTitle className="text-base sm:text-lg">Trial Balance</CardTitle>
-              <CardDescription className="text-xs sm:text-sm">As at January 2025</CardDescription>
+              <CardDescription className="text-xs sm:text-sm">Generated from chart of accounts</CardDescription>
             </CardHeader>
             <CardContent className="p-0">
               <div className="overflow-x-auto">
@@ -152,6 +169,9 @@ export default function GeneralLedgerPage() {
                     </TableRow>
                   </TableHeader>
                   <TableBody>
+                    {trialBalance.length === 0 && (
+                      <TableRow><TableCell colSpan={4} className="text-center text-muted-foreground py-8">No balances to display.</TableCell></TableRow>
+                    )}
                     {trialBalance.map(row => (
                       <TableRow key={row.accountCode} className="hover:bg-muted/20">
                         <TableCell className="font-mono text-xs sm:text-sm">{row.accountCode}</TableCell>
@@ -160,11 +180,13 @@ export default function GeneralLedgerPage() {
                         <TableCell className="text-right text-sm">{row.credit > 0 ? formatCurrency(row.credit) : '—'}</TableCell>
                       </TableRow>
                     ))}
-                    <TableRow className="font-bold bg-primary/5 border-t-2 border-primary/20">
-                      <TableCell colSpan={2} className="text-sm">Total</TableCell>
-                      <TableCell className="text-right text-sm">{formatCurrency(totalDebits)}</TableCell>
-                      <TableCell className="text-right text-sm">{formatCurrency(totalCredits)}</TableCell>
-                    </TableRow>
+                    {trialBalance.length > 0 && (
+                      <TableRow className="font-bold bg-primary/5 border-t-2 border-primary/20">
+                        <TableCell colSpan={2} className="text-sm">Total</TableCell>
+                        <TableCell className="text-right text-sm">{formatCurrency(totalDebits)}</TableCell>
+                        <TableCell className="text-right text-sm">{formatCurrency(totalCredits)}</TableCell>
+                      </TableRow>
+                    )}
                   </TableBody>
                 </Table>
               </div>
@@ -172,6 +194,8 @@ export default function GeneralLedgerPage() {
           </Card>
         </TabsContent>
       </Tabs>
+
+      <CreateJournalEntryDialog open={showJournalDialog} onOpenChange={setShowJournalDialog} />
     </div>
   );
 }

@@ -1,20 +1,17 @@
-import { useAccountantPortal } from '../contexts/AccountantPortalContext';
+import { useChartOfAccounts } from '../hooks/useAccountingData';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { FileText, Download } from 'lucide-react';
 import { formatCurrency } from '@/lib/currency';
-import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, LineChart, Line } from 'recharts';
+import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
 import { useState } from 'react';
+import { exportTrialBalancePDF, exportProfitLossPDF, exportBalanceSheetPDF } from '../lib/exportReports';
 
 export default function FinancialReportsPage() {
-  const { trialBalance, stats, incomeExpenses, chartOfAccounts } = useAccountantPortal();
+  const { data: chartOfAccounts = [] } = useChartOfAccounts();
   const [activeTab, setActiveTab] = useState('pnl');
-
-  const totalDebits = trialBalance.reduce((s, r) => s + r.debit, 0);
-  const totalCredits = trialBalance.reduce((s, r) => s + r.credit, 0);
 
   const revenueAccounts = chartOfAccounts.filter(a => a.type === 'revenue');
   const expenseAccounts = chartOfAccounts.filter(a => a.type === 'expense');
@@ -22,19 +19,34 @@ export default function FinancialReportsPage() {
   const liabilityAccounts = chartOfAccounts.filter(a => a.type === 'liability');
   const equityAccounts = chartOfAccounts.filter(a => a.type === 'equity');
 
-  const totalRevenue = revenueAccounts.reduce((s, a) => s + a.balance, 0);
-  const totalExpenses = expenseAccounts.reduce((s, a) => s + a.balance, 0);
-  const totalAssets = assetAccounts.reduce((s, a) => s + a.balance, 0);
-  const totalLiabilities = liabilityAccounts.reduce((s, a) => s + a.balance, 0);
-  const totalEquity = equityAccounts.reduce((s, a) => s + a.balance, 0);
+  const totalRevenue = revenueAccounts.reduce((s, a) => s + Number(a.balance), 0);
+  const totalExpenses = expenseAccounts.reduce((s, a) => s + Number(a.balance), 0);
+  const totalAssets = assetAccounts.reduce((s, a) => s + Number(a.balance), 0);
+  const totalLiabilities = liabilityAccounts.reduce((s, a) => s + Number(a.balance), 0);
+  const totalEquity = equityAccounts.reduce((s, a) => s + Number(a.balance), 0);
+
+  const trialBalance = chartOfAccounts.filter(a => a.is_active && Number(a.balance) !== 0).map(a => ({
+    accountCode: a.code,
+    accountName: a.name,
+    debit: ['asset', 'expense'].includes(a.type) ? Number(a.balance) : 0,
+    credit: ['liability', 'equity', 'revenue'].includes(a.type) ? Number(a.balance) : 0,
+  }));
+  const totalDebits = trialBalance.reduce((s, r) => s + r.debit, 0);
+  const totalCredits = trialBalance.reduce((s, r) => s + r.credit, 0);
 
   const cashFlowData = [
-    { month: 'Sep', inflow: 6500000, outflow: 5800000 },
-    { month: 'Oct', inflow: 7200000, outflow: 6100000 },
-    { month: 'Nov', inflow: 6800000, outflow: 6500000 },
-    { month: 'Dec', inflow: 7000000, outflow: 6900000 },
-    { month: 'Jan', inflow: 7800000, outflow: 6800000 },
+    { month: 'Sep', inflow: 0, outflow: 0 },
+    { month: 'Oct', inflow: 0, outflow: 0 },
+    { month: 'Nov', inflow: 0, outflow: 0 },
+    { month: 'Dec', inflow: 0, outflow: 0 },
+    { month: 'Jan', inflow: 0, outflow: 0 },
   ];
+
+  const handleExport = () => {
+    if (activeTab === 'trial') exportTrialBalancePDF(trialBalance, totalDebits, totalCredits);
+    else if (activeTab === 'pnl') exportProfitLossPDF(revenueAccounts, expenseAccounts, totalRevenue, totalExpenses);
+    else if (activeTab === 'balance') exportBalanceSheetPDF(assetAccounts, liabilityAccounts, equityAccounts, totalAssets, totalLiabilities, totalEquity);
+  };
 
   return (
     <div className="space-y-6 sm:space-y-8">
@@ -48,7 +60,9 @@ export default function FinancialReportsPage() {
           </h1>
           <p className="text-muted-foreground mt-1.5 text-sm sm:text-base ml-[52px] sm:ml-[60px]">P&L, Balance Sheet, Cash Flow & Trial Balance</p>
         </div>
-        <Button variant="outline" className="border-border/50"><Download className="mr-2 h-4 w-4" /> Export Reports</Button>
+        <Button variant="outline" className="border-border/50" onClick={handleExport}>
+          <Download className="mr-2 h-4 w-4" /> Export PDF
+        </Button>
       </div>
 
       <Tabs value={activeTab} onValueChange={setActiveTab}>
@@ -63,15 +77,16 @@ export default function FinancialReportsPage() {
           <Card className="border-border/50 bg-card/80 backdrop-blur-sm overflow-hidden">
             <CardHeader>
               <CardTitle className="text-base sm:text-lg">Profit & Loss Statement</CardTitle>
-              <CardDescription className="text-xs sm:text-sm">For the period ending January 2025</CardDescription>
+              <CardDescription className="text-xs sm:text-sm">Generated from chart of accounts</CardDescription>
             </CardHeader>
             <CardContent className="space-y-6">
               <div>
                 <h3 className="font-semibold text-sm sm:text-base mb-2 text-emerald-600 uppercase tracking-wide">Revenue</h3>
+                {revenueAccounts.length === 0 && <p className="text-sm text-muted-foreground">No revenue accounts.</p>}
                 {revenueAccounts.map(a => (
                   <div key={a.id} className="flex justify-between py-2 border-b border-dashed border-border/40 text-sm hover:bg-muted/10 transition-colors px-1 rounded">
                     <span>{a.name}</span>
-                    <span className="font-medium">{formatCurrency(a.balance)}</span>
+                    <span className="font-medium">{formatCurrency(Number(a.balance))}</span>
                   </div>
                 ))}
                 <div className="flex justify-between py-2.5 font-bold text-emerald-600 text-sm sm:text-base">
@@ -80,10 +95,11 @@ export default function FinancialReportsPage() {
               </div>
               <div>
                 <h3 className="font-semibold text-sm sm:text-base mb-2 text-red-500 uppercase tracking-wide">Expenses</h3>
+                {expenseAccounts.length === 0 && <p className="text-sm text-muted-foreground">No expense accounts.</p>}
                 {expenseAccounts.map(a => (
                   <div key={a.id} className="flex justify-between py-2 border-b border-dashed border-border/40 text-sm hover:bg-muted/10 transition-colors px-1 rounded">
                     <span>{a.name}</span>
-                    <span className="font-medium">{formatCurrency(a.balance)}</span>
+                    <span className="font-medium">{formatCurrency(Number(a.balance))}</span>
                   </div>
                 ))}
                 <div className="flex justify-between py-2.5 font-bold text-red-500 text-sm sm:text-base">
@@ -104,7 +120,7 @@ export default function FinancialReportsPage() {
           <Card className="border-border/50 bg-card/80 backdrop-blur-sm overflow-hidden">
             <CardHeader>
               <CardTitle className="text-base sm:text-lg">Balance Sheet</CardTitle>
-              <CardDescription className="text-xs sm:text-sm">As at January 2025</CardDescription>
+              <CardDescription className="text-xs sm:text-sm">Generated from chart of accounts</CardDescription>
             </CardHeader>
             <CardContent className="space-y-6">
               {[
@@ -114,9 +130,10 @@ export default function FinancialReportsPage() {
               ].map(section => (
                 <div key={section.title}>
                   <h3 className="font-semibold text-sm sm:text-base mb-2 text-foreground uppercase tracking-wide">{section.title}</h3>
+                  {section.accounts.length === 0 && <p className="text-sm text-muted-foreground">No {section.title.toLowerCase()} accounts.</p>}
                   {section.accounts.map(a => (
                     <div key={a.id} className="flex justify-between py-2 border-b border-dashed border-border/40 text-sm hover:bg-muted/10 transition-colors px-1 rounded">
-                      <span>{a.name}</span><span className="font-medium">{formatCurrency(a.balance)}</span>
+                      <span>{a.name}</span><span className="font-medium">{formatCurrency(Number(a.balance))}</span>
                     </div>
                   ))}
                   <div className="flex justify-between py-2.5 font-bold text-sm sm:text-base"><span>Total {section.title}</span><span>{formatCurrency(section.total)}</span></div>
@@ -164,6 +181,9 @@ export default function FinancialReportsPage() {
                     </TableRow>
                   </TableHeader>
                   <TableBody>
+                    {trialBalance.length === 0 && (
+                      <TableRow><TableCell colSpan={4} className="text-center text-muted-foreground py-8">No balances to display.</TableCell></TableRow>
+                    )}
                     {trialBalance.map(row => (
                       <TableRow key={row.accountCode} className="hover:bg-muted/20">
                         <TableCell className="font-mono text-xs sm:text-sm">{row.accountCode}</TableCell>
@@ -172,11 +192,13 @@ export default function FinancialReportsPage() {
                         <TableCell className="text-right text-sm">{row.credit > 0 ? formatCurrency(row.credit) : '—'}</TableCell>
                       </TableRow>
                     ))}
-                    <TableRow className="font-bold bg-primary/5 border-t-2 border-primary/20">
-                      <TableCell colSpan={2} className="text-sm">Total</TableCell>
-                      <TableCell className="text-right text-sm">{formatCurrency(totalDebits)}</TableCell>
-                      <TableCell className="text-right text-sm">{formatCurrency(totalCredits)}</TableCell>
-                    </TableRow>
+                    {trialBalance.length > 0 && (
+                      <TableRow className="font-bold bg-primary/5 border-t-2 border-primary/20">
+                        <TableCell colSpan={2} className="text-sm">Total</TableCell>
+                        <TableCell className="text-right text-sm">{formatCurrency(totalDebits)}</TableCell>
+                        <TableCell className="text-right text-sm">{formatCurrency(totalCredits)}</TableCell>
+                      </TableRow>
+                    )}
                   </TableBody>
                 </Table>
               </div>

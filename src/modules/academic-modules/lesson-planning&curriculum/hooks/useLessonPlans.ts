@@ -114,14 +114,14 @@ export function useLessonPlans() {
 
   const createPlan = async (formData: LessonPlanFormData, submitForApproval = false) => {
     if (!schoolId || !user?.id) return false;
-    const { error } = await supabase.from("lesson_plans").insert({
+    const { error } = await supabase.from("lesson_plans").insert([{
       school_id: schoolId,
       created_by: user.id,
       created_by_name: tenantUser?.full_name || "",
       ...formData,
       presentation_steps: formData.presentation_steps as unknown as Record<string, unknown>[],
       status: submitForApproval ? "submitted" : "draft",
-    });
+    }]);
     if (error) {
       toast({ title: "Error", description: error.message, variant: "destructive" });
       return false;

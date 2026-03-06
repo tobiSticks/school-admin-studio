@@ -1,4 +1,5 @@
-import { useAccountantPortal } from '../contexts/AccountantPortalContext';
+import { useState } from 'react';
+import { useBudgetItems } from '../hooks/useAccountingData';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -6,16 +7,18 @@ import { Progress } from "@/components/ui/progress";
 import { PieChart as PieChartIcon, Plus } from 'lucide-react';
 import { formatCurrency } from '@/lib/currency';
 import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip, Legend } from 'recharts';
+import { CreateBudgetDialog } from '../components/CreateBudgetDialog';
 
 const COLORS = ['hsl(var(--primary))', 'hsl(142 76% 36%)', 'hsl(var(--destructive))', 'hsl(45 93% 47%)', 'hsl(200 80% 50%)'];
 
 export default function BudgetManagementPage() {
-  const { budgets } = useAccountantPortal();
+  const { data: budgets = [] } = useBudgetItems();
+  const [showDialog, setShowDialog] = useState(false);
 
-  const totalAllocated = budgets.reduce((s, b) => s + b.allocatedAmount, 0);
-  const totalSpent = budgets.reduce((s, b) => s + b.spentAmount, 0);
+  const totalAllocated = budgets.reduce((s, b) => s + Number(b.allocated_amount), 0);
+  const totalSpent = budgets.reduce((s, b) => s + Number(b.spent_amount), 0);
 
-  const pieData = budgets.map(b => ({ name: b.department, value: b.spentAmount }));
+  const pieData = budgets.map(b => ({ name: b.department, value: Number(b.spent_amount) }));
 
   const statusColor = (status: string) => {
     switch (status) {
@@ -38,7 +41,7 @@ export default function BudgetManagementPage() {
           </h1>
           <p className="text-muted-foreground mt-1.5 text-sm sm:text-base ml-[52px] sm:ml-[60px]">Create and monitor budgets by department</p>
         </div>
-        <Button className="shadow-[0_2px_8px_hsl(var(--primary)/0.25)]"><Plus className="mr-2 h-4 w-4" /> New Budget</Button>
+        <Button onClick={() => setShowDialog(true)} className="shadow-[0_2px_8px_hsl(var(--primary)/0.25)]"><Plus className="mr-2 h-4 w-4" /> New Budget</Button>
       </div>
 
       <div className="grid gap-3 sm:gap-4 grid-cols-1 sm:grid-cols-3">
@@ -63,15 +66,19 @@ export default function BudgetManagementPage() {
             <CardDescription className="text-xs sm:text-sm">Spending distribution</CardDescription>
           </CardHeader>
           <CardContent>
-            <ResponsiveContainer width="100%" height={280}>
-              <PieChart>
-                <Pie data={pieData} cx="50%" cy="50%" outerRadius={90} innerRadius={40} dataKey="value" label={({ name }) => name} strokeWidth={2} stroke="hsl(var(--card))">
-                  {pieData.map((_, i) => <Cell key={i} fill={COLORS[i % COLORS.length]} />)}
-                </Pie>
-                <Tooltip formatter={(v: number) => formatCurrency(v)} contentStyle={{ borderRadius: '0.75rem', border: '1px solid hsl(var(--border))' }} />
-                <Legend />
-              </PieChart>
-            </ResponsiveContainer>
+            {pieData.length === 0 ? (
+              <p className="text-center text-muted-foreground py-12">No budgets created yet.</p>
+            ) : (
+              <ResponsiveContainer width="100%" height={280}>
+                <PieChart>
+                  <Pie data={pieData} cx="50%" cy="50%" outerRadius={90} innerRadius={40} dataKey="value" label={({ name }) => name} strokeWidth={2} stroke="hsl(var(--card))">
+                    {pieData.map((_, i) => <Cell key={i} fill={COLORS[i % COLORS.length]} />)}
+                  </Pie>
+                  <Tooltip formatter={(v: number) => formatCurrency(v)} contentStyle={{ borderRadius: '0.75rem', border: '1px solid hsl(var(--border))' }} />
+                  <Legend />
+                </PieChart>
+              </ResponsiveContainer>
+            )}
           </CardContent>
         </Card>
 
@@ -81,25 +88,28 @@ export default function BudgetManagementPage() {
             <CardDescription className="text-xs sm:text-sm">Progress by department</CardDescription>
           </CardHeader>
           <CardContent className="space-y-5">
+            {budgets.length === 0 && <p className="text-center text-muted-foreground py-8">No budget items to display.</p>}
             {budgets.map(budget => (
               <div key={budget.id} className="space-y-2 group">
                 <div className="flex justify-between items-center">
                   <span className="font-medium text-xs sm:text-sm">{budget.department}</span>
                   <div className="flex items-center gap-2">
-                    <span className="text-xs text-muted-foreground font-mono">{budget.percentUsed}%</span>
+                    <span className="text-xs text-muted-foreground font-mono">{budget.percent_used}%</span>
                     <Badge variant={statusColor(budget.status) as any} className="text-[10px] sm:text-xs">{budget.status.replace('_', ' ')}</Badge>
                   </div>
                 </div>
-                <Progress value={Math.min(budget.percentUsed, 100)} className="h-2 bg-muted/40" />
+                <Progress value={Math.min(budget.percent_used, 100)} className="h-2 bg-muted/40" />
                 <div className="flex justify-between text-[10px] sm:text-xs text-muted-foreground">
-                  <span>Spent: {formatCurrency(budget.spentAmount)}</span>
-                  <span>Budget: {formatCurrency(budget.allocatedAmount)}</span>
+                  <span>Spent: {formatCurrency(Number(budget.spent_amount))}</span>
+                  <span>Budget: {formatCurrency(Number(budget.allocated_amount))}</span>
                 </div>
               </div>
             ))}
           </CardContent>
         </Card>
       </div>
+
+      <CreateBudgetDialog open={showDialog} onOpenChange={setShowDialog} />
     </div>
   );
 }

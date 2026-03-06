@@ -103,7 +103,7 @@ export function SchemeOfWork({ topics, loading, onCreateTopic, onUpdateTopic, on
             {CLASS_LEVELS.map(c => <SelectItem key={c} value={c}>{c}</SelectItem>)}
           </SelectContent>
         </Select>
-        <Select value={filterSubject} onValueChange={setFilterSubject}>
+        <Select value={filterSubject || "all"} onValueChange={v => setFilterSubject(v === "all" ? "" : v)}>
           <SelectTrigger className="w-44"><SelectValue placeholder="All Subjects" /></SelectTrigger>
           <SelectContent>
             <SelectItem value="all">All Subjects</SelectItem>

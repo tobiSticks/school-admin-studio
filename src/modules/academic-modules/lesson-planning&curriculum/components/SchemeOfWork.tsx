@@ -21,6 +21,7 @@ interface SchemeOfWorkProps {
   onDeleteTopic: (id: string) => Promise<boolean>;
   onToggleCompleted: (id: string, completed: boolean) => Promise<boolean>;
   plans?: LessonPlan[];
+  initialOpenAdd?: boolean;
 }
 
 const emptyForm: CurriculumFormData = {

@@ -5,7 +5,11 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Card } from "@/components/ui/card";
-import { Plus, Trash2, Send, Save } from "lucide-react";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { Calendar } from "@/components/ui/calendar";
+import { Plus, Trash2, Send, Save, CalendarIcon } from "lucide-react";
+import { format } from "date-fns";
+import { cn } from "@/lib/utils";
 import {
   type LessonPlanFormData,
   type PresentationStep,
@@ -45,11 +49,14 @@ export function LessonPlanForm({ initialData, onSubmit, onCancel, isEditing }: L
     evaluation: initialData?.evaluation || "",
     assignment: initialData?.assignment || "",
     conclusion: initialData?.conclusion || "",
+    lesson_date: initialData?.lesson_date || null,
   });
   const [saving, setSaving] = useState(false);
+  const [errors, setErrors] = useState<Record<string, boolean>>({});
 
   const updateField = (field: keyof LessonPlanFormData, value: unknown) => {
     setForm(prev => ({ ...prev, [field]: value }));
+    if (errors[field]) setErrors(prev => ({ ...prev, [field]: false }));
   };
 
   const updateArrayItem = (field: "objectives" | "teaching_methods", index: number, value: string) => {
@@ -83,12 +90,25 @@ export function LessonPlanForm({ initialData, onSubmit, onCancel, isEditing }: L
     updateField("presentation_steps", form.presentation_steps.filter((_, i) => i !== index));
   };
 
+  const validate = (): boolean => {
+    const newErrors: Record<string, boolean> = {};
+    if (!form.title.trim()) newErrors.title = true;
+    if (!form.subject) newErrors.subject = true;
+    if (!form.class_level) newErrors.class_level = true;
+    if (!form.topic.trim()) newErrors.topic = true;
+    setErrors(newErrors);
+    return Object.keys(newErrors).length === 0;
+  };
+
   const handleSubmit = async (submitForApproval: boolean) => {
+    if (!validate()) return;
     setSaving(true);
     const success = await onSubmit(form, submitForApproval);
     setSaving(false);
     if (success) onCancel();
   };
+
+  const selectedDate = form.lesson_date ? new Date(form.lesson_date) : undefined;
 
   return (
     <div className="space-y-6">
@@ -98,25 +118,28 @@ export function LessonPlanForm({ initialData, onSubmit, onCancel, isEditing }: L
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div className="space-y-2">
             <Label>Lesson Title *</Label>
-            <Input value={form.title} onChange={e => updateField("title", e.target.value)} required />
+            <Input value={form.title} onChange={e => updateField("title", e.target.value)} className={cn(errors.title && "border-destructive")} />
+            {errors.title && <p className="text-xs text-destructive">Title is required</p>}
           </div>
           <div className="space-y-2">
             <Label>Subject *</Label>
             <Select value={form.subject} onValueChange={v => updateField("subject", v)}>
-              <SelectTrigger><SelectValue placeholder="Select subject" /></SelectTrigger>
+              <SelectTrigger className={cn(errors.subject && "border-destructive")}><SelectValue placeholder="Select subject" /></SelectTrigger>
               <SelectContent>
                 {NIGERIAN_SUBJECTS.map(s => <SelectItem key={s} value={s}>{s}</SelectItem>)}
               </SelectContent>
             </Select>
+            {errors.subject && <p className="text-xs text-destructive">Subject is required</p>}
           </div>
           <div className="space-y-2">
             <Label>Class Level *</Label>
             <Select value={form.class_level} onValueChange={v => updateField("class_level", v)}>
-              <SelectTrigger><SelectValue placeholder="Select class" /></SelectTrigger>
+              <SelectTrigger className={cn(errors.class_level && "border-destructive")}><SelectValue placeholder="Select class" /></SelectTrigger>
               <SelectContent>
                 {CLASS_LEVELS.map(c => <SelectItem key={c} value={c}>{c}</SelectItem>)}
               </SelectContent>
             </Select>
+            {errors.class_level && <p className="text-xs text-destructive">Class is required</p>}
           </div>
           <div className="space-y-2">
             <Label>Term *</Label>
@@ -135,11 +158,32 @@ export function LessonPlanForm({ initialData, onSubmit, onCancel, isEditing }: L
             <Label>Duration (minutes)</Label>
             <Input type="number" min={5} value={form.duration_minutes} onChange={e => updateField("duration_minutes", parseInt(e.target.value) || 40)} />
           </div>
+          <div className="space-y-2">
+            <Label>Lesson Date</Label>
+            <Popover>
+              <PopoverTrigger asChild>
+                <Button variant="outline" className={cn("w-full justify-start text-left font-normal", !selectedDate && "text-muted-foreground")}>
+                  <CalendarIcon className="mr-2 h-4 w-4" />
+                  {selectedDate ? format(selectedDate, "PPP") : "Pick a date"}
+                </Button>
+              </PopoverTrigger>
+              <PopoverContent className="w-auto p-0" align="start">
+                <Calendar
+                  mode="single"
+                  selected={selectedDate}
+                  onSelect={(date) => updateField("lesson_date", date ? format(date, "yyyy-MM-dd") : null)}
+                  initialFocus
+                  className={cn("p-3 pointer-events-auto")}
+                />
+              </PopoverContent>
+            </Popover>
+          </div>
         </div>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div className="space-y-2">
             <Label>Topic *</Label>
-            <Input value={form.topic} onChange={e => updateField("topic", e.target.value)} />
+            <Input value={form.topic} onChange={e => updateField("topic", e.target.value)} className={cn(errors.topic && "border-destructive")} />
+            {errors.topic && <p className="text-xs text-destructive">Topic is required</p>}
           </div>
           <div className="space-y-2">
             <Label>Sub-Topic</Label>

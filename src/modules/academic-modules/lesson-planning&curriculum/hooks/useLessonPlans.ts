@@ -29,6 +29,7 @@ export interface LessonPlan {
   approved_by_name: string | null;
   approved_at: string | null;
   rejection_reason: string | null;
+  lesson_date: string | null;
   created_at: string;
   updated_at: string;
 }
@@ -57,6 +58,7 @@ export interface LessonPlanFormData {
   evaluation: string;
   assignment: string;
   conclusion: string;
+  lesson_date: string | null;
 }
 
 export const CLASS_LEVELS = [
@@ -105,6 +107,7 @@ export function useLessonPlans() {
         objectives: d.objectives || [],
         teaching_methods: d.teaching_methods || [],
         presentation_steps: (d.presentation_steps as unknown as PresentationStep[]) || [],
+        lesson_date: (d as any).lesson_date || null,
       })));
     }
     setLoading(false);
@@ -121,7 +124,7 @@ export function useLessonPlans() {
       ...formData,
       presentation_steps: JSON.parse(JSON.stringify(formData.presentation_steps)),
       status: submitForApproval ? "submitted" : "draft",
-    }]);
+    } as any]);
     if (error) {
       toast({ title: "Error", description: error.message, variant: "destructive" });
       return false;
@@ -153,6 +156,40 @@ export function useLessonPlans() {
       return false;
     }
     toast({ title: "Success", description: "Lesson plan deleted" });
+    await fetchPlans();
+    return true;
+  };
+
+  const duplicatePlan = async (plan: LessonPlan) => {
+    if (!schoolId || !user?.id) return false;
+    const { error } = await supabase.from("lesson_plans").insert([{
+      school_id: schoolId,
+      created_by: user.id,
+      created_by_name: tenantUser?.full_name || "",
+      title: `${plan.title} (Copy)`,
+      subject: plan.subject,
+      class_level: plan.class_level,
+      term: plan.term,
+      week_number: plan.week_number,
+      topic: plan.topic,
+      sub_topic: plan.sub_topic,
+      duration_minutes: plan.duration_minutes,
+      objectives: plan.objectives,
+      previous_knowledge: plan.previous_knowledge,
+      teaching_aids: plan.teaching_aids,
+      teaching_methods: plan.teaching_methods,
+      presentation_steps: JSON.parse(JSON.stringify(plan.presentation_steps)),
+      evaluation: plan.evaluation,
+      assignment: plan.assignment,
+      conclusion: plan.conclusion,
+      lesson_date: plan.lesson_date,
+      status: "draft",
+    } as any]);
+    if (error) {
+      toast({ title: "Error", description: error.message, variant: "destructive" });
+      return false;
+    }
+    toast({ title: "Duplicated", description: "Lesson plan duplicated as draft" });
     await fetchPlans();
     return true;
   };
@@ -193,5 +230,5 @@ export function useLessonPlans() {
     return true;
   };
 
-  return { plans, loading, createPlan, updatePlan, deletePlan, approvePlan, rejectPlan, refetch: fetchPlans };
+  return { plans, loading, createPlan, updatePlan, deletePlan, duplicatePlan, approvePlan, rejectPlan, refetch: fetchPlans };
 }

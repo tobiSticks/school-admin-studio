@@ -643,6 +643,7 @@ export type Database = {
           duration_minutes: number
           evaluation: string
           id: string
+          lesson_date: string | null
           objectives: string[]
           presentation_steps: Json
           previous_knowledge: string
@@ -672,6 +673,7 @@ export type Database = {
           duration_minutes?: number
           evaluation?: string
           id?: string
+          lesson_date?: string | null
           objectives?: string[]
           presentation_steps?: Json
           previous_knowledge?: string
@@ -701,6 +703,7 @@ export type Database = {
           duration_minutes?: number
           evaluation?: string
           id?: string
+          lesson_date?: string | null
           objectives?: string[]
           presentation_steps?: Json
           previous_knowledge?: string

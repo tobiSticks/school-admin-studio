@@ -1,7 +1,9 @@
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, Printer, Download } from "lucide-react";
+import { jsPDF } from "jspdf";
+import autoTable from "jspdf-autotable";
 import type { LessonPlan } from "../hooks/useLessonPlans";
 
 interface LessonPlanViewProps {
@@ -16,12 +18,167 @@ const statusColors: Record<string, string> = {
   rejected: "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200",
 };
 
+function exportPDF(plan: LessonPlan) {
+  const doc = new jsPDF();
+  let y = 15;
+
+  // Title
+  doc.setFontSize(16);
+  doc.setFont("helvetica", "bold");
+  doc.text("LESSON NOTE", 105, y, { align: "center" });
+  y += 10;
+
+  // Info grid
+  doc.setFontSize(10);
+  doc.setFont("helvetica", "normal");
+  const info = [
+    ["Subject", plan.subject, "Class", plan.class_level],
+    ["Term", plan.term, "Week", String(plan.week_number)],
+    ["Topic", plan.topic, "Duration", `${plan.duration_minutes} mins`],
+    ["Sub-topic", plan.sub_topic || "—", "Date", plan.lesson_date ? new Date(plan.lesson_date).toLocaleDateString() : new Date(plan.created_at).toLocaleDateString()],
+    ["Teacher", plan.created_by_name, "Status", plan.status.toUpperCase()],
+  ];
+  autoTable(doc, {
+    startY: y,
+    body: info,
+    theme: "grid",
+    styles: { fontSize: 9, cellPadding: 3 },
+    columnStyles: { 0: { fontStyle: "bold", cellWidth: 30 }, 2: { fontStyle: "bold", cellWidth: 30 } },
+  });
+  y = (doc as any).lastAutoTable.finalY + 8;
+
+  // Objectives
+  doc.setFontSize(11);
+  doc.setFont("helvetica", "bold");
+  doc.text("BEHAVIOURAL OBJECTIVES", 14, y);
+  y += 5;
+  doc.setFont("helvetica", "normal");
+  doc.setFontSize(9);
+  doc.text("At the end of the lesson, students should be able to:", 14, y);
+  y += 5;
+  plan.objectives.filter(Boolean).forEach((obj, i) => {
+    doc.text(`${i + 1}. ${obj}`, 18, y);
+    y += 5;
+  });
+  y += 3;
+
+  // Previous Knowledge
+  if (plan.previous_knowledge) {
+    doc.setFontSize(11);
+    doc.setFont("helvetica", "bold");
+    doc.text("PREVIOUS KNOWLEDGE / ENTRY BEHAVIOUR", 14, y);
+    y += 6;
+    doc.setFont("helvetica", "normal");
+    doc.setFontSize(9);
+    const lines = doc.splitTextToSize(plan.previous_knowledge, 180);
+    doc.text(lines, 14, y);
+    y += lines.length * 5 + 3;
+  }
+
+  // Teaching Aids
+  if (plan.teaching_aids) {
+    doc.setFontSize(11);
+    doc.setFont("helvetica", "bold");
+    doc.text("INSTRUCTIONAL MATERIALS", 14, y);
+    y += 6;
+    doc.setFont("helvetica", "normal");
+    doc.setFontSize(9);
+    doc.text(plan.teaching_aids, 14, y);
+    y += 8;
+  }
+
+  // Teaching Methods
+  if (plan.teaching_methods.filter(Boolean).length) {
+    doc.setFontSize(11);
+    doc.setFont("helvetica", "bold");
+    doc.text("TEACHING METHODS", 14, y);
+    y += 6;
+    doc.setFont("helvetica", "normal");
+    doc.setFontSize(9);
+    doc.text(plan.teaching_methods.filter(Boolean).join(", "), 14, y);
+    y += 8;
+  }
+
+  // Presentation Steps
+  if (plan.presentation_steps.length > 0) {
+    // Check if we need a new page
+    if (y > 220) { doc.addPage(); y = 15; }
+    doc.setFontSize(11);
+    doc.setFont("helvetica", "bold");
+    doc.text("PRESENTATION", 14, y);
+    y += 3;
+    autoTable(doc, {
+      startY: y,
+      head: [["Step", "Teacher's Activities", "Learner's Activities", "Duration"]],
+      body: plan.presentation_steps.map(s => [s.title, s.teacher_activity, s.learner_activity, `${s.duration} min`]),
+      theme: "grid",
+      styles: { fontSize: 8, cellPadding: 3 },
+      headStyles: { fillColor: [41, 128, 185] },
+      columnStyles: { 0: { cellWidth: 35 }, 3: { cellWidth: 20 } },
+    });
+    y = (doc as any).lastAutoTable.finalY + 8;
+  }
+
+  // Evaluation
+  if (plan.evaluation) {
+    if (y > 250) { doc.addPage(); y = 15; }
+    doc.setFontSize(11);
+    doc.setFont("helvetica", "bold");
+    doc.text("EVALUATION", 14, y);
+    y += 6;
+    doc.setFont("helvetica", "normal");
+    doc.setFontSize(9);
+    const lines = doc.splitTextToSize(plan.evaluation, 180);
+    doc.text(lines, 14, y);
+    y += lines.length * 5 + 5;
+  }
+
+  // Assignment
+  if (plan.assignment) {
+    if (y > 260) { doc.addPage(); y = 15; }
+    doc.setFontSize(11);
+    doc.setFont("helvetica", "bold");
+    doc.text("ASSIGNMENT / HOMEWORK", 14, y);
+    y += 6;
+    doc.setFont("helvetica", "normal");
+    doc.setFontSize(9);
+    const lines = doc.splitTextToSize(plan.assignment, 180);
+    doc.text(lines, 14, y);
+    y += lines.length * 5 + 5;
+  }
+
+  // Conclusion
+  if (plan.conclusion) {
+    if (y > 260) { doc.addPage(); y = 15; }
+    doc.setFontSize(11);
+    doc.setFont("helvetica", "bold");
+    doc.text("CONCLUSION", 14, y);
+    y += 6;
+    doc.setFont("helvetica", "normal");
+    doc.setFontSize(9);
+    const lines = doc.splitTextToSize(plan.conclusion, 180);
+    doc.text(lines, 14, y);
+  }
+
+  doc.save(`${plan.title.replace(/[^a-zA-Z0-9]/g, "_")}_lesson_note.pdf`);
+}
+
 export function LessonPlanView({ plan, onBack }: LessonPlanViewProps) {
   return (
     <div className="space-y-6 max-w-4xl mx-auto">
-      <Button variant="ghost" onClick={onBack} className="mb-2">
-        <ArrowLeft className="h-4 w-4 mr-2" /> Back to Lesson Plans
-      </Button>
+      <div className="flex items-center justify-between">
+        <Button variant="ghost" onClick={onBack}>
+          <ArrowLeft className="h-4 w-4 mr-2" /> Back to Lesson Plans
+        </Button>
+        <div className="flex gap-2">
+          <Button variant="outline" size="sm" onClick={() => window.print()}>
+            <Printer className="h-4 w-4 mr-2" /> Print
+          </Button>
+          <Button variant="outline" size="sm" onClick={() => exportPDF(plan)}>
+            <Download className="h-4 w-4 mr-2" /> Download PDF
+          </Button>
+        </div>
+      </div>
 
       {/* Header */}
       <Card className="p-6">
@@ -41,7 +198,7 @@ export function LessonPlanView({ plan, onBack }: LessonPlanViewProps) {
           <div><span className="text-muted-foreground">Topic:</span> <span className="font-medium">{plan.topic}</span></div>
           <div><span className="text-muted-foreground">Sub-topic:</span> <span className="font-medium">{plan.sub_topic}</span></div>
           <div><span className="text-muted-foreground">Duration:</span> <span className="font-medium">{plan.duration_minutes} mins</span></div>
-          <div><span className="text-muted-foreground">Date:</span> <span className="font-medium">{new Date(plan.created_at).toLocaleDateString()}</span></div>
+          <div><span className="text-muted-foreground">Date:</span> <span className="font-medium">{plan.lesson_date ? new Date(plan.lesson_date).toLocaleDateString() : new Date(plan.created_at).toLocaleDateString()}</span></div>
         </div>
 
         {plan.rejection_reason && (

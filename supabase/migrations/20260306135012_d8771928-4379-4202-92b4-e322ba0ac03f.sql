@@ -1,0 +1,1 @@
+ALTER TABLE public.lesson_plans ADD COLUMN lesson_date date;

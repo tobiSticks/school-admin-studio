@@ -1,4 +1,4 @@
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { ArrowLeft } from "lucide-react";
 import { useCurriculum } from "../hooks/useCurriculum";
@@ -8,6 +8,8 @@ import { SchemeOfWork } from "../components/SchemeOfWork";
 const Curriculum = () => {
   const { topics, loading, createTopic, updateTopic, deleteTopic, toggleCompleted } = useCurriculum();
   const { plans } = useLessonPlans();
+  const [searchParams] = useSearchParams();
+  const autoOpenAdd = searchParams.get("action") === "add";
 
   return (
     <div className="space-y-4">

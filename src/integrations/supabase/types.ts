@@ -49,6 +49,77 @@ export type Database = {
           },
         ]
       }
+      curriculum_topics: {
+        Row: {
+          assessment_methods: string[]
+          class_level: string
+          completed_at: string | null
+          created_at: string
+          created_by: string
+          id: string
+          is_completed: boolean
+          learning_activities: string[]
+          learning_objectives: string[]
+          periods_required: number
+          school_id: string
+          sub_topic: string
+          subject: string
+          teaching_resources: string[]
+          term: string
+          topic: string
+          updated_at: string
+          week_number: number
+        }
+        Insert: {
+          assessment_methods?: string[]
+          class_level?: string
+          completed_at?: string | null
+          created_at?: string
+          created_by: string
+          id?: string
+          is_completed?: boolean
+          learning_activities?: string[]
+          learning_objectives?: string[]
+          periods_required?: number
+          school_id: string
+          sub_topic?: string
+          subject?: string
+          teaching_resources?: string[]
+          term?: string
+          topic?: string
+          updated_at?: string
+          week_number?: number
+        }
+        Update: {
+          assessment_methods?: string[]
+          class_level?: string
+          completed_at?: string | null
+          created_at?: string
+          created_by?: string
+          id?: string
+          is_completed?: boolean
+          learning_activities?: string[]
+          learning_objectives?: string[]
+          periods_required?: number
+          school_id?: string
+          sub_topic?: string
+          subject?: string
+          teaching_resources?: string[]
+          term?: string
+          topic?: string
+          updated_at?: string
+          week_number?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "curriculum_topics_school_id_fkey"
+            columns: ["school_id"]
+            isOneToOne: false
+            referencedRelation: "schools"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       department_members: {
         Row: {
           department_id: string
@@ -551,6 +622,104 @@ export type Database = {
         Relationships: [
           {
             foreignKeyName: "leave_requests_school_id_fkey"
+            columns: ["school_id"]
+            isOneToOne: false
+            referencedRelation: "schools"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      lesson_plans: {
+        Row: {
+          approved_at: string | null
+          approved_by: string | null
+          approved_by_name: string | null
+          assignment: string
+          class_level: string
+          conclusion: string
+          created_at: string
+          created_by: string
+          created_by_name: string
+          duration_minutes: number
+          evaluation: string
+          id: string
+          objectives: string[]
+          presentation_steps: Json
+          previous_knowledge: string
+          rejection_reason: string | null
+          school_id: string
+          status: string
+          sub_topic: string
+          subject: string
+          teaching_aids: string
+          teaching_methods: string[]
+          term: string
+          title: string
+          topic: string
+          updated_at: string
+          week_number: number
+        }
+        Insert: {
+          approved_at?: string | null
+          approved_by?: string | null
+          approved_by_name?: string | null
+          assignment?: string
+          class_level?: string
+          conclusion?: string
+          created_at?: string
+          created_by: string
+          created_by_name?: string
+          duration_minutes?: number
+          evaluation?: string
+          id?: string
+          objectives?: string[]
+          presentation_steps?: Json
+          previous_knowledge?: string
+          rejection_reason?: string | null
+          school_id: string
+          status?: string
+          sub_topic?: string
+          subject?: string
+          teaching_aids?: string
+          teaching_methods?: string[]
+          term?: string
+          title: string
+          topic?: string
+          updated_at?: string
+          week_number?: number
+        }
+        Update: {
+          approved_at?: string | null
+          approved_by?: string | null
+          approved_by_name?: string | null
+          assignment?: string
+          class_level?: string
+          conclusion?: string
+          created_at?: string
+          created_by?: string
+          created_by_name?: string
+          duration_minutes?: number
+          evaluation?: string
+          id?: string
+          objectives?: string[]
+          presentation_steps?: Json
+          previous_knowledge?: string
+          rejection_reason?: string | null
+          school_id?: string
+          status?: string
+          sub_topic?: string
+          subject?: string
+          teaching_aids?: string
+          teaching_methods?: string[]
+          term?: string
+          title?: string
+          topic?: string
+          updated_at?: string
+          week_number?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "lesson_plans_school_id_fkey"
             columns: ["school_id"]
             isOneToOne: false
             referencedRelation: "schools"

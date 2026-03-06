@@ -40,7 +40,7 @@ const Index = () => {
 
   const {
     sessions, activeSession, setActiveSession, records, classMap, students, loading,
-    createSession, autoPromoteClass, promoteStudent, reversePromotion,
+    createSession, autoPromoteClass, promoteEntireClass, promoteStudent, reversePromotion,
     saveClassMapping, deleteClassMapping, lockSession,
   } = usePromotion(schoolId);
 
@@ -107,6 +107,9 @@ const Index = () => {
               if (userId) {
                 ids.forEach(id => promoteStudent(id, status, userId, userName));
               }
+            }}
+            onPromoteEntireClass={(cls) => {
+              if (userId) promoteEntireClass(cls, userId, userName);
             }}
           />
         </TabsContent>

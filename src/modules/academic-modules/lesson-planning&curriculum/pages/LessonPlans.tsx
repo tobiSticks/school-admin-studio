@@ -2,264 +2,215 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
-import { Label } from "@/components/ui/label";
-import { Plus, Search, Edit, Trash2 } from "lucide-react";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Badge } from "@/components/ui/badge";
-import { useToast } from "@/hooks/use-toast";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Plus, Search, Eye, Edit, Trash2, CheckCircle } from "lucide-react";
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
+import { useLessonPlans, CLASS_LEVELS, TERMS, NIGERIAN_SUBJECTS } from "../hooks/useLessonPlans";
+import { LessonPlanForm } from "../components/LessonPlanForm";
+import { LessonPlanView } from "../components/LessonPlanView";
+import { ApprovalDialog } from "../components/ApprovalDialog";
+import { useTenantAuth } from "@/modules/tenant/contexts/TenantAuthContext";
+import type { LessonPlan } from "../hooks/useLessonPlans";
 
-interface LessonPlan {
-  id: string;
-  title: string;
-  subject: string;
-  grade: number;
-  objectives: string;
-  materials: string;
-  timeAllocation: number;
-  teachingMethods: string;
-  assessment: string;
-  homework: string;
-  createdBy: string;
-  createdAt: string;
-}
+const statusColors: Record<string, string> = {
+  draft: "bg-muted text-muted-foreground",
+  submitted: "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200",
+  approved: "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200",
+  rejected: "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200",
+};
 
 const LessonPlans = () => {
-  const { toast } = useToast();
-  const [searchTerm, setSearchTerm] = useState("");
-  const [dialogOpen, setDialogOpen] = useState(false);
-  const [lessonPlans, setLessonPlans] = useState<LessonPlan[]>([
-    {
-      id: "1",
-      title: "Introduction to Fractions",
-      subject: "Mathematics",
-      grade: 5,
-      objectives: "Students will understand basic fraction concepts",
-      materials: "Worksheets, manipulatives, whiteboard",
-      timeAllocation: 45,
-      teachingMethods: "Interactive demonstration and practice",
-      assessment: "Worksheet completion and verbal quiz",
-      homework: "Complete fraction exercises 1-10",
-      createdBy: "John Doe",
-      createdAt: "2025-10-15T10:30:00Z",
-    },
-  ]);
+  const { plans, loading, createPlan, updatePlan, deletePlan, approvePlan, rejectPlan } = useLessonPlans();
+  const { schoolAssignment } = useTenantAuth();
+  const isAdmin = schoolAssignment?.is_admin;
 
-  const [newPlan, setNewPlan] = useState<Partial<LessonPlan>>({
-    title: "",
-    subject: "",
-    grade: 5,
-    objectives: "",
-    materials: "",
-    timeAllocation: 45,
-    teachingMethods: "",
-    assessment: "",
-    homework: "",
+  const [searchTerm, setSearchTerm] = useState("");
+  const [filterSubject, setFilterSubject] = useState("");
+  const [filterClass, setFilterClass] = useState("");
+  const [filterTerm, setFilterTerm] = useState("");
+  const [filterStatus, setFilterStatus] = useState("");
+
+  const [mode, setMode] = useState<"list" | "create" | "edit" | "view">("list");
+  const [selectedPlan, setSelectedPlan] = useState<LessonPlan | null>(null);
+  const [deleteId, setDeleteId] = useState<string | null>(null);
+  const [approvalPlan, setApprovalPlan] = useState<LessonPlan | null>(null);
+
+  const filtered = plans.filter(p => {
+    const matchesSearch = !searchTerm || p.title.toLowerCase().includes(searchTerm.toLowerCase()) || p.topic.toLowerCase().includes(searchTerm.toLowerCase());
+    const matchesSubject = !filterSubject || p.subject === filterSubject;
+    const matchesClass = !filterClass || p.class_level === filterClass;
+    const matchesTerm = !filterTerm || p.term === filterTerm;
+    const matchesStatus = !filterStatus || p.status === filterStatus;
+    return matchesSearch && matchesSubject && matchesClass && matchesTerm && matchesStatus;
   });
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    const plan: LessonPlan = {
-      ...newPlan,
-      id: Date.now().toString(),
-      createdBy: "Current User",
-      createdAt: new Date().toISOString(),
-    } as LessonPlan;
+  if (mode === "create") {
+    return (
+      <div>
+        <h2 className="text-xl font-bold text-foreground mb-4">Create Lesson Plan</h2>
+        <LessonPlanForm onSubmit={createPlan} onCancel={() => setMode("list")} />
+      </div>
+    );
+  }
 
-    setLessonPlans([plan, ...lessonPlans]);
-    setDialogOpen(false);
-    setNewPlan({
-      title: "",
-      subject: "",
-      grade: 5,
-      objectives: "",
-      materials: "",
-      timeAllocation: 45,
-      teachingMethods: "",
-      assessment: "",
-      homework: "",
-    });
+  if (mode === "edit" && selectedPlan) {
+    return (
+      <div>
+        <h2 className="text-xl font-bold text-foreground mb-4">Edit Lesson Plan</h2>
+        <LessonPlanForm
+          initialData={selectedPlan}
+          isEditing
+          onSubmit={async (data, submit) => {
+            return await updatePlan(selectedPlan.id, { ...data, status: submit ? "submitted" : "draft" });
+          }}
+          onCancel={() => { setMode("list"); setSelectedPlan(null); }}
+        />
+      </div>
+    );
+  }
 
-    toast({
-      title: "Lesson Plan Created",
-      description: "Your lesson plan has been successfully created.",
-    });
-  };
-
-  const filteredPlans = lessonPlans.filter((plan) =>
-    plan.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    plan.subject.toLowerCase().includes(searchTerm.toLowerCase())
-  );
+  if (mode === "view" && selectedPlan) {
+    return <LessonPlanView plan={selectedPlan} onBack={() => { setMode("list"); setSelectedPlan(null); }} />;
+  }
 
   return (
-    <div className="space-y-6">
-      {/* Header Actions */}
-      <div className="flex flex-col sm:flex-row gap-4 justify-between">
-        <div className="relative flex-1 max-w-md">
+    <div className="space-y-4">
+      {/* Header */}
+      <div className="flex flex-col sm:flex-row gap-3 justify-between">
+        <div className="relative flex-1 max-w-sm">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-          <Input
-            placeholder="Search lesson plans..."
-            value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
-            className="pl-10"
-          />
+          <Input placeholder="Search lesson plans..." value={searchTerm} onChange={e => setSearchTerm(e.target.value)} className="pl-10" />
         </div>
-
-        <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
-          <DialogTrigger asChild>
-            <Button className="bg-primary hover:bg-primary/90">
-              <Plus className="mr-2 h-4 w-4" />
-              Create Lesson Plan
-            </Button>
-          </DialogTrigger>
-          <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
-            <DialogHeader>
-              <DialogTitle>Create New Lesson Plan</DialogTitle>
-            </DialogHeader>
-            <form onSubmit={handleSubmit} className="space-y-4">
-              <div className="grid grid-cols-2 gap-4">
-                <div className="space-y-2">
-                  <Label htmlFor="title">Lesson Title</Label>
-                  <Input
-                    id="title"
-                    value={newPlan.title}
-                    onChange={(e) => setNewPlan({ ...newPlan, title: e.target.value })}
-                    required
-                  />
-                </div>
-                <div className="space-y-2">
-                  <Label htmlFor="subject">Subject</Label>
-                  <Input
-                    id="subject"
-                    value={newPlan.subject}
-                    onChange={(e) => setNewPlan({ ...newPlan, subject: e.target.value })}
-                    required
-                  />
-                </div>
-              </div>
-
-              <div className="grid grid-cols-2 gap-4">
-                <div className="space-y-2">
-                  <Label htmlFor="grade">Grade Level</Label>
-                  <Input
-                    id="grade"
-                    type="number"
-                    value={newPlan.grade}
-                    onChange={(e) => setNewPlan({ ...newPlan, grade: parseInt(e.target.value) })}
-                    required
-                  />
-                </div>
-                <div className="space-y-2">
-                  <Label htmlFor="time">Time Allocation (minutes)</Label>
-                  <Input
-                    id="time"
-                    type="number"
-                    value={newPlan.timeAllocation}
-                    onChange={(e) => setNewPlan({ ...newPlan, timeAllocation: parseInt(e.target.value) })}
-                    required
-                  />
-                </div>
-              </div>
-
-              <div className="space-y-2">
-                <Label htmlFor="objectives">Learning Objectives</Label>
-                <Textarea
-                  id="objectives"
-                  value={newPlan.objectives}
-                  onChange={(e) => setNewPlan({ ...newPlan, objectives: e.target.value })}
-                  rows={3}
-                  required
-                />
-              </div>
-
-              <div className="space-y-2">
-                <Label htmlFor="materials">Materials/Resources</Label>
-                <Textarea
-                  id="materials"
-                  value={newPlan.materials}
-                  onChange={(e) => setNewPlan({ ...newPlan, materials: e.target.value })}
-                  rows={2}
-                />
-              </div>
-
-              <div className="space-y-2">
-                <Label htmlFor="methods">Teaching Methods</Label>
-                <Input
-                  id="methods"
-                  value={newPlan.teachingMethods}
-                  onChange={(e) => setNewPlan({ ...newPlan, teachingMethods: e.target.value })}
-                />
-              </div>
-
-              <div className="space-y-2">
-                <Label htmlFor="assessment">Assessment Techniques</Label>
-                <Input
-                  id="assessment"
-                  value={newPlan.assessment}
-                  onChange={(e) => setNewPlan({ ...newPlan, assessment: e.target.value })}
-                />
-              </div>
-
-              <div className="space-y-2">
-                <Label htmlFor="homework">Homework Assignments</Label>
-                <Textarea
-                  id="homework"
-                  value={newPlan.homework}
-                  onChange={(e) => setNewPlan({ ...newPlan, homework: e.target.value })}
-                  rows={2}
-                />
-              </div>
-
-              <div className="flex justify-end gap-2">
-                <Button type="button" variant="outline" onClick={() => setDialogOpen(false)}>
-                  Cancel
-                </Button>
-                <Button type="submit" className="bg-primary hover:bg-primary/90">
-                  Create Plan
-                </Button>
-              </div>
-            </form>
-          </DialogContent>
-        </Dialog>
+        <Button onClick={() => setMode("create")}>
+          <Plus className="h-4 w-4 mr-2" /> Create Lesson Plan
+        </Button>
       </div>
 
-      {/* Lesson Plans List */}
-      <div className="grid gap-4">
-        {filteredPlans.map((plan) => (
-          <Card key={plan.id} className="p-6 hover:shadow-lg transition-shadow">
-            <div className="flex items-start justify-between">
-              <div className="flex-1">
-                <div className="flex items-center gap-3 mb-2">
-                  <h3 className="text-lg font-semibold text-foreground">{plan.title}</h3>
-                  <Badge variant="secondary">{plan.subject}</Badge>
-                  <Badge variant="outline">Grade {plan.grade}</Badge>
-                </div>
-                <p className="text-sm text-muted-foreground mb-3">{plan.objectives}</p>
-                <div className="grid grid-cols-2 gap-2 text-sm">
-                  <div>
-                    <span className="text-muted-foreground">Time:</span>{" "}
-                    <span className="text-foreground">{plan.timeAllocation} minutes</span>
-                  </div>
-                  <div>
-                    <span className="text-muted-foreground">Created by:</span>{" "}
-                    <span className="text-foreground">{plan.createdBy}</span>
-                  </div>
-                </div>
-              </div>
-              <div className="flex gap-2">
-                <Button variant="ghost" size="icon">
-                  <Edit className="h-4 w-4" />
-                </Button>
-                <Button variant="ghost" size="icon">
-                  <Trash2 className="h-4 w-4" />
-                </Button>
-              </div>
-            </div>
-          </Card>
-        ))}
+      {/* Filters */}
+      <div className="flex flex-wrap gap-2">
+        <Select value={filterSubject} onValueChange={v => setFilterSubject(v === "all" ? "" : v)}>
+          <SelectTrigger className="w-40"><SelectValue placeholder="All Subjects" /></SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">All Subjects</SelectItem>
+            {NIGERIAN_SUBJECTS.map(s => <SelectItem key={s} value={s}>{s}</SelectItem>)}
+          </SelectContent>
+        </Select>
+        <Select value={filterClass} onValueChange={v => setFilterClass(v === "all" ? "" : v)}>
+          <SelectTrigger className="w-36"><SelectValue placeholder="All Classes" /></SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">All Classes</SelectItem>
+            {CLASS_LEVELS.map(c => <SelectItem key={c} value={c}>{c}</SelectItem>)}
+          </SelectContent>
+        </Select>
+        <Select value={filterTerm} onValueChange={v => setFilterTerm(v === "all" ? "" : v)}>
+          <SelectTrigger className="w-32"><SelectValue placeholder="All Terms" /></SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">All Terms</SelectItem>
+            {TERMS.map(t => <SelectItem key={t} value={t}>{t}</SelectItem>)}
+          </SelectContent>
+        </Select>
+        <Select value={filterStatus} onValueChange={v => setFilterStatus(v === "all" ? "" : v)}>
+          <SelectTrigger className="w-32"><SelectValue placeholder="All Status" /></SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">All Status</SelectItem>
+            <SelectItem value="draft">Draft</SelectItem>
+            <SelectItem value="submitted">Submitted</SelectItem>
+            <SelectItem value="approved">Approved</SelectItem>
+            <SelectItem value="rejected">Rejected</SelectItem>
+          </SelectContent>
+        </Select>
       </div>
+
+      {/* Plans List */}
+      {loading ? (
+        <div className="text-center py-12 text-muted-foreground">Loading lesson plans...</div>
+      ) : filtered.length === 0 ? (
+        <Card className="p-12 text-center">
+          <BookOpenIcon className="h-12 w-12 text-muted-foreground mx-auto mb-3" />
+          <p className="text-muted-foreground">No lesson plans found. Create your first Nigerian-standard lesson note!</p>
+        </Card>
+      ) : (
+        <div className="grid gap-3">
+          {filtered.map(plan => (
+            <Card key={plan.id} className="p-4 hover:shadow-md transition-shadow">
+              <div className="flex items-start justify-between gap-3">
+                <div className="flex-1 min-w-0 cursor-pointer" onClick={() => { setSelectedPlan(plan); setMode("view"); }}>
+                  <div className="flex items-center gap-2 flex-wrap mb-1">
+                    <h3 className="font-semibold text-foreground text-sm">{plan.title}</h3>
+                    <Badge className={statusColors[plan.status] + " text-xs"}>{plan.status}</Badge>
+                  </div>
+                  <p className="text-xs text-muted-foreground">{plan.topic}{plan.sub_topic ? ` — ${plan.sub_topic}` : ""}</p>
+                  <div className="flex flex-wrap gap-x-3 gap-y-1 mt-1.5 text-xs text-muted-foreground">
+                    <span>{plan.subject}</span>
+                    <span>{plan.class_level}</span>
+                    <span>{plan.term}, Week {plan.week_number}</span>
+                    <span>{plan.duration_minutes} min</span>
+                    <span>By {plan.created_by_name}</span>
+                  </div>
+                </div>
+                <div className="flex gap-1 flex-shrink-0">
+                  {isAdmin && plan.status === "submitted" && (
+                    <Button variant="outline" size="icon" className="h-8 w-8" onClick={() => setApprovalPlan(plan)} title="Review">
+                      <CheckCircle className="h-4 w-4" />
+                    </Button>
+                  )}
+                  <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => { setSelectedPlan(plan); setMode("view"); }}>
+                    <Eye className="h-4 w-4" />
+                  </Button>
+                  {(plan.status === "draft" || plan.status === "rejected") && (
+                    <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => { setSelectedPlan(plan); setMode("edit"); }}>
+                      <Edit className="h-4 w-4" />
+                    </Button>
+                  )}
+                  {plan.status === "draft" && (
+                    <Button variant="ghost" size="icon" className="h-8 w-8 text-destructive" onClick={() => setDeleteId(plan.id)}>
+                      <Trash2 className="h-4 w-4" />
+                    </Button>
+                  )}
+                </div>
+              </div>
+            </Card>
+          ))}
+        </div>
+      )}
+
+      {/* Delete Confirmation */}
+      <AlertDialog open={!!deleteId} onOpenChange={() => setDeleteId(null)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Delete Lesson Plan?</AlertDialogTitle>
+            <AlertDialogDescription>This action cannot be undone.</AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction onClick={() => { if (deleteId) deletePlan(deleteId); setDeleteId(null); }}>
+              Delete
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
+      {/* Approval Dialog */}
+      {approvalPlan && (
+        <ApprovalDialog
+          open={!!approvalPlan}
+          onClose={() => setApprovalPlan(null)}
+          onApprove={() => approvePlan(approvalPlan.id)}
+          onReject={(reason) => rejectPlan(approvalPlan.id, reason)}
+          planTitle={approvalPlan.title}
+        />
+      )}
     </div>
   );
 };
+
+function BookOpenIcon(props: React.SVGProps<SVGSVGElement>) {
+  return (
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...props}>
+      <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z" /><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z" />
+    </svg>
+  );
+}
 
 export default LessonPlans;

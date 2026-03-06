@@ -132,11 +132,11 @@ export function useLessonPlans() {
   };
 
   const updatePlan = async (id: string, formData: Partial<LessonPlanFormData> & { status?: string }) => {
-    const updateData: Record<string, unknown> = { ...formData };
+    const updateData = { ...formData } as Record<string, unknown>;
     if (formData.presentation_steps) {
-      updateData.presentation_steps = formData.presentation_steps as unknown as Record<string, unknown>[];
+      updateData.presentation_steps = JSON.parse(JSON.stringify(formData.presentation_steps));
     }
-    const { error } = await supabase.from("lesson_plans").update(updateData).eq("id", id);
+    const { error } = await supabase.from("lesson_plans").update(updateData as never).eq("id", id);
     if (error) {
       toast({ title: "Error", description: error.message, variant: "destructive" });
       return false;

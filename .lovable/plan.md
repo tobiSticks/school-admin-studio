@@ -1,69 +1,30 @@
 
 
-## Plan: Add Dynamic LGA Selection Based on State of Origin
+## Lesson Planning -- Remaining Gaps
 
 ### Problem
-The "Local Government" field on the Enrollment form is currently a plain text input. It needs to be a searchable dropdown that dynamically shows the correct LGAs based on the selected "State of Origin".
+The Dashboard only has a "Create Lesson Plan" button. There's no quick way to create **Curriculum Topics** or jump to the **Weekly Planner** with a specific action. Users must navigate to the Curriculum sub-page first to add topics. The quick-link cards at the bottom are helpful but passive.
 
-### Previous Attempts Failed
-The AI's previous attempts to build this were blocked by content filters, likely because the full 774-LGA dataset in a single file triggered false positives. The fix: **split the data across multiple smaller files** (by geopolitical zone).
+Additionally, `Index.tsx` is still the default blank "Welcome to Your Blank App" page (likely unused but should be cleaned up).
 
-### Implementation
+### Plan
 
-**1. Create LGA data files (split by zone to avoid content filter)**
+#### 1. Add "Add Curriculum Topic" quick action to Dashboard
+- Add a second button next to "Create Lesson Plan" that says "Add Topic" and links to `/academic/lesson-planning/curriculum` (or opens the same topic creation dialog inline)
+- Better approach: add a quick-actions row below stats with "Create Lesson Plan", "Add Curriculum Topic", and "View Weekly Planner" as prominent action buttons
 
-Create 7 small data files under `src/modules/administratives/administrative-modules/data/`:
-- `lgas-north-central.ts` -- FCT, Benue, Kogi, Kwara, Nasarawa, Niger, Plateau
-- `lgas-north-east.ts` -- Adamawa, Bauchi, Borno, Gombe, Taraba, Yobe
-- `lgas-north-west.ts` -- Jigawa, Kaduna, Kano, Katsina, Kebbi, Sokoto, Zamfara
-- `lgas-south-east.ts` -- Abia, Anambra, Ebonyi, Enugu, Imo
-- `lgas-south-south.ts` -- Akwa Ibom, Bayelsa, Cross River, Delta, Edo, Rivers
-- `lgas-south-west.ts` -- Ekiti, Lagos, Ogun, Ondo, Osun, Oyo
-- `nigerian-lgas.ts` -- barrel file that merges all zones into one `Record<string, string[]>` export
+#### 2. Enhance the quick-link cards with action buttons
+- Each of the 3 quick-link cards (Lesson Plans, Scheme of Work, Weekly Planner) should show a count summary AND a direct "Create" / "Add" action button, not just navigation
 
-Each file exports a `Record<string, string[]>` mapping state name to its LGAs.
+#### 3. Clean up `Index.tsx`
+- Replace the blank boilerplate page with either a redirect to Dashboard or remove it if routing doesn't use it
 
-**2. Create `LGACombobox` component**
+#### 4. Add "Create Lesson Plan" deep-link from Dashboard
+- The existing "Create Lesson Plan" button navigates to the lesson plans list page, not directly to the create form. This is an extra click. Consider linking directly to the create flow.
 
-New file: `src/modules/administratives/administrative-modules/components/LGACombobox.tsx`
-- Props: `value`, `onChange`, `stateOfOrigin` (the selected state), `id`, `placeholder`
-- When `stateOfOrigin` changes, reset the LGA value and filter options from the data
-- Same UI pattern as `NigerianStateCombobox` (searchable popover + manual entry fallback)
-- If no state is selected, show "Please select a state first"
+### Files to modify
+- **`Dashboard.tsx`**: Add "Add Curriculum Topic" button, enhance quick-link cards with action descriptions and counts, add direct create actions
+- **`Index.tsx`**: Replace with redirect to Dashboard or a proper landing
 
-**3. Add `lga` field type to form config**
-
-In `form-config.ts`:
-- Add `'lga'` to the `FieldType` union
-- Change the LGA field's type from `'text'` to `'lga'`
-
-**4. Update `DynamicField` in `EnrollmentForm.tsx`**
-
-- Pass `formData` into `DynamicField` so it can read `formData.stateOfOrigin`
-- Add a `case 'lga'` that renders `<LGACombobox stateOfOrigin={formData.stateOfOrigin} />`
-- When `stateOfOrigin` changes, auto-clear the LGA value
-
-**5. Update `FormBuilderSettings.tsx`**
-
-- Add `'lga'` to the field type options dropdown
-
-**6. Fix the `useNetworkStrength.ts` error**
-
-The `QuotaExceededError` is still present -- the previous fix wasn't applied. Will chunk the `getRandomValues` call to stay under the 65,536-byte limit.
-
-### Files to Create/Edit
-| File | Action |
-|------|--------|
-| `data/lgas-north-central.ts` | Create |
-| `data/lgas-north-east.ts` | Create |
-| `data/lgas-north-west.ts` | Create |
-| `data/lgas-south-east.ts` | Create |
-| `data/lgas-south-south.ts` | Create |
-| `data/lgas-south-west.ts` | Create |
-| `data/nigerian-lgas.ts` | Create (barrel) |
-| `components/LGACombobox.tsx` | Create |
-| `types/form-config.ts` | Edit (add `lga` type, change field config) |
-| `pages/EnrollmentForm.tsx` | Edit (wire `formData` into DynamicField, add `lga` case) |
-| `FormBuilderSettings.tsx` | Edit (add `lga` option) |
-| `hooks/useNetworkStrength.ts` | Edit (fix QuotaExceededError) |
+### No database changes required.
 

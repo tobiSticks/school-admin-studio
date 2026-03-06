@@ -1,69 +1,66 @@
 
 
-## Plan: Add Dynamic LGA Selection Based on State of Origin
+## Staff Management Module -- Deep Research & Improvement Plan
 
-### Problem
-The "Local Government" field on the Enrollment form is currently a plain text input. It needs to be a searchable dropdown that dynamically shows the correct LGAs based on the selected "State of Origin".
+### Current State
 
-### Previous Attempts Failed
-The AI's previous attempts to build this were blocked by content filters, likely because the full 774-LGA dataset in a single file triggered false positives. The fix: **split the data across multiple smaller files** (by geopolitical zone).
+The Staff Management module (`/admin/staff-management`) is entirely mock-data with 4 hardcoded Western-named staff members. No database integration, no leave system, no Nigerian context. All four tabs (Directory, Activity Log, Chat History, Departments) use in-memory arrays that reset on refresh.
 
-### Implementation
+The HR Portal has a separate mock leave system but its approve/reject buttons are non-functional. Neither module connects to the existing `staff_profiles` or `departments` tables in the database.
 
-**1. Create LGA data files (split by zone to avoid content filter)**
+### Plan
 
-Create 7 small data files under `src/modules/administratives/administrative-modules/data/`:
-- `lgas-north-central.ts` -- FCT, Benue, Kogi, Kwara, Nasarawa, Niger, Plateau
-- `lgas-north-east.ts` -- Adamawa, Bauchi, Borno, Gombe, Taraba, Yobe
-- `lgas-north-west.ts` -- Jigawa, Kaduna, Kano, Katsina, Kebbi, Sokoto, Zamfara
-- `lgas-south-east.ts` -- Abia, Anambra, Ebonyi, Enugu, Imo
-- `lgas-south-south.ts` -- Akwa Ibom, Bayelsa, Cross River, Delta, Edo, Rivers
-- `lgas-south-west.ts` -- Ekiti, Lagos, Ogun, Ondo, Osun, Oyo
-- `nigerian-lgas.ts` -- barrel file that merges all zones into one `Record<string, string[]>` export
+#### 1. Database: Create `leave_requests` table
 
-Each file exports a `Record<string, string[]>` mapping state name to its LGAs.
+New table with columns:
+- `id`, `school_id`, `user_id` (staff requesting), `staff_name`, `employee_id`
+- `leave_type` (annual, sick, maternity, paternity, study, compassionate, emergency, casual)
+- `start_date`, `end_date`, `days_requested`
+- `reason`, `supporting_document_url`
+- `status` (pending, approved, rejected, cancelled)
+- `reviewed_by` (user_id), `reviewed_by_name`, `reviewed_at`, `review_comment`
+- `created_at`, `updated_at`
 
-**2. Create `LGACombobox` component**
+RLS: school admins full CRUD, school members can insert own + view own, super admins full access.
 
-New file: `src/modules/administratives/administrative-modules/components/LGACombobox.tsx`
-- Props: `value`, `onChange`, `stateOfOrigin` (the selected state), `id`, `placeholder`
-- When `stateOfOrigin` changes, reset the LGA value and filter options from the data
-- Same UI pattern as `NigerianStateCombobox` (searchable popover + manual entry fallback)
-- If no state is selected, show "Please select a state first"
+#### 2. Rebuild Staff Directory tab (database-backed)
 
-**3. Add `lga` field type to form config**
+- Query `staff_profiles` joined with `profiles` for the current school
+- Display Nigerian-context cards: name, designation, department, staff ID, phone, employment type
+- Search/filter by name, department, designation
+- Click to expand full profile (qualifications, bank details masked, next-of-kin)
+- Summary cards: Total Staff, Active, On Leave, Departments
 
-In `form-config.ts`:
-- Add `'lga'` to the `FieldType` union
-- Change the LGA field's type from `'text'` to `'lga'`
+#### 3. New Leave Management tab (replaces Chat History)
 
-**4. Update `DynamicField` in `EnrollmentForm.tsx`**
+Replace the non-functional Chat History tab with a **Leave Management** tab:
 
-- Pass `formData` into `DynamicField` so it can read `formData.stateOfOrigin`
-- Add a `case 'lga'` that renders `<LGACombobox stateOfOrigin={formData.stateOfOrigin} />`
-- When `stateOfOrigin` changes, auto-clear the LGA value
+- **Submit Leave Request**: Form with leave type dropdown, date range picker, reason, optional file upload
+- **Pending Requests Table**: All pending leave requests with Approve/Reject action buttons
+- **Approval Dialog**: Confirmation with optional review comment before approving or rejecting
+- **Leave History**: Filterable table of all past requests with status badges
+- **Leave Balance Cards**: Show summary -- Total Requests, Approved, Rejected, Currently On Leave
+- **Nigerian leave types**: Annual (21 days), Sick, Maternity (12 weeks), Paternity, Study, Compassionate, Emergency, Casual
 
-**5. Update `FormBuilderSettings.tsx`**
+#### 4. Rebuild Activity Log tab (database-backed)
 
-- Add `'lga'` to the field type options dropdown
+- Query `user_activity_logs` table filtered by school_id
+- Display real login, edit, and system actions with timestamps
+- Filter by staff member, action type, date range
 
-**6. Fix the `useNetworkStrength.ts` error**
+#### 5. Rebuild Departments tab (database-backed)
 
-The `QuotaExceededError` is still present -- the previous fix wasn't applied. Will chunk the `getRandomValues` call to stay under the 65,536-byte limit.
+- Query existing `departments` and `department_members` tables
+- Show department cards with HOD, member count, and staff list
+- No CRUD here (managed in the Departments module) -- read-only view
 
-### Files to Create/Edit
-| File | Action |
-|------|--------|
-| `data/lgas-north-central.ts` | Create |
-| `data/lgas-north-east.ts` | Create |
-| `data/lgas-north-west.ts` | Create |
-| `data/lgas-south-east.ts` | Create |
-| `data/lgas-south-south.ts` | Create |
-| `data/lgas-south-west.ts` | Create |
-| `data/nigerian-lgas.ts` | Create (barrel) |
-| `components/LGACombobox.tsx` | Create |
-| `types/form-config.ts` | Edit (add `lga` type, change field config) |
-| `pages/EnrollmentForm.tsx` | Edit (wire `formData` into DynamicField, add `lga` case) |
-| `FormBuilderSettings.tsx` | Edit (add `lga` option) |
-| `hooks/useNetworkStrength.ts` | Edit (fix QuotaExceededError) |
+#### 6. Files to create/modify
+
+- **Migration SQL**: Create `leave_requests` table with RLS
+- **`src/modules/administratives/staff-management/components/StaffDirectory.tsx`**: Rewrite to query `staff_profiles`
+- **`src/modules/administratives/staff-management/components/LeaveManagement.tsx`**: New component replacing ChatHistory
+- **`src/modules/administratives/staff-management/components/ActivityLog.tsx`**: Rewrite to query `user_activity_logs`
+- **`src/modules/administratives/staff-management/components/DepartmentView.tsx`**: Rewrite to query `departments` + `department_members`
+- **`src/modules/administratives/staff-management/pages/Index.tsx`**: Update tabs (replace Chat History with Leave Management)
+- **Delete**: `src/modules/administratives/staff-management/components/ChatHistory.tsx`
 

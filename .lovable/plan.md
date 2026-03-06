@@ -1,69 +1,85 @@
 
 
-## Plan: Add Dynamic LGA Selection Based on State of Origin
+## Accounting & Finance Module -- Advanced Overhaul for Nigerian Schools
 
-### Problem
-The "Local Government" field on the Enrollment form is currently a plain text input. It needs to be a searchable dropdown that dynamically shows the correct LGAs based on the selected "State of Origin".
+### Current State
 
-### Previous Attempts Failed
-The AI's previous attempts to build this were blocked by content filters, likely because the full 774-LGA dataset in a single file triggered false positives. The fix: **split the data across multiple smaller files** (by geopolitical zone).
+The module has 9 sub-pages (Dashboard, General Ledger, Income & Expense, Bank & Cash, Financial Reports, Budget Management, Payroll Overview, Assets & Liabilities, Audit Trail) with good UI but is **entirely mock-data driven** -- no database tables, no CRUD operations, no forms. Every button is non-functional.
 
-### Implementation
+### What's Missing for Nigerian School Accounting
 
-**1. Create LGA data files (split by zone to avoid content filter)**
+1. **No database persistence** -- everything is hardcoded mock data
+2. **No CRUD forms** -- "New Journal Entry", "Record Entry", "Add Account", "New Budget", "Add Asset" buttons do nothing
+3. **No Nigerian tax compliance** -- PAYE, pension (PenCom), NHF, NSITF calculations
+4. **No academic session/term-based accounting** -- Nigerian schools operate on 3-term academic years
+5. **No fee tracking integration** -- school fees receivables, outstanding balances
+6. **No petty cash management** with imprest system
+7. **No multi-currency or VAT support** (7.5% Nigerian VAT)
+8. **No PDF report export** (P&L, Balance Sheet, Trial Balance)
+9. **No approval workflows** for journal entries and expenses
 
-Create 7 small data files under `src/modules/administratives/administrative-modules/data/`:
-- `lgas-north-central.ts` -- FCT, Benue, Kogi, Kwara, Nasarawa, Niger, Plateau
-- `lgas-north-east.ts` -- Adamawa, Bauchi, Borno, Gombe, Taraba, Yobe
-- `lgas-north-west.ts` -- Jigawa, Kaduna, Kano, Katsina, Kebbi, Sokoto, Zamfara
-- `lgas-south-east.ts` -- Abia, Anambra, Ebonyi, Enugu, Imo
-- `lgas-south-south.ts` -- Akwa Ibom, Bayelsa, Cross River, Delta, Edo, Rivers
-- `lgas-south-west.ts` -- Ekiti, Lagos, Ogun, Ondo, Osun, Oyo
-- `nigerian-lgas.ts` -- barrel file that merges all zones into one `Record<string, string[]>` export
+### Plan (Phased)
 
-Each file exports a `Record<string, string[]>` mapping state name to its LGAs.
+Given the scale, I recommend implementing this in phases. **Phase 1** focuses on database tables and making existing pages functional with real CRUD.
 
-**2. Create `LGACombobox` component**
+---
 
-New file: `src/modules/administratives/administrative-modules/components/LGACombobox.tsx`
-- Props: `value`, `onChange`, `stateOfOrigin` (the selected state), `id`, `placeholder`
-- When `stateOfOrigin` changes, reset the LGA value and filter options from the data
-- Same UI pattern as `NigerianStateCombobox` (searchable popover + manual entry fallback)
-- If no state is selected, show "Please select a state first"
+#### Phase 1: Database Tables & Core CRUD
 
-**3. Add `lga` field type to form config**
+**New database tables (via migration):**
 
-In `form-config.ts`:
-- Add `'lga'` to the `FieldType` union
-- Change the LGA field's type from `'text'` to `'lga'`
+1. **`accounting_chart_of_accounts`** -- Account code, name, type (asset/liability/equity/revenue/expense), parent_id (for sub-accounts), school_id, balance, is_active, Nigerian school defaults (Tuition Revenue, PAYE Payable, Pension Payable, etc.)
 
-**4. Update `DynamicField` in `EnrollmentForm.tsx`**
+2. **`accounting_journal_entries`** -- date, reference (auto-generated), description, status (draft/posted/reversed), school_id, created_by, approved_by, academic_session, term
 
-- Pass `formData` into `DynamicField` so it can read `formData.stateOfOrigin`
-- Add a `case 'lga'` that renders `<LGACombobox stateOfOrigin={formData.stateOfOrigin} />`
-- When `stateOfOrigin` changes, auto-clear the LGA value
+3. **`accounting_journal_lines`** -- journal_entry_id, account_id, debit, credit, memo
 
-**5. Update `FormBuilderSettings.tsx`**
+4. **`accounting_bank_accounts`** -- Nigerian bank names (First Bank, GTBank, UBA, Zenith, Access, etc.), account_number, type, balance, school_id
 
-- Add `'lga'` to the field type options dropdown
+5. **`accounting_transactions`** -- date, type, category, amount, payment_method, reference, school_id, bank_account_id
 
-**6. Fix the `useNetworkStrength.ts` error**
+6. **`accounting_budget_items`** -- department, category, academic_session, term, allocated, spent, school_id
 
-The `QuotaExceededError` is still present -- the previous fix wasn't applied. Will chunk the `getRandomValues` call to stay under the 65,536-byte limit.
+7. **`accounting_fixed_assets`** -- name, category, acquisition_date, cost, current_value, depreciation_rate, location, school_id
 
-### Files to Create/Edit
-| File | Action |
-|------|--------|
-| `data/lgas-north-central.ts` | Create |
-| `data/lgas-north-east.ts` | Create |
-| `data/lgas-north-west.ts` | Create |
-| `data/lgas-south-east.ts` | Create |
-| `data/lgas-south-south.ts` | Create |
-| `data/lgas-south-west.ts` | Create |
-| `data/nigerian-lgas.ts` | Create (barrel) |
-| `components/LGACombobox.tsx` | Create |
-| `types/form-config.ts` | Edit (add `lga` type, change field config) |
-| `pages/EnrollmentForm.tsx` | Edit (wire `formData` into DynamicField, add `lga` case) |
-| `FormBuilderSettings.tsx` | Edit (add `lga` option) |
-| `hooks/useNetworkStrength.ts` | Edit (fix QuotaExceededError) |
+All tables get permissive RLS policies using existing `user_belongs_to_school` and `is_school_admin` functions.
+
+**Frontend CRUD forms:**
+- **CreateJournalEntryDialog** -- Multi-line debit/credit entry with account picker, auto-balancing validation
+- **RecordIncomeExpenseDialog** -- Category selection with Nigerian school categories (School Fees, Boarding Fees, Uniform Sales, PTA Levy, Development Levy, Exam Fees, etc.)
+- **AddBankAccountDialog** -- Dropdown of Nigerian banks
+- **CreateBudgetDialog** -- Department + session/term picker
+- **AddAssetDialog** -- Asset registration with depreciation method (straight-line/reducing balance)
+
+**Nigerian school-specific categories (seeded):**
+- Revenue: Tuition Fees, Boarding Fees, Registration Fees, PTA Levy, Development Levy, Exam Fees, Uniform/Books Sales, Transport Fees
+- Expenses: Staff Salaries, PAYE Tax, Pension Contributions, NSITF, NHF, Utilities (NEPA/PHCN), Generator Fuel, Maintenance, Teaching Materials, Exam Costs
+- Assets: School Buses, Generators, Lab Equipment, Furniture, Computer Systems, Library Resources
+
+**Hook refactoring:**
+- Replace `useAccountantPortal` context (mock data) with a new `useAccountingData` hook that fetches from database
+- Each sub-page gets its own query hook for lazy loading
+
+**PDF Export:**
+- Add PDF generation for Trial Balance, P&L Statement, Balance Sheet using existing `jspdf` + `jspdf-autotable`
+- School letterhead with logo on exported reports
+
+### Files to Create/Modify
+
+**New files:**
+- `supabase/migrations/xxx_create_accounting_tables.sql` -- All 7 tables + RLS + seed default chart of accounts
+- `src/modules/user-portals/accountant-portal/hooks/useAccountingData.ts` -- Database queries
+- `src/modules/user-portals/accountant-portal/components/CreateJournalEntryDialog.tsx`
+- `src/modules/user-portals/accountant-portal/components/RecordIncomeExpenseDialog.tsx`
+- `src/modules/user-portals/accountant-portal/components/AddBankAccountDialog.tsx`
+- `src/modules/user-portals/accountant-portal/components/CreateBudgetDialog.tsx`
+- `src/modules/user-portals/accountant-portal/components/AddAssetDialog.tsx`
+- `src/modules/user-portals/accountant-portal/lib/exportReports.ts` -- PDF export utilities
+
+**Modified files:**
+- `src/modules/user-portals/accountant-portal/contexts/AccountantPortalContext.tsx` -- Switch from mock to DB
+- All 9 page files -- Wire up real data + functional buttons
+- `src/modules/user-portals/accountant-portal/types/index.ts` -- Align types with DB schema
+
+This is a large implementation. Shall I proceed with Phase 1?
 

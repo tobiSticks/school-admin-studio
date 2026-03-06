@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Card } from "@/components/ui/card";
-import { BookOpen, CheckCircle, Clock, FileText, XCircle, FileEdit } from "lucide-react";
+import { BookOpen, CheckCircle, Clock, FileText, XCircle, FileEdit, Plus, Calendar, ArrowRight } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";

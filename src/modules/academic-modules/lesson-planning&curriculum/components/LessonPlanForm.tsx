@@ -7,7 +7,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Card } from "@/components/ui/card";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Calendar } from "@/components/ui/calendar";
-import { Plus, Trash2, Send, Save, CalendarIcon } from "lucide-react";
+import { Plus, Trash2, Send, Save, CalendarIcon, AlertTriangle } from "lucide-react";
 import { format } from "date-fns";
 import { cn } from "@/lib/utils";
 import {
@@ -23,11 +23,13 @@ interface LessonPlanFormProps {
   onSubmit: (data: LessonPlanFormData, submit: boolean) => Promise<boolean>;
   onCancel: () => void;
   isEditing?: boolean;
+  rejectionReason?: string | null;
+  rejectedByName?: string | null;
 }
 
 const emptyStep: PresentationStep = { title: "", teacher_activity: "", learner_activity: "", duration: 5 };
 
-export function LessonPlanForm({ initialData, onSubmit, onCancel, isEditing }: LessonPlanFormProps) {
+export function LessonPlanForm({ initialData, onSubmit, onCancel, isEditing, rejectionReason, rejectedByName }: LessonPlanFormProps) {
   const [form, setForm] = useState<LessonPlanFormData>({
     title: initialData?.title || "",
     subject: initialData?.subject || "",
@@ -112,6 +114,19 @@ export function LessonPlanForm({ initialData, onSubmit, onCancel, isEditing }: L
 
   return (
     <div className="space-y-6">
+      {/* Rejection Reason Banner */}
+      {rejectionReason && (
+        <div className="flex items-start gap-3 p-4 rounded-lg border border-destructive/30 bg-destructive/5">
+          <AlertTriangle className="h-5 w-5 text-destructive flex-shrink-0 mt-0.5" />
+          <div>
+            <p className="font-medium text-destructive text-sm">This lesson plan was rejected</p>
+            <p className="text-sm text-destructive/80 mt-1">{rejectionReason}</p>
+            {rejectedByName && <p className="text-xs text-muted-foreground mt-1">Reviewed by {rejectedByName}</p>}
+            <p className="text-xs text-muted-foreground mt-1">Please address the feedback and resubmit.</p>
+          </div>
+        </div>
+      )}
+
       {/* Basic Info */}
       <Card className="p-4 space-y-4">
         <h3 className="font-semibold text-foreground">Basic Information</h3>
@@ -307,7 +322,7 @@ export function LessonPlanForm({ initialData, onSubmit, onCancel, isEditing }: L
           <Save className="h-4 w-4 mr-2" /> Save as Draft
         </Button>
         <Button type="button" disabled={saving} onClick={() => handleSubmit(true)}>
-          <Send className="h-4 w-4 mr-2" /> Submit for Approval
+          <Send className="h-4 w-4 mr-2" /> {rejectionReason ? "Resubmit" : "Submit for Approval"}
         </Button>
       </div>
     </div>

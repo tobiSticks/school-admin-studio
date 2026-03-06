@@ -4,7 +4,7 @@ import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Plus, Search, Eye, Edit, Trash2, CheckCircle, ArrowLeft, Copy } from "lucide-react";
+import { Plus, Search, Eye, Edit, Trash2, CheckCircle, ArrowLeft, Copy, User } from "lucide-react";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 import { Link } from "react-router-dom";
 import { useLessonPlans, CLASS_LEVELS, TERMS, NIGERIAN_SUBJECTS } from "../hooks/useLessonPlans";
@@ -23,7 +23,7 @@ const statusColors: Record<string, string> = {
 
 const LessonPlans = () => {
   const { plans, loading, createPlan, updatePlan, deletePlan, duplicatePlan, approvePlan, rejectPlan } = useLessonPlans();
-  const { schoolAssignment } = useTenantAuth();
+  const { schoolAssignment, user } = useTenantAuth();
   const isAdmin = schoolAssignment?.is_admin;
 
   const [searchTerm, setSearchTerm] = useState("");
@@ -31,6 +31,7 @@ const LessonPlans = () => {
   const [filterClass, setFilterClass] = useState("");
   const [filterTerm, setFilterTerm] = useState("");
   const [filterStatus, setFilterStatus] = useState("");
+  const [myPlansOnly, setMyPlansOnly] = useState(false);
 
   const [mode, setMode] = useState<"list" | "create" | "edit" | "view">("list");
   const [selectedPlan, setSelectedPlan] = useState<LessonPlan | null>(null);
@@ -43,7 +44,8 @@ const LessonPlans = () => {
     const matchesClass = !filterClass || p.class_level === filterClass;
     const matchesTerm = !filterTerm || p.term === filterTerm;
     const matchesStatus = !filterStatus || p.status === filterStatus;
-    return matchesSearch && matchesSubject && matchesClass && matchesTerm && matchesStatus;
+    const matchesMine = !myPlansOnly || p.created_by === user?.id;
+    return matchesSearch && matchesSubject && matchesClass && matchesTerm && matchesStatus && matchesMine;
   });
 
   if (mode === "create") {
@@ -62,6 +64,8 @@ const LessonPlans = () => {
         <LessonPlanForm
           initialData={selectedPlan}
           isEditing
+          rejectionReason={selectedPlan.status === "rejected" ? selectedPlan.rejection_reason : null}
+          rejectedByName={selectedPlan.status === "rejected" ? selectedPlan.approved_by_name : null}
           onSubmit={async (data, submit) => {
             return await updatePlan(selectedPlan.id, { ...data, status: submit ? "submitted" : "draft" });
           }}
@@ -86,9 +90,20 @@ const LessonPlans = () => {
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
           <Input placeholder="Search lesson plans..." value={searchTerm} onChange={e => setSearchTerm(e.target.value)} className="pl-10" />
         </div>
-        <Button onClick={() => setMode("create")}>
-          <Plus className="h-4 w-4 mr-2" /> Create Lesson Plan
-        </Button>
+        <div className="flex gap-2">
+          <Button
+            variant={myPlansOnly ? "default" : "outline"}
+            size="sm"
+            onClick={() => setMyPlansOnly(!myPlansOnly)}
+            className="gap-1.5"
+          >
+            <User className="h-4 w-4" />
+            {myPlansOnly ? "My Plans" : "All Plans"}
+          </Button>
+          <Button onClick={() => setMode("create")}>
+            <Plus className="h-4 w-4 mr-2" /> Create Lesson Plan
+          </Button>
+        </div>
       </div>
 
       {/* Filters */}
@@ -153,6 +168,12 @@ const LessonPlans = () => {
                     {plan.lesson_date && <span>{new Date(plan.lesson_date).toLocaleDateString()}</span>}
                     <span>By {plan.created_by_name}</span>
                   </div>
+                  {plan.status === "rejected" && plan.rejection_reason && (
+                    <div className="mt-2 p-2 rounded bg-destructive/10 border border-destructive/20">
+                      <p className="text-xs text-destructive font-medium">Rejection reason: {plan.rejection_reason}</p>
+                      {plan.approved_by_name && <p className="text-xs text-destructive/70">Reviewed by {plan.approved_by_name}</p>}
+                    </div>
+                  )}
                 </div>
                 <div className="flex gap-1 flex-shrink-0">
                   {isAdmin && plan.status === "submitted" && (

@@ -3,7 +3,7 @@ import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { ChevronLeft, ChevronRight, ArrowLeft } from "lucide-react";
+import { ChevronLeft, ChevronRight, ArrowLeft, Plus } from "lucide-react";
 import { Link } from "react-router-dom";
 import { useLessonPlans, CLASS_LEVELS, TERMS } from "../hooks/useLessonPlans";
 import { LessonPlanView } from "../components/LessonPlanView";
@@ -114,7 +114,13 @@ const WeeklyPlanner = () => {
         <div className="text-center py-8 text-muted-foreground">Loading...</div>
       ) : weekPlans.length === 0 ? (
         <Card className="p-8 text-center">
-          <p className="text-muted-foreground">No lesson plans for Week {selectedWeek} of {filterTerm}.</p>
+          <p className="text-muted-foreground mb-3">No lesson plans for Week {selectedWeek} of {filterTerm}.</p>
+          <Link to={`/academic/lesson-planning/lesson-plans?week=${selectedWeek}&term=${encodeURIComponent(filterTerm)}`}>
+            <Button variant="outline" className="gap-1.5">
+              <Plus className="h-4 w-4" />
+              Create Plan for Week {selectedWeek}
+            </Button>
+          </Link>
         </Card>
       ) : (
         <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-3">

@@ -1,9 +1,11 @@
+import { useState } from "react";
 import { Card } from "@/components/ui/card";
-import { BookOpen, CheckCircle, Clock, FileText } from "lucide-react";
+import { BookOpen, CheckCircle, Clock, FileText, XCircle, FileEdit } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Link } from "react-router-dom";
-import { useLessonPlans } from "../hooks/useLessonPlans";
+import { useLessonPlans, TERMS } from "../hooks/useLessonPlans";
 import { useCurriculum } from "../hooks/useCurriculum";
 
 const statusColors: Record<string, string> = {
@@ -16,30 +18,45 @@ const statusColors: Record<string, string> = {
 const Dashboard = () => {
   const { plans, loading: plansLoading } = useLessonPlans();
   const { topics, loading: topicsLoading } = useCurriculum();
+  const [filterTerm, setFilterTerm] = useState("");
 
-  const totalPlans = plans.length;
-  const approvedPlans = plans.filter(p => p.status === "approved").length;
-  const pendingPlans = plans.filter(p => p.status === "submitted").length;
-  const completedTopics = topics.filter(t => t.is_completed).length;
+  const filteredPlans = filterTerm ? plans.filter(p => p.term === filterTerm) : plans;
+
+  const totalPlans = filteredPlans.length;
+  const draftPlans = filteredPlans.filter(p => p.status === "draft").length;
+  const approvedPlans = filteredPlans.filter(p => p.status === "approved").length;
+  const pendingPlans = filteredPlans.filter(p => p.status === "submitted").length;
+  const rejectedPlans = filteredPlans.filter(p => p.status === "rejected").length;
+  const filteredTopics = filterTerm ? topics.filter(t => t.term === filterTerm) : topics;
+  const completedTopics = filteredTopics.filter(t => t.is_completed).length;
 
   const stats = [
-    { title: "Total Lesson Plans", value: totalPlans, icon: BookOpen, color: "bg-primary" },
-    { title: "Approved", value: approvedPlans, icon: CheckCircle, color: "bg-green-600 dark:bg-green-700" },
+    { title: "Total Plans", value: totalPlans, icon: BookOpen, color: "bg-primary" },
+    { title: "Drafts", value: draftPlans, icon: FileEdit, color: "bg-muted-foreground" },
     { title: "Pending Review", value: pendingPlans, icon: Clock, color: "bg-yellow-600 dark:bg-yellow-700" },
-    { title: "Curriculum Topics", value: topics.length, icon: FileText, color: "bg-accent" },
+    { title: "Approved", value: approvedPlans, icon: CheckCircle, color: "bg-green-600 dark:bg-green-700" },
+    { title: "Rejected", value: rejectedPlans, icon: XCircle, color: "bg-red-600 dark:bg-red-700" },
+    { title: "Curriculum Topics", value: filteredTopics.length, icon: FileText, color: "bg-accent" },
   ];
 
-  const recentPlans = plans.slice(0, 5);
+  const recentPlans = filteredPlans.slice(0, 5);
   const loading = plansLoading || topicsLoading;
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
+      <div className="flex items-center justify-between flex-wrap gap-3">
         <div>
           <h2 className="text-2xl font-bold text-foreground">Lesson Planning & Curriculum</h2>
           <p className="text-sm text-muted-foreground mt-1">Nigerian Standard Lesson Note Format</p>
         </div>
-        <div className="flex gap-2">
+        <div className="flex gap-2 items-center">
+          <Select value={filterTerm || "all"} onValueChange={v => setFilterTerm(v === "all" ? "" : v)}>
+            <SelectTrigger className="w-36"><SelectValue placeholder="All Terms" /></SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">All Terms</SelectItem>
+              {TERMS.map(t => <SelectItem key={t} value={t}>{t}</SelectItem>)}
+            </SelectContent>
+          </Select>
           <Link to="/academic/lesson-planning/lesson-plans">
             <Button>Create Lesson Plan</Button>
           </Link>
@@ -47,20 +64,20 @@ const Dashboard = () => {
       </div>
 
       {/* Stats */}
-      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+      <div className="grid gap-4 md:grid-cols-3 lg:grid-cols-6">
         {stats.map(stat => {
           const Icon = stat.icon;
           return (
-            <Card key={stat.title} className="p-5">
+            <Card key={stat.title} className="p-4">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-sm text-muted-foreground">{stat.title}</p>
-                  <p className="text-3xl font-bold text-foreground mt-1">
+                  <p className="text-xs text-muted-foreground">{stat.title}</p>
+                  <p className="text-2xl font-bold text-foreground mt-1">
                     {loading ? "—" : stat.value}
                   </p>
                 </div>
-                <div className={`${stat.color} p-3 rounded-lg`}>
-                  <Icon className="h-5 w-5 text-white" />
+                <div className={`${stat.color} p-2.5 rounded-lg`}>
+                  <Icon className="h-4 w-4 text-white" />
                 </div>
               </div>
             </Card>
@@ -69,19 +86,19 @@ const Dashboard = () => {
       </div>
 
       {/* Curriculum Progress */}
-      {topics.length > 0 && (
+      {filteredTopics.length > 0 && (
         <Card className="p-5">
           <div className="flex items-center justify-between mb-3">
-            <h3 className="font-semibold text-foreground">Scheme of Work Progress</h3>
+            <h3 className="font-semibold text-foreground">Scheme of Work Progress{filterTerm ? ` — ${filterTerm}` : ""}</h3>
             <Link to="/academic/lesson-planning/curriculum">
               <Button variant="outline" size="sm">View Full Curriculum</Button>
             </Link>
           </div>
           <div className="flex items-center gap-4">
             <div className="flex-1 h-2.5 bg-muted rounded-full overflow-hidden">
-              <div className="h-full bg-primary rounded-full transition-all" style={{ width: `${(completedTopics / topics.length) * 100}%` }} />
+              <div className="h-full bg-primary rounded-full transition-all" style={{ width: `${(completedTopics / filteredTopics.length) * 100}%` }} />
             </div>
-            <span className="text-sm font-medium text-foreground">{completedTopics}/{topics.length}</span>
+            <span className="text-sm font-medium text-foreground">{completedTopics}/{filteredTopics.length}</span>
           </div>
         </Card>
       )}
@@ -111,6 +128,9 @@ const Dashboard = () => {
                   <p className="text-xs text-muted-foreground mt-0.5">
                     {plan.subject} • {plan.class_level} • {plan.term}, Week {plan.week_number}
                   </p>
+                  {plan.status === "rejected" && plan.rejection_reason && (
+                    <p className="text-xs text-destructive mt-0.5">Rejected: {plan.rejection_reason}</p>
+                  )}
                   <p className="text-xs text-muted-foreground">{plan.created_by_name} • {new Date(plan.created_at).toLocaleDateString()}</p>
                 </div>
               </div>

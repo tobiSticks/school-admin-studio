@@ -2,10 +2,12 @@ import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { ArrowLeft } from "lucide-react";
 import { useCurriculum } from "../hooks/useCurriculum";
+import { useLessonPlans } from "../hooks/useLessonPlans";
 import { SchemeOfWork } from "../components/SchemeOfWork";
 
 const Curriculum = () => {
   const { topics, loading, createTopic, updateTopic, deleteTopic, toggleCompleted } = useCurriculum();
+  const { plans } = useLessonPlans();
 
   return (
     <div className="space-y-4">
@@ -33,6 +35,7 @@ const Curriculum = () => {
         onUpdateTopic={updateTopic}
         onDeleteTopic={deleteTopic}
         onToggleCompleted={toggleCompleted}
+        plans={plans}
       />
     </div>
   );

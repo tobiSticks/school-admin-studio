@@ -22,4 +22,27 @@ export interface EasySignSignature {
   signature_data: string;
   signed_at: string;
   ip_address: string | null;
+  position_x: number;
+  position_y: number;
+  position_page: number;
+  width: number;
+  height: number;
+}
+
+export interface SavedSignature {
+  id: string;
+  user_id: string;
+  label: string;
+  signature_data: string;
+  created_at: string;
+}
+
+export interface PlacedSignature {
+  id: string; // temp client id
+  pageIndex: number;
+  x: number; // percentage from left
+  y: number; // percentage from top
+  width: number; // px display width
+  height: number; // px display height
+  dataUrl: string;
 }

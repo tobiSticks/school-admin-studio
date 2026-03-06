@@ -3,7 +3,8 @@ import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { ChevronLeft, ChevronRight, Eye } from "lucide-react";
+import { ChevronLeft, ChevronRight, ArrowLeft } from "lucide-react";
+import { Link } from "react-router-dom";
 import { useLessonPlans, CLASS_LEVELS, TERMS } from "../hooks/useLessonPlans";
 import { LessonPlanView } from "../components/LessonPlanView";
 import type { LessonPlan } from "../hooks/useLessonPlans";
@@ -28,7 +29,6 @@ const WeeklyPlanner = () => {
     (!filterClass || p.class_level === filterClass)
   );
 
-  // Group by subject
   const subjects = Array.from(new Set(weekPlans.map(p => p.subject)));
 
   if (viewingPlan) {
@@ -37,6 +37,18 @@ const WeeklyPlanner = () => {
 
   return (
     <div className="space-y-4">
+      {/* Back + Breadcrumb */}
+      <div className="flex items-center gap-2 mb-4">
+        <Link to="/academic/lesson-planning">
+          <Button variant="ghost" size="sm" className="gap-1.5 text-muted-foreground hover:text-foreground">
+            <ArrowLeft className="h-4 w-4" />
+            Lesson Planning
+          </Button>
+        </Link>
+        <span className="text-muted-foreground">/</span>
+        <span className="text-sm font-medium text-foreground">Weekly Planner</span>
+      </div>
+
       {/* Header */}
       <div className="flex flex-col sm:flex-row justify-between gap-3">
         <div>
@@ -118,6 +130,9 @@ const WeeklyPlanner = () => {
                 <span>{plan.class_level}</span>
                 <span>{plan.duration_minutes} min</span>
               </div>
+              {plan.lesson_date && (
+                <p className="text-xs text-muted-foreground mt-1">{new Date(plan.lesson_date).toLocaleDateString()}</p>
+              )}
               <p className="text-xs text-muted-foreground mt-1">By {plan.created_by_name}</p>
             </Card>
           ))}

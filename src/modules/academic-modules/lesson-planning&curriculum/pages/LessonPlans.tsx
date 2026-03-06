@@ -4,8 +4,9 @@ import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Plus, Search, Eye, Edit, Trash2, CheckCircle } from "lucide-react";
+import { Plus, Search, Eye, Edit, Trash2, CheckCircle, ArrowLeft, Copy } from "lucide-react";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
+import { Link } from "react-router-dom";
 import { useLessonPlans, CLASS_LEVELS, TERMS, NIGERIAN_SUBJECTS } from "../hooks/useLessonPlans";
 import { LessonPlanForm } from "../components/LessonPlanForm";
 import { LessonPlanView } from "../components/LessonPlanView";
@@ -21,7 +22,7 @@ const statusColors: Record<string, string> = {
 };
 
 const LessonPlans = () => {
-  const { plans, loading, createPlan, updatePlan, deletePlan, approvePlan, rejectPlan } = useLessonPlans();
+  const { plans, loading, createPlan, updatePlan, deletePlan, duplicatePlan, approvePlan, rejectPlan } = useLessonPlans();
   const { schoolAssignment } = useTenantAuth();
   const isAdmin = schoolAssignment?.is_admin;
 
@@ -48,7 +49,7 @@ const LessonPlans = () => {
   if (mode === "create") {
     return (
       <div>
-        <h2 className="text-xl font-bold text-foreground mb-4">Create Lesson Plan</h2>
+        <Breadcrumb current="Create Lesson Plan" />
         <LessonPlanForm onSubmit={createPlan} onCancel={() => setMode("list")} />
       </div>
     );
@@ -57,7 +58,7 @@ const LessonPlans = () => {
   if (mode === "edit" && selectedPlan) {
     return (
       <div>
-        <h2 className="text-xl font-bold text-foreground mb-4">Edit Lesson Plan</h2>
+        <Breadcrumb current="Edit Lesson Plan" />
         <LessonPlanForm
           initialData={selectedPlan}
           isEditing
@@ -76,6 +77,9 @@ const LessonPlans = () => {
 
   return (
     <div className="space-y-4">
+      {/* Back + Breadcrumb */}
+      <Breadcrumb current="Lesson Plans" />
+
       {/* Header */}
       <div className="flex flex-col sm:flex-row gap-3 justify-between">
         <div className="relative flex-1 max-w-sm">
@@ -146,6 +150,7 @@ const LessonPlans = () => {
                     <span>{plan.class_level}</span>
                     <span>{plan.term}, Week {plan.week_number}</span>
                     <span>{plan.duration_minutes} min</span>
+                    {plan.lesson_date && <span>{new Date(plan.lesson_date).toLocaleDateString()}</span>}
                     <span>By {plan.created_by_name}</span>
                   </div>
                 </div>
@@ -155,16 +160,19 @@ const LessonPlans = () => {
                       <CheckCircle className="h-4 w-4" />
                     </Button>
                   )}
-                  <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => { setSelectedPlan(plan); setMode("view"); }}>
+                  <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => { setSelectedPlan(plan); setMode("view"); }} title="View">
                     <Eye className="h-4 w-4" />
                   </Button>
+                  <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => duplicatePlan(plan)} title="Duplicate">
+                    <Copy className="h-4 w-4" />
+                  </Button>
                   {(plan.status === "draft" || plan.status === "rejected") && (
-                    <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => { setSelectedPlan(plan); setMode("edit"); }}>
+                    <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => { setSelectedPlan(plan); setMode("edit"); }} title="Edit">
                       <Edit className="h-4 w-4" />
                     </Button>
                   )}
                   {plan.status === "draft" && (
-                    <Button variant="ghost" size="icon" className="h-8 w-8 text-destructive" onClick={() => setDeleteId(plan.id)}>
+                    <Button variant="ghost" size="icon" className="h-8 w-8 text-destructive" onClick={() => setDeleteId(plan.id)} title="Delete">
                       <Trash2 className="h-4 w-4" />
                     </Button>
                   )}
@@ -204,6 +212,21 @@ const LessonPlans = () => {
     </div>
   );
 };
+
+function Breadcrumb({ current }: { current: string }) {
+  return (
+    <div className="flex items-center gap-2 mb-4">
+      <Link to="/academic/lesson-planning">
+        <Button variant="ghost" size="sm" className="gap-1.5 text-muted-foreground hover:text-foreground">
+          <ArrowLeft className="h-4 w-4" />
+          Lesson Planning
+        </Button>
+      </Link>
+      <span className="text-muted-foreground">/</span>
+      <span className="text-sm font-medium text-foreground">{current}</span>
+    </div>
+  );
+}
 
 function BookOpenIcon(props: React.SVGProps<SVGSVGElement>) {
   return (

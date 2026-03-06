@@ -14,6 +14,414 @@ export type Database = {
   }
   public: {
     Tables: {
+      accounting_bank_accounts: {
+        Row: {
+          account_name: string
+          account_number: string
+          balance: number | null
+          bank_name: string
+          created_at: string
+          id: string
+          last_reconciled: string | null
+          school_id: string
+          status: string
+          type: string
+          updated_at: string
+        }
+        Insert: {
+          account_name: string
+          account_number: string
+          balance?: number | null
+          bank_name: string
+          created_at?: string
+          id?: string
+          last_reconciled?: string | null
+          school_id: string
+          status?: string
+          type?: string
+          updated_at?: string
+        }
+        Update: {
+          account_name?: string
+          account_number?: string
+          balance?: number | null
+          bank_name?: string
+          created_at?: string
+          id?: string
+          last_reconciled?: string | null
+          school_id?: string
+          status?: string
+          type?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "accounting_bank_accounts_school_id_fkey"
+            columns: ["school_id"]
+            isOneToOne: false
+            referencedRelation: "schools"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      accounting_budget_items: {
+        Row: {
+          academic_session: string
+          allocated_amount: number
+          category: string
+          created_at: string
+          created_by: string
+          department: string
+          id: string
+          school_id: string
+          spent_amount: number
+          status: string
+          term: string | null
+          updated_at: string
+        }
+        Insert: {
+          academic_session?: string
+          allocated_amount?: number
+          category?: string
+          created_at?: string
+          created_by: string
+          department?: string
+          id?: string
+          school_id: string
+          spent_amount?: number
+          status?: string
+          term?: string | null
+          updated_at?: string
+        }
+        Update: {
+          academic_session?: string
+          allocated_amount?: number
+          category?: string
+          created_at?: string
+          created_by?: string
+          department?: string
+          id?: string
+          school_id?: string
+          spent_amount?: number
+          status?: string
+          term?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "accounting_budget_items_school_id_fkey"
+            columns: ["school_id"]
+            isOneToOne: false
+            referencedRelation: "schools"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      accounting_chart_of_accounts: {
+        Row: {
+          balance: number | null
+          code: string
+          created_at: string
+          description: string | null
+          id: string
+          is_active: boolean | null
+          name: string
+          parent_id: string | null
+          school_id: string
+          type: string
+          updated_at: string
+        }
+        Insert: {
+          balance?: number | null
+          code: string
+          created_at?: string
+          description?: string | null
+          id?: string
+          is_active?: boolean | null
+          name: string
+          parent_id?: string | null
+          school_id: string
+          type: string
+          updated_at?: string
+        }
+        Update: {
+          balance?: number | null
+          code?: string
+          created_at?: string
+          description?: string | null
+          id?: string
+          is_active?: boolean | null
+          name?: string
+          parent_id?: string | null
+          school_id?: string
+          type?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "accounting_chart_of_accounts_parent_id_fkey"
+            columns: ["parent_id"]
+            isOneToOne: false
+            referencedRelation: "accounting_chart_of_accounts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "accounting_chart_of_accounts_school_id_fkey"
+            columns: ["school_id"]
+            isOneToOne: false
+            referencedRelation: "schools"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      accounting_fixed_assets: {
+        Row: {
+          accumulated_depreciation: number
+          acquisition_cost: number
+          acquisition_date: string
+          category: string
+          created_at: string
+          created_by: string
+          current_value: number
+          depreciation_method: string
+          depreciation_rate: number
+          id: string
+          location: string | null
+          name: string
+          school_id: string
+          status: string
+          updated_at: string
+        }
+        Insert: {
+          accumulated_depreciation?: number
+          acquisition_cost?: number
+          acquisition_date?: string
+          category?: string
+          created_at?: string
+          created_by: string
+          current_value?: number
+          depreciation_method?: string
+          depreciation_rate?: number
+          id?: string
+          location?: string | null
+          name: string
+          school_id: string
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          accumulated_depreciation?: number
+          acquisition_cost?: number
+          acquisition_date?: string
+          category?: string
+          created_at?: string
+          created_by?: string
+          current_value?: number
+          depreciation_method?: string
+          depreciation_rate?: number
+          id?: string
+          location?: string | null
+          name?: string
+          school_id?: string
+          status?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "accounting_fixed_assets_school_id_fkey"
+            columns: ["school_id"]
+            isOneToOne: false
+            referencedRelation: "schools"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      accounting_journal_entries: {
+        Row: {
+          academic_session: string | null
+          approved_by: string | null
+          created_at: string
+          created_by: string
+          date: string
+          description: string
+          id: string
+          reference: string
+          school_id: string
+          status: string
+          term: string | null
+          updated_at: string
+        }
+        Insert: {
+          academic_session?: string | null
+          approved_by?: string | null
+          created_at?: string
+          created_by: string
+          date?: string
+          description?: string
+          id?: string
+          reference: string
+          school_id: string
+          status?: string
+          term?: string | null
+          updated_at?: string
+        }
+        Update: {
+          academic_session?: string | null
+          approved_by?: string | null
+          created_at?: string
+          created_by?: string
+          date?: string
+          description?: string
+          id?: string
+          reference?: string
+          school_id?: string
+          status?: string
+          term?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "accounting_journal_entries_school_id_fkey"
+            columns: ["school_id"]
+            isOneToOne: false
+            referencedRelation: "schools"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      accounting_journal_lines: {
+        Row: {
+          account_id: string
+          created_at: string
+          credit: number
+          debit: number
+          id: string
+          journal_entry_id: string
+          memo: string | null
+        }
+        Insert: {
+          account_id: string
+          created_at?: string
+          credit?: number
+          debit?: number
+          id?: string
+          journal_entry_id: string
+          memo?: string | null
+        }
+        Update: {
+          account_id?: string
+          created_at?: string
+          credit?: number
+          debit?: number
+          id?: string
+          journal_entry_id?: string
+          memo?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "accounting_journal_lines_account_id_fkey"
+            columns: ["account_id"]
+            isOneToOne: false
+            referencedRelation: "accounting_chart_of_accounts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "accounting_journal_lines_journal_entry_id_fkey"
+            columns: ["journal_entry_id"]
+            isOneToOne: false
+            referencedRelation: "accounting_journal_entries"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      accounting_transactions: {
+        Row: {
+          academic_session: string | null
+          account_id: string | null
+          amount: number
+          approved_by: string | null
+          bank_account_id: string | null
+          category: string
+          created_at: string
+          created_by: string
+          date: string
+          description: string
+          id: string
+          payment_method: string | null
+          reference: string | null
+          school_id: string
+          status: string
+          subcategory: string | null
+          term: string | null
+          type: string
+          updated_at: string
+        }
+        Insert: {
+          academic_session?: string | null
+          account_id?: string | null
+          amount?: number
+          approved_by?: string | null
+          bank_account_id?: string | null
+          category?: string
+          created_at?: string
+          created_by: string
+          date?: string
+          description?: string
+          id?: string
+          payment_method?: string | null
+          reference?: string | null
+          school_id: string
+          status?: string
+          subcategory?: string | null
+          term?: string | null
+          type: string
+          updated_at?: string
+        }
+        Update: {
+          academic_session?: string | null
+          account_id?: string | null
+          amount?: number
+          approved_by?: string | null
+          bank_account_id?: string | null
+          category?: string
+          created_at?: string
+          created_by?: string
+          date?: string
+          description?: string
+          id?: string
+          payment_method?: string | null
+          reference?: string | null
+          school_id?: string
+          status?: string
+          subcategory?: string | null
+          term?: string | null
+          type?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "accounting_transactions_account_id_fkey"
+            columns: ["account_id"]
+            isOneToOne: false
+            referencedRelation: "accounting_chart_of_accounts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "accounting_transactions_bank_account_id_fkey"
+            columns: ["bank_account_id"]
+            isOneToOne: false
+            referencedRelation: "accounting_bank_accounts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "accounting_transactions_school_id_fkey"
+            columns: ["school_id"]
+            isOneToOne: false
+            referencedRelation: "schools"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       class_promotion_map: {
         Row: {
           created_at: string

@@ -315,36 +315,75 @@ export type Database = {
           },
         ]
       }
+      easysign_saved_signatures: {
+        Row: {
+          created_at: string
+          id: string
+          label: string
+          signature_data: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          label?: string
+          signature_data: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          label?: string
+          signature_data?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       easysign_signatures: {
         Row: {
           document_id: string
+          height: number | null
           id: string
           ip_address: string | null
+          position_page: number | null
+          position_x: number | null
+          position_y: number | null
           signature_data: string
           signed_at: string
           signer_email: string | null
           signer_id: string
           signer_name: string
+          width: number | null
         }
         Insert: {
           document_id: string
+          height?: number | null
           id?: string
           ip_address?: string | null
+          position_page?: number | null
+          position_x?: number | null
+          position_y?: number | null
           signature_data: string
           signed_at?: string
           signer_email?: string | null
           signer_id: string
           signer_name: string
+          width?: number | null
         }
         Update: {
           document_id?: string
+          height?: number | null
           id?: string
           ip_address?: string | null
+          position_page?: number | null
+          position_x?: number | null
+          position_y?: number | null
           signature_data?: string
           signed_at?: string
           signer_email?: string | null
           signer_id?: string
           signer_name?: string
+          width?: number | null
         }
         Relationships: [
           {

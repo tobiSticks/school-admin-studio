@@ -96,7 +96,7 @@ export function SchemeOfWork({ topics, loading, onCreateTopic, onUpdateTopic, on
             {TERMS.map(t => <SelectItem key={t} value={t}>{t}</SelectItem>)}
           </SelectContent>
         </Select>
-        <Select value={filterClass} onValueChange={setFilterClass}>
+        <Select value={filterClass || "all"} onValueChange={v => setFilterClass(v === "all" ? "" : v)}>
           <SelectTrigger className="w-36"><SelectValue placeholder="All Classes" /></SelectTrigger>
           <SelectContent>
             <SelectItem value="all">All Classes</SelectItem>

@@ -105,6 +105,7 @@ export const PromotionHistory = ({ sessions, activeSessionId, onSelectSession, o
                             {r.promotion_status === 'promoted' && <Badge className="bg-success text-success-foreground text-xs">Promoted</Badge>}
                             {r.promotion_status === 'conditional' && <Badge className="bg-warning text-warning-foreground text-xs">Conditional</Badge>}
                             {r.promotion_status === 'not_promoted' && <Badge variant="secondary" className="text-xs">Not Promoted</Badge>}
+                            {r.promotion_status === 'reversed' && <Badge variant="destructive" className="text-xs">Reversed</Badge>}
                           </td>
                           <td className="p-2 text-muted-foreground">{r.promoted_to_class || '—'}</td>
                           <td className="p-2 text-muted-foreground capitalize">{r.promotion_method}</td>

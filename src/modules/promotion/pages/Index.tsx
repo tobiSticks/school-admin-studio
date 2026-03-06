@@ -108,6 +108,9 @@ const Index = () => {
                 ids.forEach(id => promoteStudent(id, status, userId, userName));
               }
             }}
+            onPromoteEntireClass={(cls) => {
+              if (userId) promoteEntireClass(cls, userId, userName);
+            }}
           />
         </TabsContent>
 

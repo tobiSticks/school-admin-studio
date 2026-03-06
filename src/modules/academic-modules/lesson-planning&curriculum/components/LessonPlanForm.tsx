@@ -1,0 +1,271 @@
+import { useState } from "react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Card } from "@/components/ui/card";
+import { Plus, Trash2, Send, Save } from "lucide-react";
+import {
+  type LessonPlanFormData,
+  type PresentationStep,
+  CLASS_LEVELS,
+  TERMS,
+  NIGERIAN_SUBJECTS,
+} from "../hooks/useLessonPlans";
+
+interface LessonPlanFormProps {
+  initialData?: Partial<LessonPlanFormData>;
+  onSubmit: (data: LessonPlanFormData, submit: boolean) => Promise<boolean>;
+  onCancel: () => void;
+  isEditing?: boolean;
+}
+
+const emptyStep: PresentationStep = { title: "", teacher_activity: "", learner_activity: "", duration: 5 };
+
+export function LessonPlanForm({ initialData, onSubmit, onCancel, isEditing }: LessonPlanFormProps) {
+  const [form, setForm] = useState<LessonPlanFormData>({
+    title: initialData?.title || "",
+    subject: initialData?.subject || "",
+    class_level: initialData?.class_level || "",
+    term: initialData?.term || "1st Term",
+    week_number: initialData?.week_number || 1,
+    topic: initialData?.topic || "",
+    sub_topic: initialData?.sub_topic || "",
+    duration_minutes: initialData?.duration_minutes || 40,
+    objectives: initialData?.objectives || [""],
+    previous_knowledge: initialData?.previous_knowledge || "",
+    teaching_aids: initialData?.teaching_aids || "",
+    teaching_methods: initialData?.teaching_methods || [""],
+    presentation_steps: initialData?.presentation_steps || [
+      { title: "Step I: Introduction", teacher_activity: "", learner_activity: "", duration: 5 },
+      { title: "Step II: Presentation", teacher_activity: "", learner_activity: "", duration: 20 },
+      { title: "Step III: Evaluation", teacher_activity: "", learner_activity: "", duration: 10 },
+    ],
+    evaluation: initialData?.evaluation || "",
+    assignment: initialData?.assignment || "",
+    conclusion: initialData?.conclusion || "",
+  });
+  const [saving, setSaving] = useState(false);
+
+  const updateField = (field: keyof LessonPlanFormData, value: unknown) => {
+    setForm(prev => ({ ...prev, [field]: value }));
+  };
+
+  const updateArrayItem = (field: "objectives" | "teaching_methods", index: number, value: string) => {
+    const arr = [...form[field]];
+    arr[index] = value;
+    updateField(field, arr);
+  };
+
+  const addArrayItem = (field: "objectives" | "teaching_methods") => {
+    updateField(field, [...form[field], ""]);
+  };
+
+  const removeArrayItem = (field: "objectives" | "teaching_methods", index: number) => {
+    updateField(field, form[field].filter((_, i) => i !== index));
+  };
+
+  const updateStep = (index: number, key: keyof PresentationStep, value: string | number) => {
+    const steps = [...form.presentation_steps];
+    steps[index] = { ...steps[index], [key]: value };
+    updateField("presentation_steps", steps);
+  };
+
+  const addStep = () => {
+    updateField("presentation_steps", [
+      ...form.presentation_steps,
+      { ...emptyStep, title: `Step ${form.presentation_steps.length + 1}` },
+    ]);
+  };
+
+  const removeStep = (index: number) => {
+    updateField("presentation_steps", form.presentation_steps.filter((_, i) => i !== index));
+  };
+
+  const handleSubmit = async (submitForApproval: boolean) => {
+    setSaving(true);
+    const success = await onSubmit(form, submitForApproval);
+    setSaving(false);
+    if (success) onCancel();
+  };
+
+  return (
+    <div className="space-y-6">
+      {/* Basic Info */}
+      <Card className="p-4 space-y-4">
+        <h3 className="font-semibold text-foreground">Basic Information</h3>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="space-y-2">
+            <Label>Lesson Title *</Label>
+            <Input value={form.title} onChange={e => updateField("title", e.target.value)} required />
+          </div>
+          <div className="space-y-2">
+            <Label>Subject *</Label>
+            <Select value={form.subject} onValueChange={v => updateField("subject", v)}>
+              <SelectTrigger><SelectValue placeholder="Select subject" /></SelectTrigger>
+              <SelectContent>
+                {NIGERIAN_SUBJECTS.map(s => <SelectItem key={s} value={s}>{s}</SelectItem>)}
+              </SelectContent>
+            </Select>
+          </div>
+          <div className="space-y-2">
+            <Label>Class Level *</Label>
+            <Select value={form.class_level} onValueChange={v => updateField("class_level", v)}>
+              <SelectTrigger><SelectValue placeholder="Select class" /></SelectTrigger>
+              <SelectContent>
+                {CLASS_LEVELS.map(c => <SelectItem key={c} value={c}>{c}</SelectItem>)}
+              </SelectContent>
+            </Select>
+          </div>
+          <div className="space-y-2">
+            <Label>Term *</Label>
+            <Select value={form.term} onValueChange={v => updateField("term", v)}>
+              <SelectTrigger><SelectValue /></SelectTrigger>
+              <SelectContent>
+                {TERMS.map(t => <SelectItem key={t} value={t}>{t}</SelectItem>)}
+              </SelectContent>
+            </Select>
+          </div>
+          <div className="space-y-2">
+            <Label>Week Number (1-13)</Label>
+            <Input type="number" min={1} max={13} value={form.week_number} onChange={e => updateField("week_number", parseInt(e.target.value) || 1)} />
+          </div>
+          <div className="space-y-2">
+            <Label>Duration (minutes)</Label>
+            <Input type="number" min={5} value={form.duration_minutes} onChange={e => updateField("duration_minutes", parseInt(e.target.value) || 40)} />
+          </div>
+        </div>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="space-y-2">
+            <Label>Topic *</Label>
+            <Input value={form.topic} onChange={e => updateField("topic", e.target.value)} />
+          </div>
+          <div className="space-y-2">
+            <Label>Sub-Topic</Label>
+            <Input value={form.sub_topic} onChange={e => updateField("sub_topic", e.target.value)} />
+          </div>
+        </div>
+      </Card>
+
+      {/* Behavioural Objectives */}
+      <Card className="p-4 space-y-3">
+        <div className="flex items-center justify-between">
+          <h3 className="font-semibold text-foreground">Behavioural Objectives</h3>
+          <Button type="button" variant="outline" size="sm" onClick={() => addArrayItem("objectives")}>
+            <Plus className="h-3 w-3 mr-1" /> Add
+          </Button>
+        </div>
+        <p className="text-xs text-muted-foreground">At the end of the lesson, students should be able to:</p>
+        {form.objectives.map((obj, i) => (
+          <div key={i} className="flex gap-2">
+            <span className="text-sm text-muted-foreground mt-2">{i + 1}.</span>
+            <Input value={obj} onChange={e => updateArrayItem("objectives", i, e.target.value)} placeholder="e.g. Define fractions and give examples" />
+            {form.objectives.length > 1 && (
+              <Button type="button" variant="ghost" size="icon" onClick={() => removeArrayItem("objectives", i)}>
+                <Trash2 className="h-4 w-4" />
+              </Button>
+            )}
+          </div>
+        ))}
+      </Card>
+
+      {/* Previous Knowledge & Teaching Aids */}
+      <Card className="p-4 space-y-4">
+        <h3 className="font-semibold text-foreground">Entry Behaviour & Resources</h3>
+        <div className="space-y-2">
+          <Label>Previous Knowledge / Entry Behaviour</Label>
+          <Textarea value={form.previous_knowledge} onChange={e => updateField("previous_knowledge", e.target.value)} placeholder="Students have been taught..." rows={2} />
+        </div>
+        <div className="space-y-2">
+          <Label>Instructional Materials / Teaching Aids</Label>
+          <Textarea value={form.teaching_aids} onChange={e => updateField("teaching_aids", e.target.value)} placeholder="Textbooks, charts, models..." rows={2} />
+        </div>
+        <div className="space-y-3">
+          <div className="flex items-center justify-between">
+            <Label>Teaching Methods</Label>
+            <Button type="button" variant="outline" size="sm" onClick={() => addArrayItem("teaching_methods")}>
+              <Plus className="h-3 w-3 mr-1" /> Add
+            </Button>
+          </div>
+          {form.teaching_methods.map((m, i) => (
+            <div key={i} className="flex gap-2">
+              <Input value={m} onChange={e => updateArrayItem("teaching_methods", i, e.target.value)} placeholder="e.g. Discussion, Demonstration" />
+              {form.teaching_methods.length > 1 && (
+                <Button type="button" variant="ghost" size="icon" onClick={() => removeArrayItem("teaching_methods", i)}>
+                  <Trash2 className="h-4 w-4" />
+                </Button>
+              )}
+            </div>
+          ))}
+        </div>
+      </Card>
+
+      {/* Presentation Steps */}
+      <Card className="p-4 space-y-4">
+        <div className="flex items-center justify-between">
+          <h3 className="font-semibold text-foreground">Presentation Steps</h3>
+          <Button type="button" variant="outline" size="sm" onClick={addStep}>
+            <Plus className="h-3 w-3 mr-1" /> Add Step
+          </Button>
+        </div>
+        <p className="text-xs text-muted-foreground">Teacher's Activities vs Learner's Activities</p>
+
+        {form.presentation_steps.map((step, i) => (
+          <div key={i} className="border rounded-lg p-4 space-y-3">
+            <div className="flex items-center justify-between">
+              <Input value={step.title} onChange={e => updateStep(i, "title", e.target.value)} className="font-medium max-w-xs" />
+              <div className="flex items-center gap-2">
+                <Label className="text-xs">Duration (min)</Label>
+                <Input type="number" min={1} value={step.duration} onChange={e => updateStep(i, "duration", parseInt(e.target.value) || 5)} className="w-20" />
+                {form.presentation_steps.length > 1 && (
+                  <Button type="button" variant="ghost" size="icon" onClick={() => removeStep(i)}>
+                    <Trash2 className="h-4 w-4" />
+                  </Button>
+                )}
+              </div>
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="space-y-1">
+                <Label className="text-xs text-muted-foreground">Teacher's Activities</Label>
+                <Textarea value={step.teacher_activity} onChange={e => updateStep(i, "teacher_activity", e.target.value)} rows={3} />
+              </div>
+              <div className="space-y-1">
+                <Label className="text-xs text-muted-foreground">Learner's Activities</Label>
+                <Textarea value={step.learner_activity} onChange={e => updateStep(i, "learner_activity", e.target.value)} rows={3} />
+              </div>
+            </div>
+          </div>
+        ))}
+      </Card>
+
+      {/* Evaluation, Assignment, Conclusion */}
+      <Card className="p-4 space-y-4">
+        <h3 className="font-semibold text-foreground">Evaluation & Wrap-up</h3>
+        <div className="space-y-2">
+          <Label>Evaluation Questions</Label>
+          <Textarea value={form.evaluation} onChange={e => updateField("evaluation", e.target.value)} rows={3} placeholder="Questions to assess understanding..." />
+        </div>
+        <div className="space-y-2">
+          <Label>Assignment / Homework</Label>
+          <Textarea value={form.assignment} onChange={e => updateField("assignment", e.target.value)} rows={2} />
+        </div>
+        <div className="space-y-2">
+          <Label>Conclusion / Summary</Label>
+          <Textarea value={form.conclusion} onChange={e => updateField("conclusion", e.target.value)} rows={2} />
+        </div>
+      </Card>
+
+      {/* Actions */}
+      <div className="flex justify-end gap-3">
+        <Button type="button" variant="outline" onClick={onCancel}>Cancel</Button>
+        <Button type="button" variant="secondary" disabled={saving} onClick={() => handleSubmit(false)}>
+          <Save className="h-4 w-4 mr-2" /> Save as Draft
+        </Button>
+        <Button type="button" disabled={saving} onClick={() => handleSubmit(true)}>
+          <Send className="h-4 w-4 mr-2" /> Submit for Approval
+        </Button>
+      </div>
+    </div>
+  );
+}

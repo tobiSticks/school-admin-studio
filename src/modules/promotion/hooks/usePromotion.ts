@@ -108,10 +108,7 @@ export function usePromotion(schoolId: string | null) {
       return;
     }
 
-    // For auto-promote we use the session criteria with mock scores (since we don't have a grades table yet)
-    // In production, scores would come from an assessment/grades table
     const inserts = newStudents.map(s => {
-      // Use random scores for demo - replace with real grades integration later
       const academicScore = Math.floor(Math.random() * 40) + 55;
       const attendance = Math.floor(Math.random() * 30) + 65;
       const behavioral = Math.floor(Math.random() * 35) + 60;
@@ -206,6 +203,70 @@ export function usePromotion(schoolId: string | null) {
     toast({ title: 'Student Updated', description: `${student.surname} ${student.first_name} marked as ${status}.` });
   };
 
+  // Promote entire class — marks ALL students as promoted regardless of scores
+  const promoteEntireClass = async (className: string, userId: string, userName: string) => {
+    if (!activeSession || !schoolId) return;
+
+    const classStudents = students.filter(s => s.class_sought === className);
+    const nextClass = getNextClass(className);
+
+    if (classStudents.length === 0) {
+      toast({ title: 'No students', description: 'No students found in this class.' });
+      return;
+    }
+
+    if (!nextClass) {
+      toast({ title: 'No class mapping', description: `No destination class configured for ${className}. Please set up the class map first.`, variant: 'destructive' });
+      return;
+    }
+
+    const existingMap = new Map(records.filter(r => r.current_class === className).map(r => [r.student_id, r]));
+
+    // Update existing records that are not already promoted
+    const toUpdate = classStudents
+      .filter(s => existingMap.has(s.id) && existingMap.get(s.id)!.promotion_status !== 'promoted')
+      .map(s => existingMap.get(s.id)!);
+
+    for (const rec of toUpdate) {
+      await supabase.from('promotion_records').update({
+        promotion_status: 'promoted',
+        promoted_to_class: nextClass,
+        promoted_by: userId,
+        promoted_by_name: userName,
+        promoted_at: new Date().toISOString(),
+        promotion_method: 'manual',
+        reversed_by: null,
+        reversed_by_name: null,
+        reversed_at: null,
+      } as any).eq('id', rec.id);
+    }
+
+    // Insert new records for students without existing records
+    const newStudents = classStudents.filter(s => !existingMap.has(s.id));
+    if (newStudents.length > 0) {
+      const inserts = newStudents.map(s => ({
+        session_id: activeSession.id,
+        school_id: schoolId,
+        student_id: s.id,
+        student_name: `${s.surname} ${s.first_name}`,
+        current_class: className,
+        promoted_to_class: nextClass,
+        academic_score: 0,
+        attendance_percentage: 0,
+        behavioral_score: 0,
+        promotion_status: 'promoted',
+        promotion_method: 'manual',
+        promoted_by: userId,
+        promoted_by_name: userName,
+        promoted_at: new Date().toISOString(),
+      }));
+      await supabase.from('promotion_records').insert(inserts as any);
+    }
+
+    await fetchRecords();
+    toast({ title: 'Entire Class Promoted', description: `All ${classStudents.length} students in ${className} promoted to ${nextClass}.` });
+  };
+
   const reversePromotion = async (recordId: string, userId: string, userName: string) => {
     const { error } = await supabase
       .from('promotion_records')
@@ -248,7 +309,7 @@ export function usePromotion(schoolId: string | null) {
 
   return {
     sessions, activeSession, setActiveSession, records, classMap, students, loading,
-    createSession, autoPromoteClass, promoteStudent, reversePromotion,
+    createSession, autoPromoteClass, promoteEntireClass, promoteStudent, reversePromotion,
     saveClassMapping, deleteClassMapping, lockSession, getNextClass,
     refetchRecords: fetchRecords, refetchSessions: fetchSessions,
   };

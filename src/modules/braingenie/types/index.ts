@@ -45,7 +45,7 @@ export interface GeneratePayload {
   classLevel: string;
   examBoard: ExamBoard;
   questionCount: number;
-  questionTypes: QuestionType[];
+  questionTypes?: QuestionType[];
   sections?: { type: QuestionType; count: number; section: Section }[];
 }
 

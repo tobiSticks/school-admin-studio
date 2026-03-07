@@ -422,6 +422,137 @@ export type Database = {
           },
         ]
       }
+      braingenie_question_banks: {
+        Row: {
+          academic_session: string | null
+          class_level: string
+          created_at: string
+          created_by: string
+          exam_board: string
+          id: string
+          school_id: string
+          source_document_name: string | null
+          subject: string
+          term: string | null
+          title: string
+          total_questions: number
+          updated_at: string
+        }
+        Insert: {
+          academic_session?: string | null
+          class_level?: string
+          created_at?: string
+          created_by: string
+          exam_board?: string
+          id?: string
+          school_id: string
+          source_document_name?: string | null
+          subject?: string
+          term?: string | null
+          title: string
+          total_questions?: number
+          updated_at?: string
+        }
+        Update: {
+          academic_session?: string | null
+          class_level?: string
+          created_at?: string
+          created_by?: string
+          exam_board?: string
+          id?: string
+          school_id?: string
+          source_document_name?: string | null
+          subject?: string
+          term?: string | null
+          title?: string
+          total_questions?: number
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "braingenie_question_banks_school_id_fkey"
+            columns: ["school_id"]
+            isOneToOne: false
+            referencedRelation: "schools"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      braingenie_questions: {
+        Row: {
+          bank_id: string
+          cognitive_level: string | null
+          correct_answer: string | null
+          created_at: string
+          id: string
+          marks: number | null
+          model_answer: string | null
+          option_a: string | null
+          option_b: string | null
+          option_c: string | null
+          option_d: string | null
+          option_e: string | null
+          question_number: number
+          question_text: string
+          question_type: string
+          school_id: string
+          section: string | null
+        }
+        Insert: {
+          bank_id: string
+          cognitive_level?: string | null
+          correct_answer?: string | null
+          created_at?: string
+          id?: string
+          marks?: number | null
+          model_answer?: string | null
+          option_a?: string | null
+          option_b?: string | null
+          option_c?: string | null
+          option_d?: string | null
+          option_e?: string | null
+          question_number?: number
+          question_text: string
+          question_type?: string
+          school_id: string
+          section?: string | null
+        }
+        Update: {
+          bank_id?: string
+          cognitive_level?: string | null
+          correct_answer?: string | null
+          created_at?: string
+          id?: string
+          marks?: number | null
+          model_answer?: string | null
+          option_a?: string | null
+          option_b?: string | null
+          option_c?: string | null
+          option_d?: string | null
+          option_e?: string | null
+          question_number?: number
+          question_text?: string
+          question_type?: string
+          school_id?: string
+          section?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "braingenie_questions_bank_id_fkey"
+            columns: ["bank_id"]
+            isOneToOne: false
+            referencedRelation: "braingenie_question_banks"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "braingenie_questions_school_id_fkey"
+            columns: ["school_id"]
+            isOneToOne: false
+            referencedRelation: "schools"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       class_promotion_map: {
         Row: {
           created_at: string

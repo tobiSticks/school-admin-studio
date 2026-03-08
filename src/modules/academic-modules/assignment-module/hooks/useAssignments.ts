@@ -72,8 +72,9 @@ export function useAssignmentSubmissions(assignmentId: string | undefined) {
     if (error) console.error(error);
     setSubmissions((data || []).map(s => ({
       ...s,
-      answers: (s.answers as StudentAnswer[]) || [],
-      attachment_urls: (s.attachment_urls as string[]) || [],
+      status: s.status as any,
+      answers: (s.answers as unknown as StudentAnswer[]) || [],
+      attachment_urls: (s.attachment_urls as unknown as string[]) || [],
     })));
     setLoading(false);
   }, [assignmentId]);

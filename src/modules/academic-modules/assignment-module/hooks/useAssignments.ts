@@ -101,8 +101,9 @@ export function useStudentSubmission(assignmentId: string | undefined, studentId
     if (data) {
       setSubmission({
         ...data,
-        answers: (data.answers as StudentAnswer[]) || [],
-        attachment_urls: (data.attachment_urls as string[]) || [],
+        status: data.status as any,
+        answers: (data.answers as unknown as StudentAnswer[]) || [],
+        attachment_urls: (data.attachment_urls as unknown as string[]) || [],
       });
     } else {
       setSubmission(null);

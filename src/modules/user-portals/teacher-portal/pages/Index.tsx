@@ -35,7 +35,7 @@ type AssignmentViewState =
   | { type: 'submissions'; assignmentId: string };
 
 function EmbeddedTeacherAssignments() {
-  const { assignments, submissions } = useAssignment();
+  const { assignments, loading } = useAssignment();
   const [view, setView] = useState<AssignmentViewState>({ type: 'list' });
 
   if (view.type === 'create') {
@@ -49,8 +49,6 @@ function EmbeddedTeacherAssignments() {
     }
   }
 
-  const teacherAssignments = assignments.filter(a => a.teacherId === 'teacher-1');
-  
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between">
@@ -61,12 +59,11 @@ function EmbeddedTeacherAssignments() {
         </Button>
       </div>
       
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         {[
-          { icon: BookOpen, label: 'Total', value: teacherAssignments.length, color: 'bg-primary/10 text-primary' },
-          { icon: CheckCircle2, label: 'Published', value: teacherAssignments.filter(a => a.status === 'published').length, color: 'bg-green-100 text-green-600' },
-          { icon: Users, label: 'Submissions', value: submissions.filter(s => teacherAssignments.some(a => a.id === s.assignmentId)).length, color: 'bg-blue-100 text-blue-600' },
-          { icon: Clock, label: 'Pending Review', value: submissions.filter(s => s.status === 'submitted').length, color: 'bg-orange-100 text-orange-600' }
+          { icon: BookOpen, label: 'Total', value: assignments.length, color: 'bg-primary/10 text-primary' },
+          { icon: CheckCircle2, label: 'Published', value: assignments.filter(a => a.status === 'published').length, color: 'bg-green-100 text-green-600' },
+          { icon: Clock, label: 'Drafts', value: assignments.filter(a => a.status === 'draft').length, color: 'bg-orange-100 text-orange-600' }
         ].map(stat => (
           <Card key={stat.label}>
             <CardContent className="pt-4 flex items-center gap-3">
@@ -83,35 +80,31 @@ function EmbeddedTeacherAssignments() {
       </div>
 
       <div className="grid gap-4">
-        {teacherAssignments.length === 0 ? (
+        {loading ? (
+          <div className="text-center py-8 text-muted-foreground">Loading assignments...</div>
+        ) : assignments.length === 0 ? (
           <Card>
             <CardContent className="py-8 text-center text-muted-foreground">
               No assignments yet. Click "Create Assignment" to get started.
             </CardContent>
           </Card>
         ) : (
-          teacherAssignments.map(a => (
+          assignments.map(a => (
             <Card key={a.id} className="hover:shadow-md transition-shadow">
               <CardHeader className="pb-2">
                 <div className="flex justify-between">
                   <div>
                     <CardTitle className="text-lg">{a.title}</CardTitle>
-                    <CardDescription>{a.subject} • {a.class}</CardDescription>
+                    <CardDescription>{a.subject} • {a.class_level} • <span className="capitalize">{a.category}</span></CardDescription>
                   </div>
                   <Badge variant={a.status === 'published' ? 'default' : 'secondary'}>{a.status}</Badge>
                 </div>
               </CardHeader>
               <CardContent>
                 <div className="flex items-center gap-4 text-sm text-muted-foreground mb-4">
-                  <span className="flex items-center gap-1"><Clock className="h-4 w-4" />{a.duration}min</span>
-                  <span className="flex items-center gap-1"><BookOpen className="h-4 w-4" />{a.questions.length} questions</span>
-                  <span className="ml-auto">Due: {format(new Date(a.dueDate), 'MMM dd, yyyy')}</span>
-                </div>
-                <div className="text-xs text-muted-foreground mb-3 border-t pt-2">
-                  <div>Created by: <span className="font-medium">{a.createdByName}</span> on {format(new Date(a.createdAt), 'MMM dd, yyyy')}</div>
-                  {a.updatedAt && (
-                    <div>Last updated by: <span className="font-medium">{a.updatedByName}</span></div>
-                  )}
+                  <span className="flex items-center gap-1"><Clock className="h-4 w-4" />{a.duration_minutes}min</span>
+                  <span>{a.total_marks} marks</span>
+                  <span className="ml-auto">Due: {format(new Date(a.due_date), 'MMM dd, yyyy')}</span>
                 </div>
                 <Button variant="outline" size="sm" onClick={() => setView({ type: 'submissions', assignmentId: a.id })}>
                   <Eye className="h-4 w-4 mr-1" />
@@ -122,7 +115,6 @@ function EmbeddedTeacherAssignments() {
           ))
         )}
       </div>
-    </div>
   );
 }
 

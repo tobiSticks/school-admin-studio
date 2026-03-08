@@ -31,8 +31,9 @@ export function StudentAssignmentList({ onStartAssignment, onViewSubmission }: S
         if (data) {
           setSubmissions(data.map(s => ({
             ...s,
-            answers: (s.answers as StudentAnswer[]) || [],
-            attachment_urls: (s.attachment_urls as string[]) || [],
+            status: s.status as any,
+            answers: (s.answers as unknown as StudentAnswer[]) || [],
+            attachment_urls: (s.attachment_urls as unknown as string[]) || [],
           })));
         }
       }

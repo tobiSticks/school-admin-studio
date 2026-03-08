@@ -20,7 +20,9 @@ export function useAssignments(schoolId: string | undefined) {
       if (error) throw error;
       setAssignments((data || []).map(a => ({
         ...a,
-        attachment_urls: (a.attachment_urls as string[]) || [],
+        category: a.category as any,
+        status: a.status as any,
+        attachment_urls: (a.attachment_urls as unknown as string[]) || [],
       })));
     } catch (err: any) {
       console.error('Error fetching assignments:', err);

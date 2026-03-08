@@ -422,6 +422,242 @@ export type Database = {
           },
         ]
       }
+      assignment_questions: {
+        Row: {
+          assignment_id: string
+          correct_answer: string | null
+          created_at: string
+          id: string
+          marks: number
+          option_a: string | null
+          option_b: string | null
+          option_c: string | null
+          option_d: string | null
+          option_e: string | null
+          question_number: number
+          question_text: string
+          question_type: string
+          school_id: string
+        }
+        Insert: {
+          assignment_id: string
+          correct_answer?: string | null
+          created_at?: string
+          id?: string
+          marks?: number
+          option_a?: string | null
+          option_b?: string | null
+          option_c?: string | null
+          option_d?: string | null
+          option_e?: string | null
+          question_number?: number
+          question_text: string
+          question_type?: string
+          school_id: string
+        }
+        Update: {
+          assignment_id?: string
+          correct_answer?: string | null
+          created_at?: string
+          id?: string
+          marks?: number
+          option_a?: string | null
+          option_b?: string | null
+          option_c?: string | null
+          option_d?: string | null
+          option_e?: string | null
+          question_number?: number
+          question_text?: string
+          question_type?: string
+          school_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "assignment_questions_assignment_id_fkey"
+            columns: ["assignment_id"]
+            isOneToOne: false
+            referencedRelation: "assignments"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "assignment_questions_school_id_fkey"
+            columns: ["school_id"]
+            isOneToOne: false
+            referencedRelation: "schools"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      assignment_submissions: {
+        Row: {
+          answers: Json
+          assignment_id: string
+          attachment_urls: Json | null
+          auto_score: number | null
+          created_at: string
+          feedback: string | null
+          graded_at: string | null
+          graded_by: string | null
+          graded_by_name: string | null
+          id: string
+          is_late: boolean
+          manual_score: number | null
+          school_id: string
+          started_at: string
+          status: string
+          student_class: string
+          student_id: string
+          student_name: string
+          submitted_at: string | null
+          total_score: number | null
+        }
+        Insert: {
+          answers?: Json
+          assignment_id: string
+          attachment_urls?: Json | null
+          auto_score?: number | null
+          created_at?: string
+          feedback?: string | null
+          graded_at?: string | null
+          graded_by?: string | null
+          graded_by_name?: string | null
+          id?: string
+          is_late?: boolean
+          manual_score?: number | null
+          school_id: string
+          started_at?: string
+          status?: string
+          student_class?: string
+          student_id: string
+          student_name?: string
+          submitted_at?: string | null
+          total_score?: number | null
+        }
+        Update: {
+          answers?: Json
+          assignment_id?: string
+          attachment_urls?: Json | null
+          auto_score?: number | null
+          created_at?: string
+          feedback?: string | null
+          graded_at?: string | null
+          graded_by?: string | null
+          graded_by_name?: string | null
+          id?: string
+          is_late?: boolean
+          manual_score?: number | null
+          school_id?: string
+          started_at?: string
+          status?: string
+          student_class?: string
+          student_id?: string
+          student_name?: string
+          submitted_at?: string | null
+          total_score?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "assignment_submissions_assignment_id_fkey"
+            columns: ["assignment_id"]
+            isOneToOne: false
+            referencedRelation: "assignments"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "assignment_submissions_school_id_fkey"
+            columns: ["school_id"]
+            isOneToOne: false
+            referencedRelation: "schools"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      assignments: {
+        Row: {
+          academic_session: string
+          allow_late_submission: boolean
+          attachment_urls: Json | null
+          category: string
+          class_arm: string | null
+          class_level: string
+          created_at: string
+          created_by: string
+          description: string
+          due_date: string
+          duration_minutes: number
+          id: string
+          instructions: string | null
+          late_penalty_percent: number
+          school_id: string
+          status: string
+          subject: string
+          teacher_id: string
+          teacher_name: string
+          term: string
+          title: string
+          total_marks: number
+          updated_at: string
+        }
+        Insert: {
+          academic_session?: string
+          allow_late_submission?: boolean
+          attachment_urls?: Json | null
+          category?: string
+          class_arm?: string | null
+          class_level?: string
+          created_at?: string
+          created_by: string
+          description?: string
+          due_date?: string
+          duration_minutes?: number
+          id?: string
+          instructions?: string | null
+          late_penalty_percent?: number
+          school_id: string
+          status?: string
+          subject?: string
+          teacher_id: string
+          teacher_name?: string
+          term?: string
+          title: string
+          total_marks?: number
+          updated_at?: string
+        }
+        Update: {
+          academic_session?: string
+          allow_late_submission?: boolean
+          attachment_urls?: Json | null
+          category?: string
+          class_arm?: string | null
+          class_level?: string
+          created_at?: string
+          created_by?: string
+          description?: string
+          due_date?: string
+          duration_minutes?: number
+          id?: string
+          instructions?: string | null
+          late_penalty_percent?: number
+          school_id?: string
+          status?: string
+          subject?: string
+          teacher_id?: string
+          teacher_name?: string
+          term?: string
+          title?: string
+          total_marks?: number
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "assignments_school_id_fkey"
+            columns: ["school_id"]
+            isOneToOne: false
+            referencedRelation: "schools"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       braingenie_question_banks: {
         Row: {
           academic_session: string | null

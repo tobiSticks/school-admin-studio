@@ -1,5 +1,4 @@
 import { useState, useEffect, useCallback } from 'react';
-import { useAssignment } from '../contexts/AssignmentContext';
 import { CountdownTimer } from './CountdownTimer';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -11,60 +10,70 @@ import { Progress } from '@/components/ui/progress';
 import { Badge } from '@/components/ui/badge';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from '@/components/ui/alert-dialog';
 import { toast } from 'sonner';
-import { ChevronLeft, ChevronRight, Send, AlertTriangle } from 'lucide-react';
-import { StudentAnswer, Assignment, Submission, Question } from '../types';
+import { ChevronLeft, ChevronRight, Send, AlertTriangle, Clock } from 'lucide-react';
+import { StudentAnswer, Assignment, AssignmentSubmission, AssignmentQuestion } from '../types';
+import { submitAssignment } from '../hooks/useAssignments';
 
 interface AssignmentAttemptProps {
   assignment: Assignment;
-  submission: Submission;
+  submission: AssignmentSubmission;
+  questions: AssignmentQuestion[];
   onBack: () => void;
 }
 
-export function AssignmentAttempt({ assignment, submission, onBack }: AssignmentAttemptProps) {
-  const { submitAssignment } = useAssignment();
+export function AssignmentAttempt({ assignment, submission, questions, onBack }: AssignmentAttemptProps) {
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
   const [answers, setAnswers] = useState<StudentAnswer[]>(
-    submission.answers.length > 0 
-      ? submission.answers 
-      : assignment.questions.map(q => ({ questionId: q.id, answer: '' }))
+    (submission.answers && submission.answers.length > 0)
+      ? submission.answers
+      : questions.map(q => ({ questionId: q.id, answer: '' }))
   );
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [hasSubmitted, setHasSubmitted] = useState(submission.status === 'submitted' || submission.status === 'auto_submitted');
+  const [hasSubmitted, setHasSubmitted] = useState(submission.status === 'submitted' || submission.status === 'auto_submitted' || submission.status === 'graded');
 
-  const currentQuestion = assignment.questions[currentQuestionIndex];
-  const currentAnswer = answers.find(a => a.questionId === currentQuestion.id)?.answer || '';
+  const currentQuestion = questions[currentQuestionIndex];
+  const currentAnswer = answers.find(a => a.questionId === currentQuestion?.id)?.answer || '';
   const answeredCount = answers.filter(a => a.answer.trim() !== '').length;
-  const progress = (answeredCount / assignment.questions.length) * 100;
+  const progress = questions.length > 0 ? (answeredCount / questions.length) * 100 : 0;
+
+  // Check if assignment is late
+  const isLate = new Date(assignment.due_date) < new Date();
 
   const handleAnswerChange = (answer: string) => {
-    setAnswers(prev => prev.map(a => 
+    if (!currentQuestion) return;
+    setAnswers(prev => prev.map(a =>
       a.questionId === currentQuestion.id ? { ...a, answer } : a
     ));
   };
 
-  const handleSubmit = useCallback((isAutoSubmit = false) => {
+  const handleSubmit = useCallback(async (isAutoSubmit = false) => {
     if (hasSubmitted) return;
-    
     setIsSubmitting(true);
-    
-    // Simulate submission delay
-    setTimeout(() => {
-      submitAssignment(assignment.id, answers);
+
+    try {
+      await submitAssignment(
+        submission.id,
+        answers,
+        questions,
+        assignment.due_date,
+        assignment.allow_late_submission,
+        assignment.late_penalty_percent
+      );
       setHasSubmitted(true);
-      setIsSubmitting(false);
-      
+
       if (isAutoSubmit) {
         toast.warning('Time is up! Your assignment has been automatically submitted.');
       } else {
         toast.success('Assignment submitted successfully!');
       }
-    }, 1000);
-  }, [assignment.id, answers, hasSubmitted, submitAssignment]);
+    } catch (err: any) {
+      toast.error('Failed to submit: ' + err.message);
+    }
+    setIsSubmitting(false);
+  }, [assignment, submission, answers, questions, hasSubmitted]);
 
   const handleTimeUp = useCallback(() => {
-    if (!hasSubmitted) {
-      handleSubmit(true);
-    }
+    if (!hasSubmitted) handleSubmit(true);
   }, [handleSubmit, hasSubmitted]);
 
   if (hasSubmitted) {
@@ -79,7 +88,7 @@ export function AssignmentAttempt({ assignment, submission, onBack }: Assignment
             Your answers have been recorded. Your teacher will review and grade your submission.
           </p>
           <div className="flex items-center gap-4 text-sm text-muted-foreground mb-6">
-            <span>Questions Answered: {answeredCount}/{assignment.questions.length}</span>
+            <span>Questions Answered: {answeredCount}/{questions.length}</span>
           </div>
           <Button onClick={onBack}>Back to Assignments</Button>
         </CardContent>
@@ -87,27 +96,37 @@ export function AssignmentAttempt({ assignment, submission, onBack }: Assignment
     );
   }
 
+  if (!currentQuestion) return null;
+
   return (
     <div className="max-w-4xl mx-auto space-y-4">
       {/* Header */}
       <div className="flex items-center justify-between bg-card p-4 rounded-lg shadow-sm">
         <div>
           <h1 className="text-xl font-bold">{assignment.title}</h1>
-          <p className="text-sm text-muted-foreground">{assignment.subject} • {assignment.teacherName}</p>
+          <p className="text-sm text-muted-foreground">{assignment.subject} • {assignment.teacher_name}</p>
         </div>
         <CountdownTimer
-          durationMinutes={assignment.duration}
-          startTime={submission.startedAt}
+          durationMinutes={assignment.duration_minutes}
+          startTime={submission.started_at}
           onTimeUp={handleTimeUp}
         />
       </div>
+
+      {/* Late warning */}
+      {isLate && (
+        <div className="flex items-center gap-2 p-3 bg-destructive/10 text-destructive rounded-lg text-sm">
+          <AlertTriangle className="h-4 w-4" />
+          <span>This assignment is past due. {assignment.allow_late_submission ? `A ${assignment.late_penalty_percent}% penalty will be applied.` : 'Late submissions are not accepted.'}</span>
+        </div>
+      )}
 
       {/* Progress */}
       <Card>
         <CardContent className="py-3">
           <div className="flex items-center justify-between mb-2">
             <span className="text-sm text-muted-foreground">Progress</span>
-            <span className="text-sm font-medium">{answeredCount}/{assignment.questions.length} answered</span>
+            <span className="text-sm font-medium">{answeredCount}/{questions.length} answered</span>
           </div>
           <Progress value={progress} className="h-2" />
         </CardContent>
@@ -115,7 +134,7 @@ export function AssignmentAttempt({ assignment, submission, onBack }: Assignment
 
       {/* Question Navigation Pills */}
       <div className="flex flex-wrap gap-2">
-        {assignment.questions.map((q, index) => {
+        {questions.map((q, index) => {
           const isAnswered = answers.find(a => a.questionId === q.id)?.answer.trim() !== '';
           return (
             <Button
@@ -135,19 +154,19 @@ export function AssignmentAttempt({ assignment, submission, onBack }: Assignment
       <Card>
         <CardHeader>
           <div className="flex items-center justify-between">
-            <Badge variant="outline">{currentQuestion.type.replace('_', ' ').toUpperCase()}</Badge>
-            <Badge variant="secondary">{currentQuestion.points} points</Badge>
+            <Badge variant="outline">{currentQuestion.question_type.replace('_', ' ').toUpperCase()}</Badge>
+            <Badge variant="secondary">{currentQuestion.marks} marks</Badge>
           </div>
           <CardTitle className="text-lg mt-2">
-            Question {currentQuestionIndex + 1}: {currentQuestion.question}
+            Question {currentQuestionIndex + 1}: {currentQuestion.question_text}
           </CardTitle>
         </CardHeader>
         <CardContent>
-          {currentQuestion.type === 'objective' && (
+          {currentQuestion.question_type === 'objective' && (
             <RadioGroup value={currentAnswer} onValueChange={handleAnswerChange}>
               <div className="space-y-3">
                 {(['A', 'B', 'C', 'D', 'E'] as const).map((option) => {
-                  const optionText = currentQuestion[`option${option}` as keyof Question];
+                  const optionText = currentQuestion[`option_${option.toLowerCase()}` as keyof AssignmentQuestion];
                   if (!optionText) return null;
                   return (
                     <div key={option} className="flex items-center space-x-3 p-3 rounded-lg border hover:bg-muted/50 transition-colors">
@@ -162,13 +181,24 @@ export function AssignmentAttempt({ assignment, submission, onBack }: Assignment
             </RadioGroup>
           )}
 
-          {currentQuestion.type === 'theory' && (
+          {currentQuestion.question_type === 'theory' && (
             <Textarea
               value={currentAnswer}
               onChange={(e) => handleAnswerChange(e.target.value)}
-              placeholder="Write your answer here... Provide detailed explanations where necessary."
+              placeholder="Write your answer here..."
               className="mt-2 min-h-[200px]"
             />
+          )}
+
+          {currentQuestion.question_type === 'fill_in_gap' && (
+            <div className="space-y-2 mt-2">
+              <Label>Your Answer</Label>
+              <Input
+                value={currentAnswer}
+                onChange={(e) => handleAnswerChange(e.target.value)}
+                placeholder="Type your answer..."
+              />
+            </div>
           )}
         </CardContent>
       </Card>
@@ -180,20 +210,16 @@ export function AssignmentAttempt({ assignment, submission, onBack }: Assignment
           onClick={() => setCurrentQuestionIndex(prev => Math.max(0, prev - 1))}
           disabled={currentQuestionIndex === 0}
         >
-          <ChevronLeft className="h-4 w-4 mr-1" />
-          Previous
+          <ChevronLeft className="h-4 w-4 mr-1" />Previous
         </Button>
 
         <div className="flex gap-2">
-          <Button variant="ghost" onClick={onBack}>
-            Save & Exit
-          </Button>
-          
+          <Button variant="ghost" onClick={onBack}>Save & Exit</Button>
+
           <AlertDialog>
             <AlertDialogTrigger asChild>
               <Button variant="default" disabled={isSubmitting}>
-                <Send className="h-4 w-4 mr-2" />
-                Submit Assignment
+                <Send className="h-4 w-4 mr-2" />Submit
               </Button>
             </AlertDialogTrigger>
             <AlertDialogContent>
@@ -203,22 +229,16 @@ export function AssignmentAttempt({ assignment, submission, onBack }: Assignment
                   Submit Assignment?
                 </AlertDialogTitle>
                 <AlertDialogDescription>
-                  You have answered {answeredCount} out of {assignment.questions.length} questions.
-                  {answeredCount < assignment.questions.length && (
-                    <span className="block mt-2 text-yellow-600">
-                      Warning: Some questions are unanswered!
-                    </span>
+                  You have answered {answeredCount} out of {questions.length} questions.
+                  {answeredCount < questions.length && (
+                    <span className="block mt-2 text-yellow-600">Warning: Some questions are unanswered!</span>
                   )}
-                  <span className="block mt-2">
-                    Once submitted, you cannot make any changes.
-                  </span>
+                  <span className="block mt-2">Once submitted, you cannot make changes.</span>
                 </AlertDialogDescription>
               </AlertDialogHeader>
               <AlertDialogFooter>
                 <AlertDialogCancel>Continue Working</AlertDialogCancel>
-                <AlertDialogAction onClick={() => handleSubmit(false)}>
-                  Submit Now
-                </AlertDialogAction>
+                <AlertDialogAction onClick={() => handleSubmit(false)}>Submit Now</AlertDialogAction>
               </AlertDialogFooter>
             </AlertDialogContent>
           </AlertDialog>
@@ -226,11 +246,10 @@ export function AssignmentAttempt({ assignment, submission, onBack }: Assignment
 
         <Button
           variant="outline"
-          onClick={() => setCurrentQuestionIndex(prev => Math.min(assignment.questions.length - 1, prev + 1))}
-          disabled={currentQuestionIndex === assignment.questions.length - 1}
+          onClick={() => setCurrentQuestionIndex(prev => Math.min(questions.length - 1, prev + 1))}
+          disabled={currentQuestionIndex === questions.length - 1}
         >
-          Next
-          <ChevronRight className="h-4 w-4 ml-1" />
+          Next<ChevronRight className="h-4 w-4 ml-1" />
         </Button>
       </div>
     </div>

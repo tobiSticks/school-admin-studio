@@ -47,7 +47,7 @@ export function useAssignmentQuestions(assignmentId: string | undefined) {
         .eq('assignment_id', assignmentId)
         .order('question_number', { ascending: true });
       if (error) console.error(error);
-      setQuestions((data as AssignmentQuestion[]) || []);
+      setQuestions((data as unknown as AssignmentQuestion[]) || []);
       setLoading(false);
     })();
   }, [assignmentId]);

@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import { CountdownTimer } from './CountdownTimer';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -10,9 +10,9 @@ import { Progress } from '@/components/ui/progress';
 import { Badge } from '@/components/ui/badge';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from '@/components/ui/alert-dialog';
 import { toast } from 'sonner';
-import { ChevronLeft, ChevronRight, Send, AlertTriangle, Clock } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Send, AlertTriangle, Save } from 'lucide-react';
 import { StudentAnswer, Assignment, AssignmentSubmission, AssignmentQuestion } from '../types';
-import { submitAssignment } from '../hooks/useAssignments';
+import { submitAssignment, saveAnswersToDb } from '../hooks/useAssignments';
 
 interface AssignmentAttemptProps {
   assignment: Assignment;
@@ -30,20 +30,47 @@ export function AssignmentAttempt({ assignment, submission, questions, onBack }:
   );
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [hasSubmitted, setHasSubmitted] = useState(submission.status === 'submitted' || submission.status === 'auto_submitted' || submission.status === 'graded');
+  const [isSaving, setIsSaving] = useState(false);
+  const answersRef = useRef(answers);
+  answersRef.current = answers;
 
   const currentQuestion = questions[currentQuestionIndex];
   const currentAnswer = answers.find(a => a.questionId === currentQuestion?.id)?.answer || '';
   const answeredCount = answers.filter(a => a.answer.trim() !== '').length;
   const progress = questions.length > 0 ? (answeredCount / questions.length) * 100 : 0;
 
-  // Check if assignment is late
   const isLate = new Date(assignment.due_date) < new Date();
+
+  // Auto-save every 30 seconds
+  useEffect(() => {
+    if (hasSubmitted) return;
+    const interval = setInterval(async () => {
+      try {
+        await saveAnswersToDb(submission.id, answersRef.current);
+      } catch (err) {
+        console.error('Auto-save failed:', err);
+      }
+    }, 30000);
+    return () => clearInterval(interval);
+  }, [submission.id, hasSubmitted]);
 
   const handleAnswerChange = (answer: string) => {
     if (!currentQuestion) return;
     setAnswers(prev => prev.map(a =>
       a.questionId === currentQuestion.id ? { ...a, answer } : a
     ));
+  };
+
+  const handleSaveAndExit = async () => {
+    setIsSaving(true);
+    try {
+      await saveAnswersToDb(submission.id, answers);
+      toast.success('Answers saved. You can continue later.');
+      onBack();
+    } catch (err: any) {
+      toast.error('Failed to save: ' + err.message);
+    }
+    setIsSaving(false);
   };
 
   const handleSubmit = useCallback(async (isAutoSubmit = false) => {
@@ -214,7 +241,9 @@ export function AssignmentAttempt({ assignment, submission, questions, onBack }:
         </Button>
 
         <div className="flex gap-2">
-          <Button variant="ghost" onClick={onBack}>Save & Exit</Button>
+          <Button variant="ghost" onClick={handleSaveAndExit} disabled={isSaving}>
+            <Save className="h-4 w-4 mr-1" />{isSaving ? 'Saving...' : 'Save & Exit'}
+          </Button>
 
           <AlertDialog>
             <AlertDialogTrigger asChild>

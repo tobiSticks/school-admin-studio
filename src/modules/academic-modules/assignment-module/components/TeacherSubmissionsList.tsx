@@ -7,11 +7,12 @@ import { Textarea } from '@/components/ui/textarea';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { toast } from 'sonner';
-import { Eye, CheckCircle, Clock, Users, AlertTriangle } from 'lucide-react';
+import { Eye, CheckCircle, Clock, Users, AlertTriangle, Download } from 'lucide-react';
 import { format } from 'date-fns';
 import { Assignment, AssignmentSubmission, AssignmentQuestion, StudentAnswer } from '../types';
 import { useAssignmentSubmissions, useAssignmentQuestions, gradeSubmission } from '../hooks/useAssignments';
 import { supabase } from '@/integrations/supabase/client';
+import * as XLSX from 'xlsx';
 
 interface TeacherSubmissionsListProps {
   assignment: Assignment;
@@ -27,7 +28,7 @@ export function TeacherSubmissionsList({ assignment, onBack }: TeacherSubmission
   const [feedback, setFeedback] = useState('');
   const [grading, setGrading] = useState(false);
 
-  const theoryQuestions = questions.filter(q => q.question_type !== 'objective');
+  const theoryQuestions = questions.filter(q => q.question_type === 'theory');
   const totalTheoryMarks = theoryQuestions.reduce((sum, q) => sum + q.marks, 0);
 
   const handleGrade = async () => {
@@ -63,6 +64,26 @@ export function TeacherSubmissionsList({ assignment, onBack }: TeacherSubmission
     setGradeDialogOpen(true);
   };
 
+  const handleExportExcel = () => {
+    const data = submissions.map(sub => ({
+      'Student Name': sub.student_name,
+      'Class': sub.student_class,
+      'Status': sub.status,
+      'Auto Score': sub.auto_score ?? '',
+      'Manual Score': sub.manual_score ?? '',
+      'Total Score': sub.total_score != null ? `${sub.total_score}/${assignment.total_marks}` : '',
+      'Late': sub.is_late ? 'Yes' : 'No',
+      'Submitted At': sub.submitted_at ? format(new Date(sub.submitted_at), 'MMM dd, yyyy HH:mm') : '-',
+      'Feedback': sub.feedback || '',
+    }));
+
+    const ws = XLSX.utils.json_to_sheet(data);
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, 'Submissions');
+    XLSX.writeFile(wb, `${assignment.title} - Grades.xlsx`);
+    toast.success('Grades exported to Excel.');
+  };
+
   const getStatusBadge = (status: string) => {
     switch (status) {
       case 'submitted': return <Badge className="bg-blue-100 text-blue-800">Pending Review</Badge>;
@@ -85,7 +106,14 @@ export function TeacherSubmissionsList({ assignment, onBack }: TeacherSubmission
           <h1 className="text-2xl font-bold">{assignment.title}</h1>
           <p className="text-muted-foreground">{assignment.subject} • {assignment.class_level} • <span className="capitalize">{assignment.category}</span></p>
         </div>
-        <Button variant="outline" onClick={onBack}>Back</Button>
+        <div className="flex gap-2">
+          {submissions.length > 0 && (
+            <Button variant="outline" onClick={handleExportExcel} className="gap-2">
+              <Download className="h-4 w-4" />Export to Excel
+            </Button>
+          )}
+          <Button variant="outline" onClick={onBack}>Back</Button>
+        </div>
       </div>
 
       {/* Stats */}
@@ -151,20 +179,22 @@ export function TeacherSubmissionsList({ assignment, onBack }: TeacherSubmission
           </DialogHeader>
 
           <div className="space-y-4 max-h-[60vh] overflow-y-auto">
-            {/* Auto-graded objectives */}
             <div className="space-y-2">
               <h4 className="font-medium text-sm">Answers</h4>
               <div className="p-3 bg-muted rounded-lg text-sm space-y-2">
                 {questions.map((q, i) => {
                   const studentAns = selectedSubmission?.answers.find(a => a.questionId === q.id);
-                  const isObjective = q.question_type === 'objective';
-                  const isCorrect = isObjective && studentAns?.answer === q.correct_answer;
+                  const isAutoGraded = q.question_type === 'objective' || (q.question_type === 'fill_in_gap' && q.correct_answer);
+                  const isCorrect = isAutoGraded && q.correct_answer &&
+                    (q.question_type === 'objective'
+                      ? studentAns?.answer === q.correct_answer
+                      : studentAns?.answer?.trim().toLowerCase() === q.correct_answer?.trim().toLowerCase());
                   return (
                     <div key={q.id} className="pb-2 border-b last:border-0">
                       <div className="flex items-center gap-2">
                         <strong>Q{i + 1}</strong>
                         <Badge variant="outline" className="text-xs">{q.question_type} • {q.marks}mk</Badge>
-                        {isObjective && studentAns?.answer && (
+                        {isAutoGraded && studentAns?.answer && (
                           isCorrect
                             ? <span className="text-green-600 text-xs">✓ Correct</span>
                             : <span className="text-red-600 text-xs">✗ (Ans: {q.correct_answer})</span>
@@ -180,7 +210,7 @@ export function TeacherSubmissionsList({ assignment, onBack }: TeacherSubmission
 
             {selectedSubmission?.auto_score != null && (
               <div className="p-3 bg-green-50 rounded-lg text-sm">
-                <strong>Auto-graded objective score:</strong> {selectedSubmission.auto_score} marks
+                <strong>Auto-graded score (objectives + fill-in-gap):</strong> {selectedSubmission.auto_score} marks
               </div>
             )}
 

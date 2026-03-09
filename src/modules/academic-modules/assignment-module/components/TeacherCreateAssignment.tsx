@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useAssignment } from '../contexts/AssignmentContext';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -10,12 +10,13 @@ import { Badge } from '@/components/ui/badge';
 import { Switch } from '@/components/ui/switch';
 import { toast } from 'sonner';
 import { Plus, Trash2, Save, Clock, BookOpen } from 'lucide-react';
-import { AssignmentQuestion, QuestionType, AssignmentStatus, NIGERIAN_SUBJECTS, NIGERIAN_CLASSES, CLASS_ARMS, TERMS, ASSIGNMENT_CATEGORIES } from '../types';
-import { createAssignment } from '../hooks/useAssignments';
+import { AssignmentQuestion, QuestionType, AssignmentStatus, Assignment, NIGERIAN_SUBJECTS, NIGERIAN_CLASSES, CLASS_ARMS, TERMS, ASSIGNMENT_CATEGORIES } from '../types';
+import { createAssignment, updateAssignment } from '../hooks/useAssignments';
 import { supabase } from '@/integrations/supabase/client';
 
 interface TeacherCreateAssignmentProps {
   onBack: () => void;
+  editAssignment?: Assignment;
 }
 
 interface LocalQuestion {
@@ -31,24 +32,52 @@ interface LocalQuestion {
   marks: number;
 }
 
-export function TeacherCreateAssignment({ onBack }: TeacherCreateAssignmentProps) {
+export function TeacherCreateAssignment({ onBack, editAssignment }: TeacherCreateAssignmentProps) {
   const { schoolId, refetchAssignments } = useAssignment();
+  const isEditMode = !!editAssignment;
 
-  const [title, setTitle] = useState('');
-  const [description, setDescription] = useState('');
-  const [subject, setSubject] = useState('');
-  const [classLevel, setClassLevel] = useState('');
-  const [classArm, setClassArm] = useState('');
-  const [dueDate, setDueDate] = useState('');
-  const [duration, setDuration] = useState(30);
-  const [category, setCategory] = useState<string>('homework');
-  const [term, setTerm] = useState('1st Term');
-  const [academicSession, setAcademicSession] = useState('');
-  const [instructions, setInstructions] = useState('');
-  const [allowLate, setAllowLate] = useState(true);
-  const [latePenalty, setLatePenalty] = useState(10);
+  const [title, setTitle] = useState(editAssignment?.title || '');
+  const [description, setDescription] = useState(editAssignment?.description || '');
+  const [subject, setSubject] = useState(editAssignment?.subject || '');
+  const [classLevel, setClassLevel] = useState(editAssignment?.class_level || '');
+  const [classArm, setClassArm] = useState(editAssignment?.class_arm || '');
+  const [dueDate, setDueDate] = useState(editAssignment?.due_date || '');
+  const [duration, setDuration] = useState(editAssignment?.duration_minutes || 30);
+  const [category, setCategory] = useState<string>(editAssignment?.category || 'homework');
+  const [term, setTerm] = useState(editAssignment?.term || '1st Term');
+  const [academicSession, setAcademicSession] = useState(editAssignment?.academic_session || '');
+  const [instructions, setInstructions] = useState(editAssignment?.instructions || '');
+  const [allowLate, setAllowLate] = useState(editAssignment?.allow_late_submission ?? true);
+  const [latePenalty, setLatePenalty] = useState(editAssignment?.late_penalty_percent || 10);
   const [questions, setQuestions] = useState<LocalQuestion[]>([]);
   const [saving, setSaving] = useState(false);
+
+  // Load existing questions in edit mode
+  useEffect(() => {
+    if (editAssignment) {
+      (async () => {
+        const { data } = await supabase
+          .from('assignment_questions')
+          .select('*')
+          .eq('assignment_id', editAssignment.id)
+          .order('question_number');
+        if (data) {
+          setQuestions(data.map(q => ({
+            id: q.id,
+            question_type: q.question_type as QuestionType,
+            question_text: q.question_text,
+            option_a: q.option_a || '',
+            option_b: q.option_b || '',
+            option_c: q.option_c || '',
+            option_d: q.option_d || '',
+            option_e: q.option_e || '',
+            correct_answer: q.correct_answer || '',
+            marks: q.marks,
+          })));
+        }
+      })();
+    }
+  }, [editAssignment]);
 
   const addQuestion = () => {
     setQuestions(prev => [...prev, {
@@ -95,41 +124,69 @@ export function TeacherCreateAssignment({ onBack }: TeacherCreateAssignmentProps
       const teacherName = profile?.full_name || 'Teacher';
       const classDisplay = classArm ? `${classLevel}${classArm}` : classLevel;
 
-      await createAssignment({
-        school_id: schoolId,
-        title,
-        description,
-        subject,
-        class_level: classDisplay,
-        class_arm: classArm,
-        teacher_id: user.id,
-        teacher_name: teacherName,
-        due_date: dueDate,
-        duration_minutes: duration,
-        total_marks: totalMarks,
-        category,
-        term,
-        academic_session: academicSession,
-        allow_late_submission: allowLate,
-        late_penalty_percent: allowLate ? latePenalty : 0,
-        status,
-        instructions,
-        created_by: user.id,
-        questions: questions.map(q => ({
-          question_number: 0,
-          question_type: q.question_type,
-          question_text: q.question_text,
-          option_a: q.option_a || null,
-          option_b: q.option_b || null,
-          option_c: q.option_c || null,
-          option_d: q.option_d || null,
-          option_e: q.option_e || null,
-          correct_answer: q.correct_answer || null,
-          marks: q.marks,
-        })),
-      });
+      if (isEditMode && editAssignment) {
+        // Update existing draft
+        await updateAssignment(editAssignment.id, {
+          title, description, subject,
+          class_level: classDisplay, class_arm: classArm,
+          due_date: dueDate, duration_minutes: duration,
+          total_marks: totalMarks, category, term,
+          academic_session: academicSession,
+          allow_late_submission: allowLate,
+          late_penalty_percent: allowLate ? latePenalty : 0,
+          status, instructions,
+        });
 
-      toast.success(status === 'published' ? 'Assignment published!' : 'Draft saved.');
+        // Replace questions: delete old, insert new
+        await supabase.from('assignment_questions').delete().eq('assignment_id', editAssignment.id);
+        if (questions.length > 0) {
+          const questionRows = questions.map((q, i) => ({
+            assignment_id: editAssignment.id,
+            school_id: schoolId,
+            question_number: i + 1,
+            question_type: q.question_type,
+            question_text: q.question_text,
+            option_a: q.option_a || null,
+            option_b: q.option_b || null,
+            option_c: q.option_c || null,
+            option_d: q.option_d || null,
+            option_e: q.option_e || null,
+            correct_answer: q.correct_answer || null,
+            marks: q.marks,
+          }));
+          await supabase.from('assignment_questions').insert(questionRows);
+        }
+
+        toast.success(status === 'published' ? 'Assignment updated and published!' : 'Draft updated.');
+      } else {
+        await createAssignment({
+          school_id: schoolId,
+          title, description, subject,
+          class_level: classDisplay, class_arm: classArm,
+          teacher_id: user.id, teacher_name: teacherName,
+          due_date: dueDate, duration_minutes: duration,
+          total_marks: totalMarks, category, term,
+          academic_session: academicSession,
+          allow_late_submission: allowLate,
+          late_penalty_percent: allowLate ? latePenalty : 0,
+          status, instructions, created_by: user.id,
+          questions: questions.map(q => ({
+            question_number: 0,
+            question_type: q.question_type,
+            question_text: q.question_text,
+            option_a: q.option_a || null,
+            option_b: q.option_b || null,
+            option_c: q.option_c || null,
+            option_d: q.option_d || null,
+            option_e: q.option_e || null,
+            correct_answer: q.correct_answer || null,
+            marks: q.marks,
+          })),
+        });
+
+        toast.success(status === 'published' ? 'Assignment published!' : 'Draft saved.');
+      }
+
       refetchAssignments();
       onBack();
     } catch (err: any) {
@@ -142,7 +199,7 @@ export function TeacherCreateAssignment({ onBack }: TeacherCreateAssignmentProps
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold">Create New Assignment</h1>
+          <h1 className="text-2xl font-bold">{isEditMode ? 'Edit Assignment' : 'Create New Assignment'}</h1>
           <p className="text-muted-foreground">Set up homework, classwork, test or project for your students</p>
         </div>
         <Button variant="outline" onClick={onBack}>Cancel</Button>
@@ -317,7 +374,7 @@ export function TeacherCreateAssignment({ onBack }: TeacherCreateAssignmentProps
                   <div className="space-y-2">
                     <Label>Correct Answer</Label>
                     <Input value={question.correct_answer} onChange={(e) => updateQuestion(qIndex, { correct_answer: e.target.value })} placeholder="Enter the correct answer" />
-                    <p className="text-xs text-muted-foreground">Use ____ in the question text to indicate the blank</p>
+                    <p className="text-xs text-muted-foreground">Use ____ in the question text to indicate the blank. Auto-graded (case-insensitive).</p>
                   </div>
                 )}
 

@@ -11,6 +11,9 @@ export function useAssignments(schoolId: string | undefined) {
     if (!schoolId) return;
     setLoading(true);
     try {
+      // Also auto-submit expired assignments on load
+      await supabase.rpc('auto_submit_expired_assignments', { p_school_id: schoolId });
+
       const { data, error } = await supabase
         .from('assignments')
         .select('*')
@@ -176,6 +179,86 @@ export async function createAssignment(input: CreateAssignmentInput) {
   return assignment;
 }
 
+export async function updateAssignment(
+  assignmentId: string,
+  updates: Partial<{
+    title: string;
+    description: string;
+    subject: string;
+    class_level: string;
+    class_arm: string;
+    due_date: string;
+    duration_minutes: number;
+    total_marks: number;
+    category: string;
+    term: string;
+    academic_session: string;
+    allow_late_submission: boolean;
+    late_penalty_percent: number;
+    status: string;
+    instructions: string;
+  }>
+) {
+  const { error } = await supabase
+    .from('assignments')
+    .update(updates)
+    .eq('id', assignmentId);
+  if (error) throw error;
+}
+
+export async function deleteAssignment(assignmentId: string) {
+  // Delete questions first
+  await supabase.from('assignment_questions').delete().eq('assignment_id', assignmentId);
+  await supabase.from('assignment_submissions').delete().eq('assignment_id', assignmentId);
+  const { error } = await supabase.from('assignments').delete().eq('id', assignmentId);
+  if (error) throw error;
+}
+
+export async function duplicateAssignment(assignment: Assignment, schoolId: string, userId: string, teacherName: string) {
+  // Fetch questions from original
+  const { data: origQuestions } = await supabase
+    .from('assignment_questions')
+    .select('*')
+    .eq('assignment_id', assignment.id)
+    .order('question_number');
+
+  const newAssignment = await createAssignment({
+    school_id: schoolId,
+    title: `${assignment.title} (Copy)`,
+    description: assignment.description,
+    subject: assignment.subject,
+    class_level: assignment.class_level,
+    class_arm: assignment.class_arm,
+    teacher_id: userId,
+    teacher_name: teacherName,
+    due_date: assignment.due_date,
+    duration_minutes: assignment.duration_minutes,
+    total_marks: assignment.total_marks,
+    category: assignment.category,
+    term: assignment.term,
+    academic_session: assignment.academic_session,
+    allow_late_submission: assignment.allow_late_submission,
+    late_penalty_percent: assignment.late_penalty_percent,
+    status: 'draft',
+    instructions: assignment.instructions,
+    created_by: userId,
+    questions: (origQuestions || []).map(q => ({
+      question_number: q.question_number,
+      question_type: q.question_type as any,
+      question_text: q.question_text,
+      option_a: q.option_a,
+      option_b: q.option_b,
+      option_c: q.option_c,
+      option_d: q.option_d,
+      option_e: q.option_e,
+      correct_answer: q.correct_answer,
+      marks: q.marks,
+    })),
+  });
+
+  return newAssignment;
+}
+
 export async function startAssignment(
   assignmentId: string,
   schoolId: string,
@@ -210,6 +293,14 @@ export async function startAssignment(
   return data;
 }
 
+export async function saveAnswersToDb(submissionId: string, answers: StudentAnswer[]) {
+  const { error } = await supabase
+    .from('assignment_submissions')
+    .update({ answers: answers as any })
+    .eq('id', submissionId);
+  if (error) throw error;
+}
+
 export async function submitAssignment(
   submissionId: string,
   answers: StudentAnswer[],
@@ -221,20 +312,26 @@ export async function submitAssignment(
   const now = new Date();
   const isLate = new Date(dueDate) < now;
 
-  // Auto-grade objectives
+  // Auto-grade objectives AND fill-in-the-gap
   let autoScore = 0;
-  let totalObjectiveMarks = 0;
   for (const q of questions) {
-    if (q.question_type === 'objective' && q.correct_answer) {
-      totalObjectiveMarks += q.marks;
+    if (q.correct_answer) {
       const studentAnswer = answers.find(a => a.questionId === q.id);
-      if (studentAnswer?.answer === q.correct_answer) {
-        autoScore += q.marks;
+      if (!studentAnswer?.answer) continue;
+
+      if (q.question_type === 'objective') {
+        if (studentAnswer.answer === q.correct_answer) {
+          autoScore += q.marks;
+        }
+      } else if (q.question_type === 'fill_in_gap') {
+        if (studentAnswer.answer.trim().toLowerCase() === q.correct_answer.trim().toLowerCase()) {
+          autoScore += q.marks;
+        }
       }
     }
   }
 
-  const hasTheory = questions.some(q => q.question_type !== 'objective');
+  const hasTheory = questions.some(q => q.question_type === 'theory');
   let totalScore: number | null = null;
   if (!hasTheory) {
     totalScore = autoScore;

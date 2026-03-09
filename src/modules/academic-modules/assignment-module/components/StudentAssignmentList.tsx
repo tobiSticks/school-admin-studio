@@ -2,11 +2,14 @@ import { useAssignment } from '../contexts/AssignmentContext';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { Clock, BookOpen, CheckCircle, Play, Eye } from 'lucide-react';
+import { Input } from '@/components/ui/input';
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Clock, BookOpen, CheckCircle, Play, Eye, Search, AlertTriangle } from 'lucide-react';
 import { format } from 'date-fns';
 import { useEffect, useState } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { Assignment, AssignmentSubmission, StudentAnswer } from '../types';
+import { useAssignmentQuestions } from '../hooks/useAssignments';
 
 interface StudentAssignmentListProps {
   onStartAssignment: (assignmentId: string) => void;
@@ -17,13 +20,14 @@ export function StudentAssignmentList({ onStartAssignment, onViewSubmission }: S
   const { assignments, schoolId } = useAssignment();
   const [userId, setUserId] = useState<string>('');
   const [submissions, setSubmissions] = useState<AssignmentSubmission[]>([]);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [confirmAssignment, setConfirmAssignment] = useState<Assignment | null>(null);
 
   useEffect(() => {
     (async () => {
       const { data: { user } } = await supabase.auth.getUser();
       if (user) {
         setUserId(user.id);
-        // Fetch all submissions for this student
         const { data } = await supabase
           .from('assignment_submissions')
           .select('*')
@@ -40,7 +44,9 @@ export function StudentAssignmentList({ onStartAssignment, onViewSubmission }: S
     })();
   }, []);
 
-  const publishedAssignments = assignments.filter(a => a.status === 'published');
+  const publishedAssignments = assignments
+    .filter(a => a.status === 'published')
+    .filter(a => !searchQuery || a.title.toLowerCase().includes(searchQuery.toLowerCase()) || a.subject.toLowerCase().includes(searchQuery.toLowerCase()));
 
   const getSubmission = (assignmentId: string) => submissions.find(s => s.assignment_id === assignmentId);
 
@@ -56,18 +62,36 @@ export function StudentAssignmentList({ onStartAssignment, onViewSubmission }: S
     }
   };
 
-  const getActionButton = (assignmentId: string) => {
-    const submission = getSubmission(assignmentId);
-    if (!submission) {
-      return <Button onClick={() => onStartAssignment(assignmentId)} className="gap-2"><Play className="h-4 w-4" />Start</Button>;
+  const handleStartClick = (assignment: Assignment) => {
+    const submission = getSubmission(assignment.id);
+    if (submission && submission.status === 'in_progress') {
+      // Already started, go directly
+      onStartAssignment(assignment.id);
+    } else {
+      // Show confirmation dialog
+      setConfirmAssignment(assignment);
     }
-    if (submission.status === 'in_progress') {
-      return <Button onClick={() => onStartAssignment(assignmentId)} className="gap-2"><Play className="h-4 w-4" />Continue</Button>;
-    }
-    return <Button variant="outline" onClick={() => onViewSubmission(assignmentId)} className="gap-2"><Eye className="h-4 w-4" />View</Button>;
   };
 
-  if (publishedAssignments.length === 0) {
+  const handleConfirmStart = () => {
+    if (confirmAssignment) {
+      onStartAssignment(confirmAssignment.id);
+      setConfirmAssignment(null);
+    }
+  };
+
+  const getActionButton = (assignment: Assignment) => {
+    const submission = getSubmission(assignment.id);
+    if (!submission) {
+      return <Button onClick={() => handleStartClick(assignment)} className="gap-2"><Play className="h-4 w-4" />Start</Button>;
+    }
+    if (submission.status === 'in_progress') {
+      return <Button onClick={() => handleStartClick(assignment)} className="gap-2"><Play className="h-4 w-4" />Continue</Button>;
+    }
+    return <Button variant="outline" onClick={() => onViewSubmission(assignment.id)} className="gap-2"><Eye className="h-4 w-4" />View</Button>;
+  };
+
+  if (publishedAssignments.length === 0 && !searchQuery) {
     return (
       <Card>
         <CardContent className="flex flex-col items-center justify-center py-12">
@@ -80,6 +104,17 @@ export function StudentAssignmentList({ onStartAssignment, onViewSubmission }: S
 
   return (
     <div className="space-y-4">
+      {/* Search */}
+      <div className="relative">
+        <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+        <Input
+          placeholder="Search assignments by title or subject..."
+          value={searchQuery}
+          onChange={(e) => setSearchQuery(e.target.value)}
+          className="pl-10"
+        />
+      </div>
+
       <div className="grid gap-4">
         {publishedAssignments.map(assignment => (
           <Card key={assignment.id} className="hover:shadow-md transition-shadow">
@@ -106,11 +141,57 @@ export function StudentAssignmentList({ onStartAssignment, onViewSubmission }: S
                   <span className="text-xs">Due: {format(new Date(assignment.due_date), 'MMM dd, yyyy')}</span>
                 </div>
               </div>
-              <div className="flex justify-end">{getActionButton(assignment.id)}</div>
+              <div className="flex justify-end">{getActionButton(assignment)}</div>
             </CardContent>
           </Card>
         ))}
+        {publishedAssignments.length === 0 && searchQuery && (
+          <p className="text-center py-8 text-muted-foreground">No assignments match your search.</p>
+        )}
       </div>
+
+      {/* Pre-Start Confirmation Dialog */}
+      <Dialog open={!!confirmAssignment} onOpenChange={(open) => !open && setConfirmAssignment(null)}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <AlertTriangle className="h-5 w-5 text-yellow-500" />
+              Ready to Begin?
+            </DialogTitle>
+            <DialogDescription>
+              Please review the assignment details before starting.
+            </DialogDescription>
+          </DialogHeader>
+          {confirmAssignment && (
+            <div className="space-y-3">
+              <div className="rounded-lg border p-4 space-y-2 text-sm">
+                <p><strong>Title:</strong> {confirmAssignment.title}</p>
+                <p><strong>Subject:</strong> {confirmAssignment.subject}</p>
+                <p><strong>Duration:</strong> {confirmAssignment.duration_minutes} minutes</p>
+                <p><strong>Total Marks:</strong> {confirmAssignment.total_marks}</p>
+                <p><strong>Due:</strong> {format(new Date(confirmAssignment.due_date), 'MMM dd, yyyy')}</p>
+                {confirmAssignment.allow_late_submission && (
+                  <p className="text-yellow-600">Late penalty: {confirmAssignment.late_penalty_percent}%</p>
+                )}
+              </div>
+              {confirmAssignment.instructions && (
+                <div className="rounded-lg bg-muted p-3 text-sm">
+                  <p className="font-medium mb-1">Instructions:</p>
+                  <p className="text-muted-foreground">{confirmAssignment.instructions}</p>
+                </div>
+              )}
+              <div className="flex items-center gap-2 p-3 bg-destructive/10 rounded-lg text-sm text-destructive">
+                <Clock className="h-4 w-4" />
+                <span>The timer starts immediately once you click "Begin". Your answers auto-save every 30 seconds. If time runs out, your work is submitted automatically.</span>
+              </div>
+            </div>
+          )}
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setConfirmAssignment(null)}>Cancel</Button>
+            <Button onClick={handleConfirmStart}>Begin Assignment</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

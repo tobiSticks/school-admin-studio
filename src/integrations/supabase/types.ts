@@ -2416,6 +2416,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      auto_submit_expired_assignments: {
+        Args: { p_school_id: string }
+        Returns: number
+      }
       get_user_portal_roles: {
         Args: { _user_id: string }
         Returns: Database["public"]["Enums"]["portal_role"][]

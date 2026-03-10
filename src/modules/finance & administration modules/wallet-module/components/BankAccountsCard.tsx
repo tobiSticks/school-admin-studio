@@ -43,24 +43,16 @@ export const BankAccountsCard = () => {
     isPrimary: false,
   });
 
-  const handleAddAccount = () => {
-    if (!formData.bankName || !formData.accountNumber || !formData.accountName) {
-      return;
-    }
-
-    addBankAccount(formData);
-    setFormData({
-      bankName: "",
-      accountNumber: "",
-      accountName: "",
-      isPrimary: false,
-    });
+  const handleAddAccount = async () => {
+    if (!formData.bankName || !formData.accountNumber || !formData.accountName) return;
+    await addBankAccount(formData);
+    setFormData({ bankName: "", accountNumber: "", accountName: "", isPrimary: false });
     setShowAddDialog(false);
   };
 
-  const handleDeleteAccount = () => {
+  const handleDeleteAccount = async () => {
     if (deleteAccountId) {
-      removeBankAccount(deleteAccountId);
+      await removeBankAccount(deleteAccountId);
       setDeleteAccountId(null);
     }
   };
@@ -97,13 +89,13 @@ export const BankAccountsCard = () => {
                   </div>
                   <div>
                     <p className="font-medium flex items-center gap-2">
-                      {account.bankName}
-                      {account.isPrimary && (
+                      {account.bank_name}
+                      {account.is_primary && (
                         <Star className="h-3 w-3 text-yellow-500 fill-yellow-500" />
                       )}
                     </p>
                     <p className="text-xs text-muted-foreground">
-                      {account.accountName} • ****{account.accountNumber.slice(-4)}
+                      {account.account_name} • ****{account.account_number.slice(-4)}
                     </p>
                   </div>
                 </div>
@@ -121,87 +113,50 @@ export const BankAccountsCard = () => {
         </CardContent>
       </Card>
 
-      {/* Add Bank Account Dialog */}
       <Dialog open={showAddDialog} onOpenChange={setShowAddDialog}>
         <DialogContent className="max-w-md">
           <DialogHeader>
             <DialogTitle>Add Bank Account</DialogTitle>
-            <DialogDescription>
-              Add a bank account for withdrawals.
-            </DialogDescription>
+            <DialogDescription>Add a bank account for withdrawals.</DialogDescription>
           </DialogHeader>
-
           <div className="space-y-4">
             <div className="space-y-2">
               <Label>Bank Name</Label>
-              <Select
-                value={formData.bankName}
-                onValueChange={(value) => setFormData(prev => ({ ...prev, bankName: value }))}
-              >
-                <SelectTrigger>
-                  <SelectValue placeholder="Select bank" />
-                </SelectTrigger>
+              <Select value={formData.bankName} onValueChange={(v) => setFormData(p => ({ ...p, bankName: v }))}>
+                <SelectTrigger><SelectValue placeholder="Select bank" /></SelectTrigger>
                 <SelectContent>
-                  {nigerianBanks.map((bank) => (
-                    <SelectItem key={bank} value={bank}>
-                      {bank}
-                    </SelectItem>
-                  ))}
+                  {nigerianBanks.map(bank => <SelectItem key={bank} value={bank}>{bank}</SelectItem>)}
                 </SelectContent>
               </Select>
             </div>
-
             <div className="space-y-2">
               <Label>Account Number</Label>
-              <Input
-                placeholder="Enter 10-digit account number"
-                value={formData.accountNumber}
-                onChange={(e) => setFormData(prev => ({ ...prev, accountNumber: e.target.value }))}
-                maxLength={10}
-              />
+              <Input placeholder="Enter 10-digit account number" value={formData.accountNumber}
+                onChange={e => setFormData(p => ({ ...p, accountNumber: e.target.value }))} maxLength={10} />
             </div>
-
             <div className="space-y-2">
               <Label>Account Name</Label>
-              <Input
-                placeholder="Enter account name"
-                value={formData.accountName}
-                onChange={(e) => setFormData(prev => ({ ...prev, accountName: e.target.value }))}
-              />
+              <Input placeholder="Enter account name" value={formData.accountName}
+                onChange={e => setFormData(p => ({ ...p, accountName: e.target.value }))} />
             </div>
-
             <div className="flex items-center justify-between p-3 border rounded-lg">
-              <div>
-                <p className="font-medium">Set as Primary</p>
-                <p className="text-xs text-muted-foreground">Use this account by default</p>
-              </div>
-              <Switch
-                checked={formData.isPrimary}
-                onCheckedChange={(checked) => setFormData(prev => ({ ...prev, isPrimary: checked }))}
-              />
+              <div><p className="font-medium">Set as Primary</p><p className="text-xs text-muted-foreground">Use by default</p></div>
+              <Switch checked={formData.isPrimary} onCheckedChange={c => setFormData(p => ({ ...p, isPrimary: c }))} />
             </div>
-
-            <Button onClick={handleAddAccount} className="w-full">
-              Add Bank Account
-            </Button>
+            <Button onClick={handleAddAccount} className="w-full">Add Bank Account</Button>
           </div>
         </DialogContent>
       </Dialog>
 
-      {/* Delete Confirmation Dialog */}
       <AlertDialog open={!!deleteAccountId} onOpenChange={() => setDeleteAccountId(null)}>
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>Remove Bank Account?</AlertDialogTitle>
-            <AlertDialogDescription>
-              This action cannot be undone. The bank account will be removed from your wallet.
-            </AlertDialogDescription>
+            <AlertDialogDescription>This cannot be undone.</AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel>Cancel</AlertDialogCancel>
-            <AlertDialogAction onClick={handleDeleteAccount} className="bg-destructive text-destructive-foreground">
-              Remove
-            </AlertDialogAction>
+            <AlertDialogAction onClick={handleDeleteAccount} className="bg-destructive text-destructive-foreground">Remove</AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>

@@ -28,7 +28,7 @@ export const ChatWindow: React.FC<ChatWindowProps> = ({ otherUser, onBack }) => 
   const [messageText, setMessageText] = useState('');
   const [showEmojiPicker, setShowEmojiPicker] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
-  const typingTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+  const typingTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const conversation = currentUser ? getOrCreateConversation(currentUser.id, otherUser.id) : null;
   const messages = conversation ? getConversationMessages(conversation.id) : [];
   const typingUsers = conversation ? getTypingUsersInConversation(conversation.id).filter(u => u.id !== currentUser?.id) : [];

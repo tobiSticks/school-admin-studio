@@ -1,69 +1,111 @@
 
 
-## Plan: Add Dynamic LGA Selection Based on State of Origin
+## Wallet Module -- Rebuild for Nigerian Schools
 
-### Problem
-The "Local Government" field on the Enrollment form is currently a plain text input. It needs to be a searchable dropdown that dynamically shows the correct LGAs based on the selected "State of Origin".
+### Current State
 
-### Previous Attempts Failed
-The AI's previous attempts to build this were blocked by content filters, likely because the full 774-LGA dataset in a single file triggered false positives. The fix: **split the data across multiple smaller files** (by geopolitical zone).
+The entire wallet system is **mock-data driven** with zero database persistence. All balances, transactions, savings goals, bank accounts, and admin wallet management are stored in React state initialized from hardcoded mock data. Nothing survives a page refresh. The parent portal wallet uses localStorage at best.
 
-### Implementation
+### Key Gaps
 
-**1. Create LGA data files (split by zone to avoid content filter)**
+1. **No database** -- all data lost on refresh
+2. **No real payment integration** -- fund wallet just updates React state
+3. **No receipt generation** -- Nigerian parents need printable receipts for fee payments
+4. **No installment payment plans** -- common in Nigerian schools (pay fees in 2-3 installments)
+5. **No wallet PIN/security** -- no transaction authorization
+6. **No transaction receipt download** -- parents need proof of payment
+7. **No notification system** -- no alerts for low balance, due dates, successful payments
+8. **Admin cannot suspend/activate wallets** -- buttons exist but do nothing
+9. **No fee breakdown visibility** -- parents can't see tuition vs. books vs. uniform
+10. **No term/session awareness** -- wallet has no concept of current academic term
 
-Create 7 small data files under `src/modules/administratives/administrative-modules/data/`:
-- `lgas-north-central.ts` -- FCT, Benue, Kogi, Kwara, Nasarawa, Niger, Plateau
-- `lgas-north-east.ts` -- Adamawa, Bauchi, Borno, Gombe, Taraba, Yobe
-- `lgas-north-west.ts` -- Jigawa, Kaduna, Kano, Katsina, Kebbi, Sokoto, Zamfara
-- `lgas-south-east.ts` -- Abia, Anambra, Ebonyi, Enugu, Imo
-- `lgas-south-south.ts` -- Akwa Ibom, Bayelsa, Cross River, Delta, Edo, Rivers
-- `lgas-south-west.ts` -- Ekiti, Lagos, Ogun, Ondo, Osun, Oyo
-- `nigerian-lgas.ts` -- barrel file that merges all zones into one `Record<string, string[]>` export
+### Plan
 
-Each file exports a `Record<string, string[]>` mapping state name to its LGAs.
+#### 1. Database Migration -- 4 Tables
 
-**2. Create `LGACombobox` component**
+**`wallets`**: id, school_id, user_id, available_balance (default 0), pending_balance (default 0), locked_balance (default 0), wallet_pin_hash (nullable), status (active/suspended/frozen), created_at, updated_at
 
-New file: `src/modules/administratives/administrative-modules/components/LGACombobox.tsx`
-- Props: `value`, `onChange`, `stateOfOrigin` (the selected state), `id`, `placeholder`
-- When `stateOfOrigin` changes, reset the LGA value and filter options from the data
-- Same UI pattern as `NigerianStateCombobox` (searchable popover + manual entry fallback)
-- If no state is selected, show "Please select a state first"
+**`wallet_transactions`**: id, wallet_id, school_id, user_id, type (credit/debit), category (deposit/withdrawal/fee_payment/savings_contribution/refund/transfer/interest/installment), amount, description, reference (unique), status (pending/completed/failed), balance_after, metadata (jsonb), created_at
 
-**3. Add `lga` field type to form config**
+**`wallet_savings_goals`**: id, wallet_id, school_id, user_id, name, child_name, child_class, target_amount, current_amount (default 0), deadline, auto_debit (boolean), auto_debit_amount, auto_debit_frequency, status (active/completed/paused), created_at
 
-In `form-config.ts`:
-- Add `'lga'` to the `FieldType` union
-- Change the LGA field's type from `'text'` to `'lga'`
+**`wallet_bank_accounts`**: id, wallet_id, school_id, user_id, bank_name, account_number, account_name, is_primary (boolean), created_at
 
-**4. Update `DynamicField` in `EnrollmentForm.tsx`**
+RLS: All tables use `user_id = auth.uid()` for parent access + `is_school_admin()` for admin access + `is_super_admin()` for super admin.
 
-- Pass `formData` into `DynamicField` so it can read `formData.stateOfOrigin`
-- Add a `case 'lga'` that renders `<LGACombobox stateOfOrigin={formData.stateOfOrigin} />`
-- When `stateOfOrigin` changes, auto-clear the LGA value
+Enable realtime on `wallet_transactions` for live updates.
 
-**5. Update `FormBuilderSettings.tsx`**
+#### 2. Hook: `useWalletDB.ts`
 
-- Add `'lga'` to the field type options dropdown
+Replace the mock WalletContext with a real database hook:
+- `useWalletDB(schoolId)` -- fetches wallet, transactions, goals, bank accounts for current user
+- All CRUD operations write to database
+- Auto-create wallet row on first access if none exists
+- Transaction reference generation with school prefix
+- Optimistic updates with rollback on error
 
-**6. Fix the `useNetworkStrength.ts` error**
+#### 3. Installment Payment Plans
 
-The `QuotaExceededError` is still present -- the previous fix wasn't applied. Will chunk the `getRandomValues` call to stay under the 65,536-byte limit.
+Add to fee payment flow:
+- Full payment option
+- 2-installment plan (60/40 split)
+- 3-installment plan (40/30/30 split)
+- Custom amount (partial payment)
+- Track installment status per child per term
 
-### Files to Create/Edit
-| File | Action |
-|------|--------|
-| `data/lgas-north-central.ts` | Create |
-| `data/lgas-north-east.ts` | Create |
-| `data/lgas-north-west.ts` | Create |
-| `data/lgas-south-east.ts` | Create |
-| `data/lgas-south-south.ts` | Create |
-| `data/lgas-south-west.ts` | Create |
-| `data/nigerian-lgas.ts` | Create (barrel) |
-| `components/LGACombobox.tsx` | Create |
-| `types/form-config.ts` | Edit (add `lga` type, change field config) |
-| `pages/EnrollmentForm.tsx` | Edit (wire `formData` into DynamicField, add `lga` case) |
-| `FormBuilderSettings.tsx` | Edit (add `lga` option) |
-| `hooks/useNetworkStrength.ts` | Edit (fix QuotaExceededError) |
+#### 4. Transaction Receipt Generation
+
+Using existing `jspdf`:
+- Generate downloadable PDF receipt for every completed transaction
+- Receipt includes: school name/logo, parent name, child name, amount, reference, date, payment category
+- Add "Download Receipt" button on each transaction in the history
+- Receipts match Nigerian school receipt format
+
+#### 5. Wallet PIN Security
+
+- Set 4-digit PIN on first use
+- Require PIN for withdrawals and fee payments (not for funding)
+- PIN stored as bcrypt hash in `wallets.wallet_pin_hash`
+- PIN verification dialog before sensitive transactions
+
+#### 6. Admin Wallet Management -- Database-Backed
+
+- Admin can view all parent wallets for their school from DB
+- Admin can add funds (credit) with mandatory reason -- logged as transaction
+- Admin can suspend/activate wallets (status update)
+- Admin funding logs come from `wallet_transactions` filtered by admin-created entries
+- Excel export of all wallet balances
+
+#### 7. Enhanced UI
+
+- Add term/session context to fee payments
+- Transaction filter by date range, category, type
+- Balance trend mini-chart on overview (last 30 days using recharts)
+- Low balance warning when balance < next fee due date amount
+- "Share Receipt" button (copy receipt link or download)
+
+### Files to Create
+- `supabase/migrations/xxx_wallet_tables.sql`
+- `src/modules/finance & administration modules/wallet-module/hooks/useWalletDB.ts`
+- `src/modules/finance & administration modules/wallet-module/lib/generateReceipt.ts`
+- `src/modules/finance & administration modules/wallet-module/components/WalletPinDialog.tsx`
+- `src/modules/finance & administration modules/wallet-module/components/InstallmentSelector.tsx`
+- `src/modules/finance & administration modules/wallet-module/components/TransactionReceipt.tsx`
+- `src/modules/finance & administration modules/wallet-module/components/BalanceTrendChart.tsx`
+
+### Files to Modify
+- `WalletContext.tsx` -- Gut mock data, delegate to `useWalletDB`
+- `WalletOverview.tsx` -- Add balance trend chart, low balance warning
+- `TransactionList.tsx` -- Add filters (date, category), download receipt button per transaction
+- `FundWalletDialog.tsx` -- Wire to DB
+- `WithdrawDialog.tsx` -- Add PIN verification before withdrawal
+- `PayFeesDialog.tsx` -- Add installment selector, PIN verification, term/session context
+- `CreateGoalDialog.tsx` -- Wire to DB
+- `ContributeDialog.tsx` -- Wire to DB
+- `BankAccountsCard.tsx` -- Wire to DB
+- `AutoSaveSettings.tsx` -- Wire to DB
+- `AdminWalletTab.tsx` -- Wire to DB, add suspend/activate, Excel export
+- `AdminAddFundsDialog.tsx` -- Wire to DB
+- `ChildrenOverview.tsx` -- Show fee breakdown and installment status
+- `Index.tsx` -- Minor orchestrator updates
 

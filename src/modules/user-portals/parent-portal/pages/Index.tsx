@@ -48,7 +48,7 @@ import { WithdrawDialog } from '@/modules/finance & administration modules/walle
 import { CreateGoalDialog } from '@/modules/finance & administration modules/wallet-module/components/CreateGoalDialog';
 import { ContributeDialog } from '@/modules/finance & administration modules/wallet-module/components/ContributeDialog';
 import { PayFeesDialog } from '@/modules/finance & administration modules/wallet-module/components/PayFeesDialog';
-import { SavingsGoal } from '@/modules/finance & administration modules/wallet-module/types';
+import { WalletSavingsGoal } from '@/modules/finance & administration modules/wallet-module/hooks/useWalletDB';
 import { formatNaira } from '@/modules/finance & administration modules/wallet-module/lib/utils';
 
 const WalletTabContent = () => {

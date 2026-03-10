@@ -57,7 +57,7 @@ const WalletTabContent = () => {
   const [showWithdrawDialog, setShowWithdrawDialog] = useState(false);
   const [showCreateGoalDialog, setShowCreateGoalDialog] = useState(false);
   const [showPayFeesDialog, setShowPayFeesDialog] = useState(false);
-  const [contributeGoal, setContributeGoal] = useState<SavingsGoal | null>(null);
+  const [contributeGoal, setContributeGoal] = useState<WalletSavingsGoal | null>(null);
 
   const activeGoals = wallet.savingsGoals.filter(g => g.status === 'active');
   const completedGoals = wallet.savingsGoals.filter(g => g.status === 'completed');

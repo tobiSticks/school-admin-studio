@@ -2411,6 +2411,236 @@ export type Database = {
           },
         ]
       }
+      wallet_bank_accounts: {
+        Row: {
+          account_name: string
+          account_number: string
+          bank_name: string
+          created_at: string
+          id: string
+          is_primary: boolean
+          school_id: string
+          user_id: string
+          wallet_id: string
+        }
+        Insert: {
+          account_name: string
+          account_number: string
+          bank_name: string
+          created_at?: string
+          id?: string
+          is_primary?: boolean
+          school_id: string
+          user_id: string
+          wallet_id: string
+        }
+        Update: {
+          account_name?: string
+          account_number?: string
+          bank_name?: string
+          created_at?: string
+          id?: string
+          is_primary?: boolean
+          school_id?: string
+          user_id?: string
+          wallet_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "wallet_bank_accounts_school_id_fkey"
+            columns: ["school_id"]
+            isOneToOne: false
+            referencedRelation: "schools"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "wallet_bank_accounts_wallet_id_fkey"
+            columns: ["wallet_id"]
+            isOneToOne: false
+            referencedRelation: "wallets"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      wallet_savings_goals: {
+        Row: {
+          auto_debit: boolean
+          auto_debit_amount: number | null
+          auto_debit_frequency: string | null
+          child_class: string
+          child_name: string
+          created_at: string
+          current_amount: number
+          deadline: string | null
+          id: string
+          name: string
+          school_id: string
+          status: string
+          target_amount: number
+          user_id: string
+          wallet_id: string
+        }
+        Insert: {
+          auto_debit?: boolean
+          auto_debit_amount?: number | null
+          auto_debit_frequency?: string | null
+          child_class?: string
+          child_name?: string
+          created_at?: string
+          current_amount?: number
+          deadline?: string | null
+          id?: string
+          name: string
+          school_id: string
+          status?: string
+          target_amount?: number
+          user_id: string
+          wallet_id: string
+        }
+        Update: {
+          auto_debit?: boolean
+          auto_debit_amount?: number | null
+          auto_debit_frequency?: string | null
+          child_class?: string
+          child_name?: string
+          created_at?: string
+          current_amount?: number
+          deadline?: string | null
+          id?: string
+          name?: string
+          school_id?: string
+          status?: string
+          target_amount?: number
+          user_id?: string
+          wallet_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "wallet_savings_goals_school_id_fkey"
+            columns: ["school_id"]
+            isOneToOne: false
+            referencedRelation: "schools"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "wallet_savings_goals_wallet_id_fkey"
+            columns: ["wallet_id"]
+            isOneToOne: false
+            referencedRelation: "wallets"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      wallet_transactions: {
+        Row: {
+          amount: number
+          balance_after: number
+          category: string
+          created_at: string
+          description: string
+          id: string
+          metadata: Json | null
+          reference: string
+          school_id: string
+          status: string
+          type: string
+          user_id: string
+          wallet_id: string
+        }
+        Insert: {
+          amount?: number
+          balance_after?: number
+          category?: string
+          created_at?: string
+          description?: string
+          id?: string
+          metadata?: Json | null
+          reference: string
+          school_id: string
+          status?: string
+          type: string
+          user_id: string
+          wallet_id: string
+        }
+        Update: {
+          amount?: number
+          balance_after?: number
+          category?: string
+          created_at?: string
+          description?: string
+          id?: string
+          metadata?: Json | null
+          reference?: string
+          school_id?: string
+          status?: string
+          type?: string
+          user_id?: string
+          wallet_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "wallet_transactions_school_id_fkey"
+            columns: ["school_id"]
+            isOneToOne: false
+            referencedRelation: "schools"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "wallet_transactions_wallet_id_fkey"
+            columns: ["wallet_id"]
+            isOneToOne: false
+            referencedRelation: "wallets"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      wallets: {
+        Row: {
+          available_balance: number
+          created_at: string
+          id: string
+          locked_balance: number
+          pending_balance: number
+          school_id: string
+          status: string
+          updated_at: string
+          user_id: string
+          wallet_pin_hash: string | null
+        }
+        Insert: {
+          available_balance?: number
+          created_at?: string
+          id?: string
+          locked_balance?: number
+          pending_balance?: number
+          school_id: string
+          status?: string
+          updated_at?: string
+          user_id: string
+          wallet_pin_hash?: string | null
+        }
+        Update: {
+          available_balance?: number
+          created_at?: string
+          id?: string
+          locked_balance?: number
+          pending_balance?: number
+          school_id?: string
+          status?: string
+          updated_at?: string
+          user_id?: string
+          wallet_pin_hash?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "wallets_school_id_fkey"
+            columns: ["school_id"]
+            isOneToOne: false
+            referencedRelation: "schools"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Views: {
       [_ in never]: never

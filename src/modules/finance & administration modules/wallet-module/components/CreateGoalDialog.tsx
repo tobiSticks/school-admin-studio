@@ -6,7 +6,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { ScrollArea } from "./ui/scroll-area";
+import { ScrollArea } from "@/components/ui/scroll-area";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -20,7 +20,6 @@ import {
 } from "@/components/ui/select";
 import { Target, Calendar } from "lucide-react";
 import { useWallet } from "../contexts/WalletContext";
-import { formatNaira } from "../lib/utils";
 
 interface CreateGoalDialogProps {
   open: boolean;
@@ -28,61 +27,39 @@ interface CreateGoalDialogProps {
 }
 
 export const CreateGoalDialog = ({ open, onClose }: CreateGoalDialogProps) => {
-  const { children, createSavingsGoal } = useWallet();
+  const { createSavingsGoal } = useWallet();
   const [formData, setFormData] = useState({
     name: "",
-    childId: "",
+    childName: "",
+    childClass: "",
     targetAmount: "",
     deadline: "",
     autoDebit: false,
     autoDebitAmount: "",
-    autoDebitFrequency: "weekly" as 'daily' | 'weekly' | 'monthly',
+    autoDebitFrequency: "weekly" as string,
   });
 
-  const selectedChild = children.find(c => c.id === formData.childId);
-
-  const handleSubmit = () => {
-    if (!formData.name || !formData.childId || !formData.targetAmount || !formData.deadline) {
+  const handleSubmit = async () => {
+    if (!formData.name || !formData.targetAmount || !formData.childName) {
       return;
     }
 
-    const child = children.find(c => c.id === formData.childId);
-    if (!child) return;
-
-    createSavingsGoal({
+    await createSavingsGoal({
       name: formData.name,
-      childName: child.name,
-      childClass: child.class,
+      childName: formData.childName,
+      childClass: formData.childClass,
       targetAmount: parseFloat(formData.targetAmount),
-      deadline: new Date(formData.deadline),
+      deadline: formData.deadline,
       autoDebit: formData.autoDebit,
       autoDebitAmount: formData.autoDebit ? parseFloat(formData.autoDebitAmount) : undefined,
       autoDebitFrequency: formData.autoDebit ? formData.autoDebitFrequency : undefined,
     });
 
     setFormData({
-      name: "",
-      childId: "",
-      targetAmount: "",
-      deadline: "",
-      autoDebit: false,
-      autoDebitAmount: "",
-      autoDebitFrequency: "weekly",
+      name: "", childName: "", childClass: "", targetAmount: "",
+      deadline: "", autoDebit: false, autoDebitAmount: "", autoDebitFrequency: "weekly",
     });
     onClose();
-  };
-
-  const suggestGoalName = (childId: string) => {
-    const child = children.find(c => c.id === childId);
-    if (child) {
-      const term = "Second Term";
-      setFormData(prev => ({
-        ...prev,
-        childId,
-        name: `${term} Fees - ${child.name}`,
-        targetAmount: child.termFee.toString(),
-      }));
-    }
   };
 
   return (
@@ -101,32 +78,24 @@ export const CreateGoalDialog = ({ open, onClose }: CreateGoalDialogProps) => {
         <ScrollArea className="flex-1 px-4 sm:px-6">
           <div className="space-y-4 pb-6">
             <div className="space-y-2">
-              <Label>Select Child</Label>
-              <Select
-                value={formData.childId}
-                onValueChange={(value) => suggestGoalName(value)}
-              >
-                <SelectTrigger className="h-11">
-                  <SelectValue placeholder="Select a child" />
-                </SelectTrigger>
-                <SelectContent>
-                  {children.map((child) => (
-                    <SelectItem key={child.id} value={child.id}>
-                      {child.name} ({child.class})
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+              <Label>Child's Name</Label>
+              <Input
+                placeholder="e.g., Adaeze Okonkwo"
+                value={formData.childName}
+                onChange={(e) => setFormData(prev => ({ ...prev, childName: e.target.value }))}
+                className="h-11"
+              />
             </div>
 
-            {selectedChild && (
-              <div className="p-3 bg-muted/50 rounded-lg text-sm">
-                <p className="text-muted-foreground">Term Fee: <span className="font-medium text-foreground">{formatNaira(selectedChild.termFee)}</span></p>
-                {selectedChild.outstandingBalance > 0 && (
-                  <p className="text-destructive">Outstanding: {formatNaira(selectedChild.outstandingBalance)}</p>
-                )}
-              </div>
-            )}
+            <div className="space-y-2">
+              <Label>Child's Class</Label>
+              <Input
+                placeholder="e.g., JSS 2A"
+                value={formData.childClass}
+                onChange={(e) => setFormData(prev => ({ ...prev, childClass: e.target.value }))}
+                className="h-11"
+              />
+            </div>
 
             <div className="space-y-2">
               <Label>Goal Name</Label>
@@ -190,9 +159,7 @@ export const CreateGoalDialog = ({ open, onClose }: CreateGoalDialogProps) => {
                   <Label>Frequency</Label>
                   <Select
                     value={formData.autoDebitFrequency}
-                    onValueChange={(value: 'daily' | 'weekly' | 'monthly') => 
-                      setFormData(prev => ({ ...prev, autoDebitFrequency: value }))
-                    }
+                    onValueChange={(value) => setFormData(prev => ({ ...prev, autoDebitFrequency: value }))}
                   >
                     <SelectTrigger className="h-11">
                       <SelectValue />

@@ -3,18 +3,18 @@ import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { Badge } from "@/components/ui/badge";
 import { Target, Calendar, Repeat, Plus } from "lucide-react";
-import { SavingsGoal } from "../types";
+import { WalletSavingsGoal } from "../hooks/useWalletDB";
 import { formatNaira, calculateProgress, getDaysRemaining, getGoalStatusColor } from "../lib/utils";
 
 interface SavingsGoalCardProps {
-  goal: SavingsGoal;
+  goal: WalletSavingsGoal;
   onContribute: (goalId: string) => void;
 }
 
 export const SavingsGoalCard = ({ goal, onContribute }: SavingsGoalCardProps) => {
-  const progress = calculateProgress(goal.currentAmount, goal.targetAmount);
-  const daysRemaining = getDaysRemaining(goal.deadline);
-  const amountRemaining = goal.targetAmount - goal.currentAmount;
+  const progress = calculateProgress(goal.current_amount, goal.target_amount);
+  const daysRemaining = goal.deadline ? getDaysRemaining(new Date(goal.deadline)) : null;
+  const amountRemaining = goal.target_amount - goal.current_amount;
 
   return (
     <Card className="hover:shadow-md transition-shadow">
@@ -26,7 +26,7 @@ export const SavingsGoalCard = ({ goal, onContribute }: SavingsGoalCardProps) =>
             </div>
             <div>
               <CardTitle className="text-base font-medium">{goal.name}</CardTitle>
-              <p className="text-xs text-muted-foreground">{goal.childName} • {goal.childClass}</p>
+              <p className="text-xs text-muted-foreground">{goal.child_name} • {goal.child_class}</p>
             </div>
           </div>
           <Badge className={getGoalStatusColor(goal.status)}>
@@ -42,25 +42,27 @@ export const SavingsGoalCard = ({ goal, onContribute }: SavingsGoalCardProps) =>
           </div>
           <Progress value={progress} className="h-2" />
           <div className="flex justify-between text-xs text-muted-foreground mt-1">
-            <span>{formatNaira(goal.currentAmount)}</span>
-            <span>{formatNaira(goal.targetAmount)}</span>
+            <span>{formatNaira(goal.current_amount)}</span>
+            <span>{formatNaira(goal.target_amount)}</span>
           </div>
         </div>
 
         <div className="grid grid-cols-2 gap-3 text-sm">
-          <div className="flex items-center gap-2">
-            <Calendar className="h-4 w-4 text-muted-foreground" />
-            <div>
-              <p className="text-xs text-muted-foreground">Days Left</p>
-              <p className="font-medium">{daysRemaining} days</p>
+          {daysRemaining !== null && (
+            <div className="flex items-center gap-2">
+              <Calendar className="h-4 w-4 text-muted-foreground" />
+              <div>
+                <p className="text-xs text-muted-foreground">Days Left</p>
+                <p className="font-medium">{daysRemaining} days</p>
+              </div>
             </div>
-          </div>
-          {goal.autoDebit && (
+          )}
+          {goal.auto_debit && (
             <div className="flex items-center gap-2">
               <Repeat className="h-4 w-4 text-muted-foreground" />
               <div>
                 <p className="text-xs text-muted-foreground">Auto-Save</p>
-                <p className="font-medium">{formatNaira(goal.autoDebitAmount || 0)}/{goal.autoDebitFrequency}</p>
+                <p className="font-medium">{formatNaira(goal.auto_debit_amount)}/{goal.auto_debit_frequency}</p>
               </div>
             </div>
           )}

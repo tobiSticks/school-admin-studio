@@ -1,19 +1,23 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Users, GraduationCap, AlertCircle, CheckCircle } from "lucide-react";
-import { useWallet } from "../contexts/WalletContext";
+import { Button } from "@/components/ui/button";
 import { formatNaira } from "../lib/utils";
 
 interface ChildrenOverviewProps {
   onPayFees: () => void;
 }
 
-export const ChildrenOverview = ({ onPayFees }: ChildrenOverviewProps) => {
-  const { children } = useWallet();
+// Mock children - in production this links to enrolled_students via parent user
+const mockChildren = [
+  { id: 'c1', name: 'Adaeze Okonkwo', class: 'JSS 2A', admissionNumber: 'STU-2023-001', termFee: 185000, outstandingBalance: 35000 },
+  { id: 'c2', name: 'Chinedu Okonkwo', class: 'SS 1B', admissionNumber: 'STU-2021-045', termFee: 225000, outstandingBalance: 0 },
+  { id: 'c3', name: 'Ngozi Okonkwo', class: 'Primary 4', admissionNumber: 'STU-2024-112', termFee: 125000, outstandingBalance: 125000 },
+];
 
-  const totalFees = children.reduce((sum, c) => sum + c.termFee, 0);
-  const totalOutstanding = children.reduce((sum, c) => sum + c.outstandingBalance, 0);
+export const ChildrenOverview = ({ onPayFees }: ChildrenOverviewProps) => {
+  const totalFees = mockChildren.reduce((sum, c) => sum + c.termFee, 0);
+  const totalOutstanding = mockChildren.reduce((sum, c) => sum + c.outstandingBalance, 0);
 
   return (
     <Card>
@@ -24,14 +28,12 @@ export const ChildrenOverview = ({ onPayFees }: ChildrenOverviewProps) => {
             My Children
           </CardTitle>
           {totalOutstanding > 0 && (
-            <Button size="sm" onClick={onPayFees}>
-              Pay Fees
-            </Button>
+            <Button size="sm" onClick={onPayFees}>Pay Fees</Button>
           )}
         </div>
       </CardHeader>
       <CardContent className="space-y-3">
-        {children.map((child) => (
+        {mockChildren.map((child) => (
           <div 
             key={child.id}
             className="flex items-center justify-between p-3 border rounded-lg hover:bg-muted/30 transition-colors"

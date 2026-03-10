@@ -6,7 +6,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { ScrollArea } from "./ui/scroll-area";
+import { ScrollArea } from "@/components/ui/scroll-area";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -14,23 +14,24 @@ import { Progress } from "@/components/ui/progress";
 import { PiggyBank } from "lucide-react";
 import { useWallet } from "../contexts/WalletContext";
 import { formatNaira, calculateProgress } from "../lib/utils";
-import { SavingsGoal } from "../types";
+import { WalletSavingsGoal } from "../hooks/useWalletDB";
 
 interface ContributeDialogProps {
   open: boolean;
   onClose: () => void;
-  goal: SavingsGoal | null;
+  goal: WalletSavingsGoal | null;
 }
 
 export const ContributeDialog = ({ open, onClose, goal }: ContributeDialogProps) => {
-  const { balance, contributToGoal } = useWallet();
+  const { wallet, contributeToGoal } = useWallet();
   const [amount, setAmount] = useState<string>("");
   const [isProcessing, setIsProcessing] = useState(false);
 
   if (!goal) return null;
 
-  const remaining = goal.targetAmount - goal.currentAmount;
-  const progress = calculateProgress(goal.currentAmount, goal.targetAmount);
+  const available = wallet?.available_balance || 0;
+  const remaining = goal.target_amount - goal.current_amount;
+  const progress = calculateProgress(goal.current_amount, goal.target_amount);
 
   const quickAmounts = [
     Math.min(5000, remaining),
@@ -44,8 +45,7 @@ export const ContributeDialog = ({ open, onClose, goal }: ContributeDialogProps)
     if (isNaN(numAmount) || numAmount <= 0) return;
 
     setIsProcessing(true);
-    await new Promise(resolve => setTimeout(resolve, 1000));
-    contributToGoal(goal.id, numAmount);
+    await contributeToGoal(goal.id, numAmount);
     setIsProcessing(false);
     setAmount("");
     onClose();
@@ -73,8 +73,8 @@ export const ContributeDialog = ({ open, onClose, goal }: ContributeDialogProps)
               </div>
               <Progress value={progress} className="h-2" />
               <div className="flex justify-between text-sm gap-2">
-                <span className="truncate">Saved: <span className="font-semibold">{formatNaira(goal.currentAmount)}</span></span>
-                <span className="truncate">Target: <span className="font-semibold">{formatNaira(goal.targetAmount)}</span></span>
+                <span className="truncate">Saved: <span className="font-semibold">{formatNaira(goal.current_amount)}</span></span>
+                <span className="truncate">Target: <span className="font-semibold">{formatNaira(goal.target_amount)}</span></span>
               </div>
               <p className="text-center text-sm text-primary font-medium">
                 {formatNaira(remaining)} remaining
@@ -83,7 +83,7 @@ export const ContributeDialog = ({ open, onClose, goal }: ContributeDialogProps)
 
             <div className="p-3 bg-primary/5 rounded-lg">
               <p className="text-sm text-muted-foreground">Available Balance</p>
-              <p className="text-xl font-bold text-primary">{formatNaira(balance.available)}</p>
+              <p className="text-xl font-bold text-primary">{formatNaira(available)}</p>
             </div>
 
             <div className="space-y-2">
@@ -93,10 +93,10 @@ export const ContributeDialog = ({ open, onClose, goal }: ContributeDialogProps)
                 placeholder="Enter amount"
                 value={amount}
                 onChange={(e) => setAmount(e.target.value)}
-                max={Math.min(balance.available, remaining)}
+                max={Math.min(available, remaining)}
                 className="text-lg h-11"
               />
-              {parseFloat(amount) > balance.available && (
+              {parseFloat(amount) > available && (
                 <p className="text-xs text-destructive">Amount exceeds available balance</p>
               )}
               {parseFloat(amount) > remaining && (
@@ -129,7 +129,7 @@ export const ContributeDialog = ({ open, onClose, goal }: ContributeDialogProps)
               disabled={
                 !amount || 
                 parseFloat(amount) <= 0 || 
-                parseFloat(amount) > balance.available ||
+                parseFloat(amount) > available ||
                 parseFloat(amount) > remaining ||
                 isProcessing
               }

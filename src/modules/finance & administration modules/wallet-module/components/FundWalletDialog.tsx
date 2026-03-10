@@ -6,7 +6,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { ScrollArea } from "./ui/scroll-area";
+import { ScrollArea } from "@/components/ui/scroll-area";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -28,18 +28,11 @@ export const FundWalletDialog = ({ open, onClose }: FundWalletDialogProps) => {
   const [paymentMethod, setPaymentMethod] = useState<string>("card");
   const [isProcessing, setIsProcessing] = useState(false);
 
-  const handleQuickAmount = (value: number) => {
-    setAmount(value.toString());
-  };
-
   const handleSubmit = async () => {
     const numAmount = parseFloat(amount);
     if (isNaN(numAmount) || numAmount <= 0) return;
 
     setIsProcessing(true);
-    
-    // Simulate payment processing
-    await new Promise(resolve => setTimeout(resolve, 1500));
     
     const methodLabels: Record<string, string> = {
       card: 'Debit Card',
@@ -87,7 +80,7 @@ export const FundWalletDialog = ({ open, onClose }: FundWalletDialogProps) => {
                     key={value}
                     variant={amount === value.toString() ? "default" : "outline"}
                     size="sm"
-                    onClick={() => handleQuickAmount(value)}
+                    onClick={() => setAmount(value.toString())}
                     className="h-9"
                   >
                     {formatNaira(value)}
@@ -100,28 +93,28 @@ export const FundWalletDialog = ({ open, onClose }: FundWalletDialogProps) => {
               <Label>Payment Method</Label>
               <RadioGroup value={paymentMethod} onValueChange={setPaymentMethod}>
                 <div className="flex items-center space-x-3 p-3 border rounded-lg cursor-pointer hover:bg-muted/50 transition-colors">
-                  <RadioGroupItem value="card" id="card" />
-                  <Label htmlFor="card" className="flex items-center gap-2 cursor-pointer flex-1">
+                  <RadioGroupItem value="card" id="fund-card" />
+                  <Label htmlFor="fund-card" className="flex items-center gap-2 cursor-pointer flex-1">
                     <CreditCard className="h-5 w-5 text-primary shrink-0" />
                     <div className="min-w-0">
                       <p className="font-medium">Debit Card</p>
-                      <p className="text-xs text-muted-foreground truncate">Pay with Mastercard, Visa, or Verve</p>
+                      <p className="text-xs text-muted-foreground truncate">Mastercard, Visa, or Verve</p>
                     </div>
                   </Label>
                 </div>
                 <div className="flex items-center space-x-3 p-3 border rounded-lg cursor-pointer hover:bg-muted/50 transition-colors">
-                  <RadioGroupItem value="bank" id="bank" />
-                  <Label htmlFor="bank" className="flex items-center gap-2 cursor-pointer flex-1">
+                  <RadioGroupItem value="bank" id="fund-bank" />
+                  <Label htmlFor="fund-bank" className="flex items-center gap-2 cursor-pointer flex-1">
                     <Building2 className="h-5 w-5 text-primary shrink-0" />
                     <div className="min-w-0">
                       <p className="font-medium">Bank Transfer</p>
-                      <p className="text-xs text-muted-foreground truncate">Direct transfer from your bank account</p>
+                      <p className="text-xs text-muted-foreground truncate">Direct transfer from your bank</p>
                     </div>
                   </Label>
                 </div>
                 <div className="flex items-center space-x-3 p-3 border rounded-lg cursor-pointer hover:bg-muted/50 transition-colors">
-                  <RadioGroupItem value="ussd" id="ussd" />
-                  <Label htmlFor="ussd" className="flex items-center gap-2 cursor-pointer flex-1">
+                  <RadioGroupItem value="ussd" id="fund-ussd" />
+                  <Label htmlFor="fund-ussd" className="flex items-center gap-2 cursor-pointer flex-1">
                     <Smartphone className="h-5 w-5 text-primary shrink-0" />
                     <div className="min-w-0">
                       <p className="font-medium">USSD</p>

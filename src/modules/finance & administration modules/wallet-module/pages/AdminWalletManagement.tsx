@@ -59,7 +59,7 @@ const AdminWalletManagement = () => {
     })
     .reduce((sum, log) => sum + log.amount, 0);
 
-  const handleAddFunds = (walletId: string, amount: number, reason: string) => {
+  const handleAddFunds = (walletId: string, userId: string, amount: number, reason: string) => {
     // Update wallet balance
     setWallets((prev) =>
       prev.map((w) =>

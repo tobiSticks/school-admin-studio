@@ -1,69 +1,102 @@
 
 
-## Plan: Add Dynamic LGA Selection Based on State of Origin
+## Hostel/Boarding Module -- Rebuild for Nigerian Schools
 
-### Problem
-The "Local Government" field on the Enrollment form is currently a plain text input. It needs to be a searchable dropdown that dynamically shows the correct LGAs based on the selected "State of Origin".
+### Current State
 
-### Previous Attempts Failed
-The AI's previous attempts to build this were blocked by content filters, likely because the full 774-LGA dataset in a single file triggered false positives. The fix: **split the data across multiple smaller files** (by geopolitical zone).
+The module is **entirely mock-data driven**. All blocks, rooms, students, maintenance requests, and inventory are stored in React state from hardcoded mock data in `mockData.ts`. Nothing persists to database. The UI has 5 tabs (Blocks, Rooms, Students, Maintenance, Inventory) with basic CRUD dialogs.
 
-### Implementation
+### Key Gaps
 
-**1. Create LGA data files (split by zone to avoid content filter)**
+1. **No database** -- all data lost on refresh
+2. **No visitor log management** -- `VisitorLog` type exists but is unused; Nigerian boarding schools must track visitors strictly
+3. **No leave/exeat system** -- students must request permission to leave campus, a core Nigerian boarding school feature
+4. **No roll call/attendance** -- no way to track daily hostel attendance (morning/night)
+5. **No disciplinary records** -- hostel wardens need to log student infractions
+6. **No meal management** -- no tracking of meal plans or dining schedules
+7. **No term/session awareness** -- no academic term context for boarding records
+8. **No bed-level view** -- rooms show beds but no visual bed map or quick-assign
+9. **No Excel export** -- wardens and admins need exportable reports
+10. **No delete operations** -- only add/update, no delete for blocks, rooms, students, maintenance, inventory
+11. **Build error** -- `AdminWalletManagement.tsx` has mismatched `handleAddFunds` signature (3 params vs 4 expected)
 
-Create 7 small data files under `src/modules/administratives/administrative-modules/data/`:
-- `lgas-north-central.ts` -- FCT, Benue, Kogi, Kwara, Nasarawa, Niger, Plateau
-- `lgas-north-east.ts` -- Adamawa, Bauchi, Borno, Gombe, Taraba, Yobe
-- `lgas-north-west.ts` -- Jigawa, Kaduna, Kano, Katsina, Kebbi, Sokoto, Zamfara
-- `lgas-south-east.ts` -- Abia, Anambra, Ebonyi, Enugu, Imo
-- `lgas-south-south.ts` -- Akwa Ibom, Bayelsa, Cross River, Delta, Edo, Rivers
-- `lgas-south-west.ts` -- Ekiti, Lagos, Ogun, Ondo, Osun, Oyo
-- `nigerian-lgas.ts` -- barrel file that merges all zones into one `Record<string, string[]>` export
+### Plan
 
-Each file exports a `Record<string, string[]>` mapping state name to its LGAs.
+#### 0. Fix Build Error (AdminWalletManagement)
+Update `handleAddFunds` in `AdminWalletManagement.tsx` to accept 4 parameters: `(walletId, userId, amount, reason)` matching `AdminAddFundsDialog`'s expected signature.
 
-**2. Create `LGACombobox` component**
+#### 1. Database Migration -- 7 Tables
 
-New file: `src/modules/administratives/administrative-modules/components/LGACombobox.tsx`
-- Props: `value`, `onChange`, `stateOfOrigin` (the selected state), `id`, `placeholder`
-- When `stateOfOrigin` changes, reset the LGA value and filter options from the data
-- Same UI pattern as `NigerianStateCombobox` (searchable popover + manual entry fallback)
-- If no state is selected, show "Please select a state first"
+**`hostel_blocks`**: id, school_id, name, code, gender, floors, total_rooms, capacity, matron_name, patron_name, description, facilities (jsonb), status (active/inactive), created_by, created_at, updated_at
 
-**3. Add `lga` field type to form config**
+**`hostel_rooms`**: id, school_id, block_id (FK), room_number, floor, capacity, status (available/occupied/maintenance/reserved), type (standard/deluxe/suite), facilities (jsonb), fee_per_term, created_at, updated_at
 
-In `form-config.ts`:
-- Add `'lga'` to the `FieldType` union
-- Change the LGA field's type from `'text'` to `'lga'`
+**`hostel_beds`**: id, school_id, room_id (FK), bed_number, status (available/occupied/maintenance), student_id, student_name, assigned_date, created_at
 
-**4. Update `DynamicField` in `EnrollmentForm.tsx`**
+**`hostel_students`**: id, school_id, student_user_id, student_id_number, name, class, gender, block_id, room_id, bed_id, guardian_name, guardian_phone, check_in_date, check_out_date, medical_info, emergency_contact, payment_status, fee_amount, amount_paid, balance, term, academic_session, status (active/checked_out/suspended), created_at, updated_at
 
-- Pass `formData` into `DynamicField` so it can read `formData.stateOfOrigin`
-- Add a `case 'lga'` that renders `<LGACombobox stateOfOrigin={formData.stateOfOrigin} />`
-- When `stateOfOrigin` changes, auto-clear the LGA value
+**`hostel_maintenance`**: id, school_id, block_id, room_id, category, title, description, priority, status, reported_by, reported_date, assigned_to, completed_date, estimated_cost, actual_cost, notes, created_at
 
-**5. Update `FormBuilderSettings.tsx`**
+**`hostel_inventory`**: id, school_id, item_name, category, quantity, min_quantity, block_id, location, condition, last_updated, created_at
 
-- Add `'lga'` to the field type options dropdown
+**`hostel_visitor_logs`**: id, school_id, student_id, student_name, visitor_name, relationship, visitor_phone, visitor_id_number, check_in_time, check_out_time, purpose, items_brought, authorized_by, block_id, created_at
 
-**6. Fix the `useNetworkStrength.ts` error**
+**`hostel_leave_requests`**: id, school_id, student_id, student_name, student_class, block_name, leave_type (exeat/weekend/holiday/medical/emergency), reason, destination, departure_date, return_date, actual_return_date, guardian_phone, status (pending/approved/rejected/returned/overdue), approved_by, approved_at, rejection_reason, created_at
 
-The `QuotaExceededError` is still present -- the previous fix wasn't applied. Will chunk the `getRandomValues` call to stay under the 65,536-byte limit.
+**`hostel_roll_calls`**: id, school_id, block_id, roll_call_type (morning/night/special), date, conducted_by, total_expected, total_present, total_absent, absentees (jsonb), notes, created_at
 
-### Files to Create/Edit
-| File | Action |
-|------|--------|
-| `data/lgas-north-central.ts` | Create |
-| `data/lgas-north-east.ts` | Create |
-| `data/lgas-north-west.ts` | Create |
-| `data/lgas-south-east.ts` | Create |
-| `data/lgas-south-south.ts` | Create |
-| `data/lgas-south-west.ts` | Create |
-| `data/nigerian-lgas.ts` | Create (barrel) |
-| `components/LGACombobox.tsx` | Create |
-| `types/form-config.ts` | Edit (add `lga` type, change field config) |
-| `pages/EnrollmentForm.tsx` | Edit (wire `formData` into DynamicField, add `lga` case) |
-| `FormBuilderSettings.tsx` | Edit (add `lga` option) |
-| `hooks/useNetworkStrength.ts` | Edit (fix QuotaExceededError) |
+**`hostel_disciplinary`**: id, school_id, student_id, student_name, student_class, block_name, offence_type (minor/major/critical), offence, description, action_taken, reported_by, incident_date, status (open/resolved/escalated), resolved_by, resolved_at, created_at
+
+RLS: All tables use `user_belongs_to_school()` for SELECT, `is_school_admin()` for INSERT/UPDATE/DELETE, `is_super_admin()` for ALL.
+
+#### 2. Hook: `useHostelDB.ts`
+
+Replace mock context with database-backed hook:
+- Fetch all hostel data for the school
+- Full CRUD for all entities including delete
+- Auto-compute statistics from DB data
+- Occupancy tracking updates when students are assigned/removed
+
+#### 3. New Tabs & Features
+
+Add 4 new tabs to the existing 5:
+
+**Visitor Log Tab**: Log visitors with name, phone, ID number, relationship, purpose, items brought. Check-in/check-out tracking. Print visitor pass.
+
+**Leave/Exeat Tab**: Students request leave. Types: Exeat (day), Weekend, Holiday, Medical, Emergency. Approval workflow. Track returns. Flag overdue returns.
+
+**Roll Call Tab**: Morning and night roll calls per block. Mark present/absent. View attendance history. Flag students absent multiple times.
+
+**Discipline Tab**: Log infractions by category (minor/major/critical). Track actions taken. Resolution status.
+
+#### 4. Enhanced Existing Tabs
+
+**Students Tab**: Add term/session filter. Add check-out action. Add Excel export. Show leave status. Delete student assignment.
+
+**Blocks Tab**: Add delete block. Show occupancy bar chart per block.
+
+**Rooms Tab**: Add bed-level quick assign/unassign. Add delete room.
+
+**Maintenance Tab**: Add delete request. Add date filter.
+
+**Inventory Tab**: Add delete item. Add Excel export.
+
+#### 5. Excel Export
+
+Add export functionality for: student list, visitor logs, roll call records, disciplinary records -- using `xlsx` library.
+
+### Files to Create
+- `supabase/migrations/xxx_hostel_tables.sql`
+- `src/modules/finance & administration modules/hostel-boarding-module/hooks/useHostelDB.ts`
+- `src/modules/finance & administration modules/hostel-boarding-module/components/VisitorLogDialog.tsx`
+- `src/modules/finance & administration modules/hostel-boarding-module/components/LeaveRequestDialog.tsx`
+- `src/modules/finance & administration modules/hostel-boarding-module/components/RollCallDialog.tsx`
+- `src/modules/finance & administration modules/hostel-boarding-module/components/DisciplinaryDialog.tsx`
+
+### Files to Modify
+- `AdminWalletManagement.tsx` -- Fix build error (handleAddFunds signature)
+- `HostelContext.tsx` -- Gut mock data, delegate to `useHostelDB`
+- `Index.tsx` (hostel pages) -- Add 4 new tabs, wire all tabs to DB, add delete actions, add Excel export
+- `types/index.ts` -- Add new types for visitor logs, leave requests, roll calls, disciplinary
+- `BlockDialog.tsx`, `RoomDialog.tsx`, `StudentDialog.tsx`, `MaintenanceDialog.tsx`, `InventoryDialog.tsx` -- Wire to DB
 

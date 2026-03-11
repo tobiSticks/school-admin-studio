@@ -5,6 +5,7 @@ import {
   DisciplinaryRecord, HostelStatistics
 } from "../types";
 import { useHostelDB } from "../hooks/useHostelDB";
+import { useActiveSchool } from "@/contexts/ActiveSchoolContext";
 
 interface HostelContextType {
   loading: boolean;
@@ -49,12 +50,9 @@ interface HostelContextType {
 
 const HostelContext = createContext<HostelContextType | undefined>(undefined);
 
-interface HostelProviderProps {
-  children: ReactNode;
-  schoolId?: string;
-}
-
-export const HostelProvider = ({ children, schoolId }: HostelProviderProps) => {
+export const HostelProvider = ({ children }: { children: ReactNode }) => {
+  const { activeSchool } = useActiveSchool();
+  const schoolId = activeSchool?.school_id;
   const hostelDB = useHostelDB(schoolId);
 
   return (

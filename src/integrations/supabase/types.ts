@@ -1372,6 +1372,744 @@ export type Database = {
           },
         ]
       }
+      hostel_beds: {
+        Row: {
+          assigned_date: string | null
+          bed_number: string
+          created_at: string
+          id: string
+          room_id: string
+          school_id: string
+          status: string
+          student_id: string | null
+          student_name: string | null
+        }
+        Insert: {
+          assigned_date?: string | null
+          bed_number: string
+          created_at?: string
+          id?: string
+          room_id: string
+          school_id: string
+          status?: string
+          student_id?: string | null
+          student_name?: string | null
+        }
+        Update: {
+          assigned_date?: string | null
+          bed_number?: string
+          created_at?: string
+          id?: string
+          room_id?: string
+          school_id?: string
+          status?: string
+          student_id?: string | null
+          student_name?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "hostel_beds_room_id_fkey"
+            columns: ["room_id"]
+            isOneToOne: false
+            referencedRelation: "hostel_rooms"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "hostel_beds_school_id_fkey"
+            columns: ["school_id"]
+            isOneToOne: false
+            referencedRelation: "schools"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      hostel_blocks: {
+        Row: {
+          capacity: number
+          code: string
+          created_at: string
+          created_by: string
+          current_occupancy: number
+          description: string | null
+          facilities: Json | null
+          floors: number
+          gender: string
+          id: string
+          matron_name: string | null
+          name: string
+          patron_name: string | null
+          school_id: string
+          status: string
+          total_rooms: number
+          updated_at: string
+        }
+        Insert: {
+          capacity?: number
+          code: string
+          created_at?: string
+          created_by: string
+          current_occupancy?: number
+          description?: string | null
+          facilities?: Json | null
+          floors?: number
+          gender?: string
+          id?: string
+          matron_name?: string | null
+          name: string
+          patron_name?: string | null
+          school_id: string
+          status?: string
+          total_rooms?: number
+          updated_at?: string
+        }
+        Update: {
+          capacity?: number
+          code?: string
+          created_at?: string
+          created_by?: string
+          current_occupancy?: number
+          description?: string | null
+          facilities?: Json | null
+          floors?: number
+          gender?: string
+          id?: string
+          matron_name?: string | null
+          name?: string
+          patron_name?: string | null
+          school_id?: string
+          status?: string
+          total_rooms?: number
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "hostel_blocks_school_id_fkey"
+            columns: ["school_id"]
+            isOneToOne: false
+            referencedRelation: "schools"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      hostel_disciplinary: {
+        Row: {
+          action_taken: string
+          block_name: string
+          created_at: string
+          description: string
+          id: string
+          incident_date: string
+          offence: string
+          offence_type: string
+          reported_by: string
+          resolved_at: string | null
+          resolved_by: string | null
+          school_id: string
+          status: string
+          student_class: string
+          student_id: string | null
+          student_name: string
+        }
+        Insert: {
+          action_taken?: string
+          block_name?: string
+          created_at?: string
+          description?: string
+          id?: string
+          incident_date?: string
+          offence: string
+          offence_type?: string
+          reported_by?: string
+          resolved_at?: string | null
+          resolved_by?: string | null
+          school_id: string
+          status?: string
+          student_class?: string
+          student_id?: string | null
+          student_name: string
+        }
+        Update: {
+          action_taken?: string
+          block_name?: string
+          created_at?: string
+          description?: string
+          id?: string
+          incident_date?: string
+          offence?: string
+          offence_type?: string
+          reported_by?: string
+          resolved_at?: string | null
+          resolved_by?: string | null
+          school_id?: string
+          status?: string
+          student_class?: string
+          student_id?: string | null
+          student_name?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "hostel_disciplinary_school_id_fkey"
+            columns: ["school_id"]
+            isOneToOne: false
+            referencedRelation: "schools"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "hostel_disciplinary_student_id_fkey"
+            columns: ["student_id"]
+            isOneToOne: false
+            referencedRelation: "hostel_students"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      hostel_inventory: {
+        Row: {
+          block_id: string | null
+          category: string
+          condition: string
+          created_at: string
+          id: string
+          item_name: string
+          last_updated: string
+          location: string | null
+          min_quantity: number
+          quantity: number
+          school_id: string
+        }
+        Insert: {
+          block_id?: string | null
+          category?: string
+          condition?: string
+          created_at?: string
+          id?: string
+          item_name: string
+          last_updated?: string
+          location?: string | null
+          min_quantity?: number
+          quantity?: number
+          school_id: string
+        }
+        Update: {
+          block_id?: string | null
+          category?: string
+          condition?: string
+          created_at?: string
+          id?: string
+          item_name?: string
+          last_updated?: string
+          location?: string | null
+          min_quantity?: number
+          quantity?: number
+          school_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "hostel_inventory_block_id_fkey"
+            columns: ["block_id"]
+            isOneToOne: false
+            referencedRelation: "hostel_blocks"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "hostel_inventory_school_id_fkey"
+            columns: ["school_id"]
+            isOneToOne: false
+            referencedRelation: "schools"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      hostel_leave_requests: {
+        Row: {
+          actual_return_date: string | null
+          approved_at: string | null
+          approved_by: string | null
+          block_name: string
+          created_at: string
+          departure_date: string
+          destination: string
+          guardian_phone: string
+          id: string
+          leave_type: string
+          reason: string
+          rejection_reason: string | null
+          return_date: string
+          school_id: string
+          status: string
+          student_class: string
+          student_id: string | null
+          student_name: string
+        }
+        Insert: {
+          actual_return_date?: string | null
+          approved_at?: string | null
+          approved_by?: string | null
+          block_name?: string
+          created_at?: string
+          departure_date?: string
+          destination?: string
+          guardian_phone?: string
+          id?: string
+          leave_type?: string
+          reason?: string
+          rejection_reason?: string | null
+          return_date?: string
+          school_id: string
+          status?: string
+          student_class?: string
+          student_id?: string | null
+          student_name: string
+        }
+        Update: {
+          actual_return_date?: string | null
+          approved_at?: string | null
+          approved_by?: string | null
+          block_name?: string
+          created_at?: string
+          departure_date?: string
+          destination?: string
+          guardian_phone?: string
+          id?: string
+          leave_type?: string
+          reason?: string
+          rejection_reason?: string | null
+          return_date?: string
+          school_id?: string
+          status?: string
+          student_class?: string
+          student_id?: string | null
+          student_name?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "hostel_leave_requests_school_id_fkey"
+            columns: ["school_id"]
+            isOneToOne: false
+            referencedRelation: "schools"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "hostel_leave_requests_student_id_fkey"
+            columns: ["student_id"]
+            isOneToOne: false
+            referencedRelation: "hostel_students"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      hostel_maintenance: {
+        Row: {
+          actual_cost: number | null
+          assigned_to: string | null
+          block_id: string | null
+          block_name: string
+          category: string
+          completed_date: string | null
+          created_at: string
+          description: string
+          estimated_cost: number | null
+          id: string
+          notes: string | null
+          priority: string
+          reported_by: string
+          reported_date: string
+          room_id: string | null
+          room_number: string | null
+          school_id: string
+          status: string
+          title: string
+        }
+        Insert: {
+          actual_cost?: number | null
+          assigned_to?: string | null
+          block_id?: string | null
+          block_name?: string
+          category?: string
+          completed_date?: string | null
+          created_at?: string
+          description?: string
+          estimated_cost?: number | null
+          id?: string
+          notes?: string | null
+          priority?: string
+          reported_by?: string
+          reported_date?: string
+          room_id?: string | null
+          room_number?: string | null
+          school_id: string
+          status?: string
+          title: string
+        }
+        Update: {
+          actual_cost?: number | null
+          assigned_to?: string | null
+          block_id?: string | null
+          block_name?: string
+          category?: string
+          completed_date?: string | null
+          created_at?: string
+          description?: string
+          estimated_cost?: number | null
+          id?: string
+          notes?: string | null
+          priority?: string
+          reported_by?: string
+          reported_date?: string
+          room_id?: string | null
+          room_number?: string | null
+          school_id?: string
+          status?: string
+          title?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "hostel_maintenance_block_id_fkey"
+            columns: ["block_id"]
+            isOneToOne: false
+            referencedRelation: "hostel_blocks"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "hostel_maintenance_room_id_fkey"
+            columns: ["room_id"]
+            isOneToOne: false
+            referencedRelation: "hostel_rooms"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "hostel_maintenance_school_id_fkey"
+            columns: ["school_id"]
+            isOneToOne: false
+            referencedRelation: "schools"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      hostel_roll_calls: {
+        Row: {
+          absentees: Json | null
+          block_id: string | null
+          block_name: string
+          conducted_by: string
+          created_at: string
+          date: string
+          id: string
+          notes: string | null
+          roll_call_type: string
+          school_id: string
+          total_absent: number
+          total_expected: number
+          total_present: number
+        }
+        Insert: {
+          absentees?: Json | null
+          block_id?: string | null
+          block_name?: string
+          conducted_by?: string
+          created_at?: string
+          date?: string
+          id?: string
+          notes?: string | null
+          roll_call_type?: string
+          school_id: string
+          total_absent?: number
+          total_expected?: number
+          total_present?: number
+        }
+        Update: {
+          absentees?: Json | null
+          block_id?: string | null
+          block_name?: string
+          conducted_by?: string
+          created_at?: string
+          date?: string
+          id?: string
+          notes?: string | null
+          roll_call_type?: string
+          school_id?: string
+          total_absent?: number
+          total_expected?: number
+          total_present?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "hostel_roll_calls_block_id_fkey"
+            columns: ["block_id"]
+            isOneToOne: false
+            referencedRelation: "hostel_blocks"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "hostel_roll_calls_school_id_fkey"
+            columns: ["school_id"]
+            isOneToOne: false
+            referencedRelation: "schools"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      hostel_rooms: {
+        Row: {
+          block_id: string
+          capacity: number
+          created_at: string
+          facilities: Json | null
+          fee_per_term: number
+          floor: number
+          id: string
+          occupancy: number
+          room_number: string
+          school_id: string
+          status: string
+          type: string
+          updated_at: string
+        }
+        Insert: {
+          block_id: string
+          capacity?: number
+          created_at?: string
+          facilities?: Json | null
+          fee_per_term?: number
+          floor?: number
+          id?: string
+          occupancy?: number
+          room_number: string
+          school_id: string
+          status?: string
+          type?: string
+          updated_at?: string
+        }
+        Update: {
+          block_id?: string
+          capacity?: number
+          created_at?: string
+          facilities?: Json | null
+          fee_per_term?: number
+          floor?: number
+          id?: string
+          occupancy?: number
+          room_number?: string
+          school_id?: string
+          status?: string
+          type?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "hostel_rooms_block_id_fkey"
+            columns: ["block_id"]
+            isOneToOne: false
+            referencedRelation: "hostel_blocks"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "hostel_rooms_school_id_fkey"
+            columns: ["school_id"]
+            isOneToOne: false
+            referencedRelation: "schools"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      hostel_students: {
+        Row: {
+          academic_session: string
+          amount_paid: number
+          balance: number
+          bed_id: string | null
+          bed_number: string
+          block_id: string | null
+          block_name: string
+          check_in_date: string
+          check_out_date: string | null
+          class: string
+          created_at: string
+          emergency_contact: string
+          fee_amount: number
+          gender: string
+          guardian_name: string
+          guardian_phone: string
+          id: string
+          medical_info: string | null
+          name: string
+          payment_status: string
+          room_id: string | null
+          room_number: string
+          school_id: string
+          status: string
+          student_id_number: string
+          term: string
+          updated_at: string
+        }
+        Insert: {
+          academic_session?: string
+          amount_paid?: number
+          balance?: number
+          bed_id?: string | null
+          bed_number?: string
+          block_id?: string | null
+          block_name?: string
+          check_in_date?: string
+          check_out_date?: string | null
+          class?: string
+          created_at?: string
+          emergency_contact?: string
+          fee_amount?: number
+          gender?: string
+          guardian_name?: string
+          guardian_phone?: string
+          id?: string
+          medical_info?: string | null
+          name: string
+          payment_status?: string
+          room_id?: string | null
+          room_number?: string
+          school_id: string
+          status?: string
+          student_id_number?: string
+          term?: string
+          updated_at?: string
+        }
+        Update: {
+          academic_session?: string
+          amount_paid?: number
+          balance?: number
+          bed_id?: string | null
+          bed_number?: string
+          block_id?: string | null
+          block_name?: string
+          check_in_date?: string
+          check_out_date?: string | null
+          class?: string
+          created_at?: string
+          emergency_contact?: string
+          fee_amount?: number
+          gender?: string
+          guardian_name?: string
+          guardian_phone?: string
+          id?: string
+          medical_info?: string | null
+          name?: string
+          payment_status?: string
+          room_id?: string | null
+          room_number?: string
+          school_id?: string
+          status?: string
+          student_id_number?: string
+          term?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "hostel_students_bed_id_fkey"
+            columns: ["bed_id"]
+            isOneToOne: false
+            referencedRelation: "hostel_beds"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "hostel_students_block_id_fkey"
+            columns: ["block_id"]
+            isOneToOne: false
+            referencedRelation: "hostel_blocks"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "hostel_students_room_id_fkey"
+            columns: ["room_id"]
+            isOneToOne: false
+            referencedRelation: "hostel_rooms"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "hostel_students_school_id_fkey"
+            columns: ["school_id"]
+            isOneToOne: false
+            referencedRelation: "schools"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      hostel_visitor_logs: {
+        Row: {
+          authorized_by: string
+          block_id: string | null
+          block_name: string
+          check_in_time: string
+          check_out_time: string | null
+          created_at: string
+          id: string
+          items_brought: string | null
+          purpose: string
+          relationship: string
+          school_id: string
+          student_id: string | null
+          student_name: string
+          visitor_id_number: string | null
+          visitor_name: string
+          visitor_phone: string
+        }
+        Insert: {
+          authorized_by?: string
+          block_id?: string | null
+          block_name?: string
+          check_in_time?: string
+          check_out_time?: string | null
+          created_at?: string
+          id?: string
+          items_brought?: string | null
+          purpose?: string
+          relationship?: string
+          school_id: string
+          student_id?: string | null
+          student_name: string
+          visitor_id_number?: string | null
+          visitor_name: string
+          visitor_phone?: string
+        }
+        Update: {
+          authorized_by?: string
+          block_id?: string | null
+          block_name?: string
+          check_in_time?: string
+          check_out_time?: string | null
+          created_at?: string
+          id?: string
+          items_brought?: string | null
+          purpose?: string
+          relationship?: string
+          school_id?: string
+          student_id?: string | null
+          student_name?: string
+          visitor_id_number?: string | null
+          visitor_name?: string
+          visitor_phone?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "hostel_visitor_logs_block_id_fkey"
+            columns: ["block_id"]
+            isOneToOne: false
+            referencedRelation: "hostel_blocks"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "hostel_visitor_logs_school_id_fkey"
+            columns: ["school_id"]
+            isOneToOne: false
+            referencedRelation: "schools"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "hostel_visitor_logs_student_id_fkey"
+            columns: ["student_id"]
+            isOneToOne: false
+            referencedRelation: "hostel_students"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       leave_requests: {
         Row: {
           created_at: string

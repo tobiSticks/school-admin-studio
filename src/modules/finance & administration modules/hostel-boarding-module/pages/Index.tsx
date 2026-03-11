@@ -396,7 +396,7 @@ const HostelContent = () => {
                         <div className="flex flex-col gap-1">
                           {req.status === "pending" && (
                             <>
-                              <Button size="sm" className="bg-green-600 hover:bg-green-700 text-white" onClick={() => updateLeaveRequest(req.id, { status: "approved", approvedBy: "Admin", approvedAt: new Date().toISOString() })}>
+                              <Button size="sm" variant="default" onClick={() => updateLeaveRequest(req.id, { status: "approved", approvedBy: "Admin", approvedAt: new Date().toISOString() })}>
                                 <CheckCircle className="h-3 w-3 mr-1" />Approve
                               </Button>
                               <Button size="sm" variant="destructive" onClick={() => updateLeaveRequest(req.id, { status: "rejected", rejectionReason: "Not approved" })}>

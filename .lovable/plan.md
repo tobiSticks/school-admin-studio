@@ -1,69 +1,94 @@
 
 
-## Plan: Add Dynamic LGA Selection Based on State of Origin
+## Rebuild Google Classroom Module
 
-### Problem
-The "Local Government" field on the Enrollment form is currently a plain text input. It needs to be a searchable dropdown that dynamically shows the correct LGAs based on the selected "State of Origin".
+### Current State
 
-### Previous Attempts Failed
-The AI's previous attempts to build this were blocked by content filters, likely because the full 774-LGA dataset in a single file triggered false positives. The fix: **split the data across multiple smaller files** (by geopolitical zone).
+The entire module is **mock-data only** -- fake OAuth, hardcoded courses/students/submissions in `mockData.ts`, localStorage persistence. No database tables, no real Google integration. 7 components, 1 context, 1 mock data file.
 
-### Implementation
+### What Needs to Change
 
-**1. Create LGA data files (split by zone to avoid content filter)**
+Since this app cannot actually connect to Google's OAuth/API from a Lovable frontend (no backend proxy for Google Classroom API), the rebuild will focus on making the module a **database-persisted classroom management system** that mirrors Google Classroom's structure -- courses, coursework, submissions, announcements, materials, students, grades -- all stored in the database with proper RLS, tied to the school context.
 
-Create 7 small data files under `src/modules/administratives/administrative-modules/data/`:
-- `lgas-north-central.ts` -- FCT, Benue, Kogi, Kwara, Nasarawa, Niger, Plateau
-- `lgas-north-east.ts` -- Adamawa, Bauchi, Borno, Gombe, Taraba, Yobe
-- `lgas-north-west.ts` -- Jigawa, Kaduna, Kano, Katsina, Kebbi, Sokoto, Zamfara
-- `lgas-south-east.ts` -- Abia, Anambra, Ebonyi, Enugu, Imo
-- `lgas-south-south.ts` -- Akwa Ibom, Bayelsa, Cross River, Delta, Edo, Rivers
-- `lgas-south-west.ts` -- Ekiti, Lagos, Ogun, Ondo, Osun, Oyo
-- `nigerian-lgas.ts` -- barrel file that merges all zones into one `Record<string, string[]>` export
+### Plan
 
-Each file exports a `Record<string, string[]>` mapping state name to its LGAs.
+#### 1. Database Migration -- 6 Tables
 
-**2. Create `LGACombobox` component**
+**`gc_courses`**: id, school_id, user_id, name, section, description, room, course_state (active/archived), enrollment_code, student_count, teacher_count, created_at, updated_at
 
-New file: `src/modules/administratives/administrative-modules/components/LGACombobox.tsx`
-- Props: `value`, `onChange`, `stateOfOrigin` (the selected state), `id`, `placeholder`
-- When `stateOfOrigin` changes, reset the LGA value and filter options from the data
-- Same UI pattern as `NigerianStateCombobox` (searchable popover + manual entry fallback)
-- If no state is selected, show "Please select a state first"
+**`gc_coursework`**: id, school_id, course_id (FK), title, description, state (published/draft/deleted), work_type (assignment/quiz/question), max_points, due_date, due_time, created_at, updated_at
 
-**3. Add `lga` field type to form config**
+**`gc_announcements`**: id, school_id, course_id (FK), text, state (published/draft/deleted), creator_user_id, created_at, updated_at
 
-In `form-config.ts`:
-- Add `'lga'` to the `FieldType` union
-- Change the LGA field's type from `'text'` to `'lga'`
+**`gc_materials`**: id, school_id, course_id (FK), title, description, material_type (file/link/video), material_url, state (published/draft/deleted), created_at, updated_at
 
-**4. Update `DynamicField` in `EnrollmentForm.tsx`**
+**`gc_students`**: id, school_id, course_id (FK), student_name, student_email, created_at
 
-- Pass `formData` into `DynamicField` so it can read `formData.stateOfOrigin`
-- Add a `case 'lga'` that renders `<LGACombobox stateOfOrigin={formData.stateOfOrigin} />`
-- When `stateOfOrigin` changes, auto-clear the LGA value
+**`gc_submissions`**: id, school_id, course_id (FK), coursework_id (FK), student_id (FK), state (new/turned_in/returned/graded), is_late, assigned_grade, feedback, submitted_at, graded_at, created_at, updated_at
 
-**5. Update `FormBuilderSettings.tsx`**
+RLS: All tables use `user_belongs_to_school()` for SELECT and `is_school_admin()` for mutations. Enable realtime on `gc_submissions`.
 
-- Add `'lga'` to the field type options dropdown
+#### 2. Database Hook: `useGoogleClassroomDB.ts`
 
-**6. Fix the `useNetworkStrength.ts` error**
+- Fetch all classroom data for current school
+- Full CRUD for courses, coursework, announcements, materials, students, submissions
+- Auto-generate enrollment codes
+- Grade submission with feedback
+- Bulk grade support
+- Statistics computation from DB data
 
-The `QuotaExceededError` is still present -- the previous fix wasn't applied. Will chunk the `getRandomValues` call to stay under the 65,536-byte limit.
+#### 3. Redesigned UI -- 6 Tabs on Main Page
 
-### Files to Create/Edit
-| File | Action |
-|------|--------|
-| `data/lgas-north-central.ts` | Create |
-| `data/lgas-north-east.ts` | Create |
-| `data/lgas-north-west.ts` | Create |
-| `data/lgas-south-east.ts` | Create |
-| `data/lgas-south-south.ts` | Create |
-| `data/lgas-south-west.ts` | Create |
-| `data/nigerian-lgas.ts` | Create (barrel) |
-| `components/LGACombobox.tsx` | Create |
-| `types/form-config.ts` | Edit (add `lga` type, change field config) |
-| `pages/EnrollmentForm.tsx` | Edit (wire `formData` into DynamicField, add `lga` case) |
-| `FormBuilderSettings.tsx` | Edit (add `lga` option) |
-| `hooks/useNetworkStrength.ts` | Edit (fix QuotaExceededError) |
+Replace the current 2-tab layout (Classes + Sync) with a richer dashboard:
+
+**Dashboard Tab**: Overview cards (total courses, students, pending submissions, recent activity feed)
+
+**Classes Tab**: Existing class list + create/archive, wired to DB. Click into CourseDetail.
+
+**Assignments Tab**: Cross-course view of all coursework. Filter by course, status, due date. Quick-create.
+
+**Submissions Tab**: Cross-course view of all submissions. Filter by course, student, grading status. Bulk grade. Download grades as Excel.
+
+**Announcements Tab**: Cross-course announcements timeline. Post to specific or all courses.
+
+**Reports Tab**: Grade distribution charts (recharts), course-level analytics, submission rates, export to Excel.
+
+#### 4. Enhanced CourseDetail
+
+- Add Grades sub-tab showing grade book grid per assignment
+- Add bulk student invite (paste emails)
+- Add topic management
+- Delete course option
+
+#### 5. Grade Export
+
+Using `xlsx`: export grade book per course or across all courses as Excel spreadsheet.
+
+#### 6. Remove Mock Data
+
+Delete `data/mockData.ts`. Remove localStorage persistence. Context delegates entirely to `useGoogleClassroomDB`.
+
+### Files to Create
+- Database migration SQL (6 tables + RLS + realtime)
+- `hooks/useGoogleClassroomDB.ts`
+- `components/DashboardOverview.tsx`
+- `components/SubmissionsManager.tsx`
+- `components/ReportsView.tsx`
+- `components/GradeBookView.tsx`
+- `components/StudentInviteDialog.tsx`
+
+### Files to Modify
+- `contexts/GoogleClassroomContext.tsx` -- Gut mock data, delegate to DB hook
+- `pages/Index.tsx` -- 6-tab layout with dashboard
+- `components/ClassList.tsx` -- Wire to DB
+- `components/CourseDetail.tsx` -- Add grades tab, delete course, student invite
+- `components/CourseworkManager.tsx` -- Wire to DB, add due date picker
+- `components/AnnouncementManager.tsx` -- Wire to DB
+- `components/MaterialsManager.tsx` -- Wire to DB
+- `components/GoogleAuth.tsx` -- Replace fake OAuth with school connection status display
+- `components/SyncManager.tsx` -- Remove or repurpose as Reports tab
+- `types/index.ts` -- Simplify types to match DB schema
+
+### Files to Delete
+- `data/mockData.ts`
 

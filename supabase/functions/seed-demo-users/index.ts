@@ -21,18 +21,18 @@ type PortalRole =
 
 // Demo users configuration
 const demoUsers: Array<{ email: string; password: string; fullName: string; portalRole: PortalRole }> = [
-  { email: 'parent@demo.com', password: 'parent123', fullName: 'Demo Parent', portalRole: 'parent' },
-  { email: 'student@demo.com', password: 'student123', fullName: 'Demo Student', portalRole: 'student' },
-  { email: 'teacher@demo.com', password: 'teacher123', fullName: 'Demo Teacher', portalRole: 'teacher' },
-  { email: 'librarian@demo.com', password: 'librarian123', fullName: 'Demo Librarian', portalRole: 'librarian' },
-  { email: 'bursar@demo.com', password: 'bursar123', fullName: 'Demo Bursar', portalRole: 'bursar' },
-  { email: 'accountant@demo.com', password: 'accountant123', fullName: 'Demo Accountant', portalRole: 'accountant' },
-  { email: 'hod@demo.com', password: 'hod123456', fullName: 'Demo HOD', portalRole: 'hod' },
-  { email: 'principal@demo.com', password: 'principal123', fullName: 'Demo Principal', portalRole: 'principal' },
-  { email: 'viceprincipal@demo.com', password: 'viceprincipal123', fullName: 'Demo Vice Principal', portalRole: 'vice_principal' },
-  { email: 'admin@demo.com', password: 'admin123', fullName: 'Demo Admin', portalRole: 'admin' },
-  { email: 'hr@demo.com', password: 'hr123456', fullName: 'Demo HR', portalRole: 'hr' },
-  { email: 'examofficer@demo.com', password: 'examofficer123', fullName: 'Demo Exam Officer', portalRole: 'examination_officer' },
+  { email: 'parent@demo.com', password: 'PW3450dgT@#', fullName: 'Demo Parent', portalRole: 'parent' },
+  { email: 'student@demo.com', password: 'PW3450dgT@#', fullName: 'Demo Student', portalRole: 'student' },
+  { email: 'teacher@demo.com', password: 'PW3450dgT@#', fullName: 'Demo Teacher', portalRole: 'teacher' },
+  { email: 'librarian@demo.com', password: 'PW3450dgT@#', fullName: 'Demo Librarian', portalRole: 'librarian' },
+  { email: 'bursar@demo.com', password: 'PW3450dgT@#', fullName: 'Demo Bursar', portalRole: 'bursar' },
+  { email: 'accountant@demo.com', password: 'PW3450dgT@#', fullName: 'Demo Accountant', portalRole: 'accountant' },
+  { email: 'hod@demo.com', password: 'PW3450dgT@#', fullName: 'Demo HOD', portalRole: 'hod' },
+  { email: 'principal@demo.com', password: 'PW3450dgT@#', fullName: 'Demo Principal', portalRole: 'principal' },
+  { email: 'viceprincipal@demo.com', password: 'PW3450dgT@#', fullName: 'Demo Vice Principal', portalRole: 'vice_principal' },
+  { email: 'admin@demo.com', password: 'PW3450dgT@#', fullName: 'Demo Admin', portalRole: 'admin' },
+  { email: 'hr@demo.com', password: 'PW3450dgT@#', fullName: 'Demo HR', portalRole: 'hr' },
+  { email: 'examofficer@demo.com', password: 'PW3450dgT@#', fullName: 'Demo Exam Officer', portalRole: 'examination_officer' },
 ];
 
 Deno.serve(async (req) => {

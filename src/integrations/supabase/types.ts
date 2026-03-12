@@ -1322,6 +1322,352 @@ export type Database = {
           },
         ]
       }
+      gc_announcements: {
+        Row: {
+          course_id: string
+          created_at: string
+          creator_name: string
+          creator_user_id: string
+          id: string
+          school_id: string
+          state: string
+          text: string
+          updated_at: string
+        }
+        Insert: {
+          course_id: string
+          created_at?: string
+          creator_name?: string
+          creator_user_id: string
+          id?: string
+          school_id: string
+          state?: string
+          text?: string
+          updated_at?: string
+        }
+        Update: {
+          course_id?: string
+          created_at?: string
+          creator_name?: string
+          creator_user_id?: string
+          id?: string
+          school_id?: string
+          state?: string
+          text?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "gc_announcements_course_id_fkey"
+            columns: ["course_id"]
+            isOneToOne: false
+            referencedRelation: "gc_courses"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "gc_announcements_school_id_fkey"
+            columns: ["school_id"]
+            isOneToOne: false
+            referencedRelation: "schools"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      gc_courses: {
+        Row: {
+          course_state: string
+          created_at: string
+          created_by: string
+          description: string | null
+          enrollment_code: string | null
+          id: string
+          name: string
+          room: string | null
+          school_id: string
+          section: string | null
+          student_count: number
+          teacher_count: number
+          updated_at: string
+        }
+        Insert: {
+          course_state?: string
+          created_at?: string
+          created_by: string
+          description?: string | null
+          enrollment_code?: string | null
+          id?: string
+          name: string
+          room?: string | null
+          school_id: string
+          section?: string | null
+          student_count?: number
+          teacher_count?: number
+          updated_at?: string
+        }
+        Update: {
+          course_state?: string
+          created_at?: string
+          created_by?: string
+          description?: string | null
+          enrollment_code?: string | null
+          id?: string
+          name?: string
+          room?: string | null
+          school_id?: string
+          section?: string | null
+          student_count?: number
+          teacher_count?: number
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "gc_courses_school_id_fkey"
+            columns: ["school_id"]
+            isOneToOne: false
+            referencedRelation: "schools"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      gc_coursework: {
+        Row: {
+          course_id: string
+          created_at: string
+          created_by: string
+          description: string | null
+          due_date: string | null
+          due_time: string | null
+          id: string
+          max_points: number | null
+          school_id: string
+          state: string
+          title: string
+          updated_at: string
+          work_type: string
+        }
+        Insert: {
+          course_id: string
+          created_at?: string
+          created_by: string
+          description?: string | null
+          due_date?: string | null
+          due_time?: string | null
+          id?: string
+          max_points?: number | null
+          school_id: string
+          state?: string
+          title: string
+          updated_at?: string
+          work_type?: string
+        }
+        Update: {
+          course_id?: string
+          created_at?: string
+          created_by?: string
+          description?: string | null
+          due_date?: string | null
+          due_time?: string | null
+          id?: string
+          max_points?: number | null
+          school_id?: string
+          state?: string
+          title?: string
+          updated_at?: string
+          work_type?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "gc_coursework_course_id_fkey"
+            columns: ["course_id"]
+            isOneToOne: false
+            referencedRelation: "gc_courses"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "gc_coursework_school_id_fkey"
+            columns: ["school_id"]
+            isOneToOne: false
+            referencedRelation: "schools"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      gc_materials: {
+        Row: {
+          course_id: string
+          created_at: string
+          created_by: string
+          description: string | null
+          id: string
+          material_type: string
+          material_url: string | null
+          school_id: string
+          state: string
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          course_id: string
+          created_at?: string
+          created_by: string
+          description?: string | null
+          id?: string
+          material_type?: string
+          material_url?: string | null
+          school_id: string
+          state?: string
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          course_id?: string
+          created_at?: string
+          created_by?: string
+          description?: string | null
+          id?: string
+          material_type?: string
+          material_url?: string | null
+          school_id?: string
+          state?: string
+          title?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "gc_materials_course_id_fkey"
+            columns: ["course_id"]
+            isOneToOne: false
+            referencedRelation: "gc_courses"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "gc_materials_school_id_fkey"
+            columns: ["school_id"]
+            isOneToOne: false
+            referencedRelation: "schools"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      gc_students: {
+        Row: {
+          course_id: string
+          created_at: string
+          id: string
+          school_id: string
+          student_email: string | null
+          student_name: string
+        }
+        Insert: {
+          course_id: string
+          created_at?: string
+          id?: string
+          school_id: string
+          student_email?: string | null
+          student_name: string
+        }
+        Update: {
+          course_id?: string
+          created_at?: string
+          id?: string
+          school_id?: string
+          student_email?: string | null
+          student_name?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "gc_students_course_id_fkey"
+            columns: ["course_id"]
+            isOneToOne: false
+            referencedRelation: "gc_courses"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "gc_students_school_id_fkey"
+            columns: ["school_id"]
+            isOneToOne: false
+            referencedRelation: "schools"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      gc_submissions: {
+        Row: {
+          assigned_grade: number | null
+          course_id: string
+          coursework_id: string
+          created_at: string
+          feedback: string | null
+          graded_at: string | null
+          id: string
+          is_late: boolean
+          school_id: string
+          state: string
+          student_id: string
+          submitted_at: string | null
+          updated_at: string
+        }
+        Insert: {
+          assigned_grade?: number | null
+          course_id: string
+          coursework_id: string
+          created_at?: string
+          feedback?: string | null
+          graded_at?: string | null
+          id?: string
+          is_late?: boolean
+          school_id: string
+          state?: string
+          student_id: string
+          submitted_at?: string | null
+          updated_at?: string
+        }
+        Update: {
+          assigned_grade?: number | null
+          course_id?: string
+          coursework_id?: string
+          created_at?: string
+          feedback?: string | null
+          graded_at?: string | null
+          id?: string
+          is_late?: boolean
+          school_id?: string
+          state?: string
+          student_id?: string
+          submitted_at?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "gc_submissions_course_id_fkey"
+            columns: ["course_id"]
+            isOneToOne: false
+            referencedRelation: "gc_courses"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "gc_submissions_coursework_id_fkey"
+            columns: ["coursework_id"]
+            isOneToOne: false
+            referencedRelation: "gc_coursework"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "gc_submissions_school_id_fkey"
+            columns: ["school_id"]
+            isOneToOne: false
+            referencedRelation: "schools"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "gc_submissions_student_id_fkey"
+            columns: ["student_id"]
+            isOneToOne: false
+            referencedRelation: "gc_students"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       holidays: {
         Row: {
           created_at: string

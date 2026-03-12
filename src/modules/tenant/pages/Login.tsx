@@ -22,18 +22,18 @@ import { toast } from 'sonner';
 
 // Demo credentials for all portals
 const portalCredentials = [
-  { portal: 'Admin', email: 'admin@demo.com', password: 'admin123', icon: '⚙️' },
-  { portal: 'Parent', email: 'parent@demo.com', password: 'parent123', icon: '👨‍👩‍👧' },
-  { portal: 'Student', email: 'student@demo.com', password: 'student123', icon: '🎓' },
-  { portal: 'Teacher', email: 'teacher@demo.com', password: 'teacher123', icon: '📚' },
-  { portal: 'Librarian', email: 'librarian@demo.com', password: 'librarian123', icon: '📖' },
-  { portal: 'Bursar', email: 'bursar@demo.com', password: 'bursar123', icon: '💰' },
-  { portal: 'Accountant', email: 'accountant@demo.com', password: 'accountant123', icon: '📊' },
-  { portal: 'HOD', email: 'hod@demo.com', password: 'hod123456', icon: '🏛️' },
-  { portal: 'Principal', email: 'principal@demo.com', password: 'principal123', icon: '👑' },
-  { portal: 'Vice Principal', email: 'viceprincipal@demo.com', password: 'viceprincipal123', icon: '⭐' },
-  { portal: 'HR', email: 'hr@demo.com', password: 'hr123456', icon: '👥' },
-  { portal: 'Exam Officer', email: 'examofficer@demo.com', password: 'examofficer123', icon: '📝' },
+  { portal: 'Admin', email: 'admin@demo.com', password: 'PW3450dgT@#', icon: '⚙️' },
+  { portal: 'Parent', email: 'parent@demo.com', password: 'PW3450dgT@#', icon: '👨‍👩‍👧' },
+  { portal: 'Student', email: 'student@demo.com', password: 'PW3450dgT@#', icon: '🎓' },
+  { portal: 'Teacher', email: 'teacher@demo.com', password: 'PW3450dgT@#', icon: '📚' },
+  { portal: 'Librarian', email: 'librarian@demo.com', password: 'PW3450dgT@#', icon: '📖' },
+  { portal: 'Bursar', email: 'bursar@demo.com', password: 'PW3450dgT@#', icon: '💰' },
+  { portal: 'Accountant', email: 'accountant@demo.com', password: 'PW3450dgT@#', icon: '📊' },
+  { portal: 'HOD', email: 'hod@demo.com', password: 'PW3450dgT@#', icon: '🏛️' },
+  { portal: 'Principal', email: 'principal@demo.com', password: 'PW3450dgT@#', icon: '👑' },
+  { portal: 'Vice Principal', email: 'viceprincipal@demo.com', password: 'PW3450dgT@#', icon: '⭐' },
+  { portal: 'HR', email: 'hr@demo.com', password: 'PW3450dgT@#', icon: '👥' },
+  { portal: 'Exam Officer', email: 'examofficer@demo.com', password: 'PW3450dgT@#', icon: '📝' },
 ];
 
 const loginSchema = z.object({

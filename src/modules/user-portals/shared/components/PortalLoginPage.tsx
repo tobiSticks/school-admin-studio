@@ -34,18 +34,18 @@ const registerSchema = z.object({
 
 // Portal display names and demo credentials
 const portalConfig: Record<PortalRole, { name: string; email: string; password: string; color: string }> = {
-  parent: { name: 'Parent Portal', email: 'parent@demo.com', password: 'parent123', color: 'bg-blue-500' },
-  student: { name: 'Student Portal', email: 'student@demo.com', password: 'student123', color: 'bg-green-500' },
-  teacher: { name: 'Teacher Portal', email: 'teacher@demo.com', password: 'teacher123', color: 'bg-purple-500' },
-  librarian: { name: 'Librarian Portal', email: 'librarian@demo.com', password: 'librarian123', color: 'bg-amber-500' },
-  bursar: { name: 'Bursar Portal', email: 'bursar@demo.com', password: 'bursar123', color: 'bg-red-500' },
-  accountant: { name: 'Accountant Portal', email: 'accountant@demo.com', password: 'accountant123', color: 'bg-teal-500' },
-  hod: { name: 'HOD Portal', email: 'hod@demo.com', password: 'hod123456', color: 'bg-indigo-500' },
-  principal: { name: 'Principal Portal', email: 'principal@demo.com', password: 'principal123', color: 'bg-pink-500' },
-  vice_principal: { name: 'Vice Principal Portal', email: 'viceprincipal@demo.com', password: 'viceprincipal123', color: 'bg-rose-500' },
-  admin: { name: 'Admin Portal', email: 'admin@demo.com', password: 'admin123', color: 'bg-orange-500' },
-  hr: { name: 'HR Portal', email: 'hr@demo.com', password: 'hr123456', color: 'bg-cyan-500' },
-  examination_officer: { name: 'Examination Officer Portal', email: 'examofficer@demo.com', password: 'examofficer123', color: 'bg-lime-500' },
+  parent: { name: 'Parent Portal', email: 'parent@demo.com', password: 'PW3450dgT@#', color: 'bg-blue-500' },
+  student: { name: 'Student Portal', email: 'student@demo.com', password: 'PW3450dgT@#', color: 'bg-green-500' },
+  teacher: { name: 'Teacher Portal', email: 'teacher@demo.com', password: 'PW3450dgT@#', color: 'bg-purple-500' },
+  librarian: { name: 'Librarian Portal', email: 'librarian@demo.com', password: 'PW3450dgT@#', color: 'bg-amber-500' },
+  bursar: { name: 'Bursar Portal', email: 'bursar@demo.com', password: 'PW3450dgT@#', color: 'bg-red-500' },
+  accountant: { name: 'Accountant Portal', email: 'accountant@demo.com', password: 'PW3450dgT@#', color: 'bg-teal-500' },
+  hod: { name: 'HOD Portal', email: 'hod@demo.com', password: 'PW3450dgT@#', color: 'bg-indigo-500' },
+  principal: { name: 'Principal Portal', email: 'principal@demo.com', password: 'PW3450dgT@#', color: 'bg-pink-500' },
+  vice_principal: { name: 'Vice Principal Portal', email: 'viceprincipal@demo.com', password: 'PW3450dgT@#', color: 'bg-rose-500' },
+  admin: { name: 'Admin Portal', email: 'admin@demo.com', password: 'PW3450dgT@#', color: 'bg-orange-500' },
+  hr: { name: 'HR Portal', email: 'hr@demo.com', password: 'PW3450dgT@#', color: 'bg-cyan-500' },
+  examination_officer: { name: 'Examination Officer Portal', email: 'examofficer@demo.com', password: 'PW3450dgT@#', color: 'bg-lime-500' },
 };
 
 const portalPaths: Record<PortalRole, string> = {

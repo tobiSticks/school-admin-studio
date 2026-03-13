@@ -422,6 +422,386 @@ export type Database = {
           },
         ]
       }
+      alumni_announcements: {
+        Row: {
+          author: string
+          content: string
+          created_at: string
+          date: string
+          id: string
+          priority: string
+          recipients: string
+          school_id: string
+          target_class_set: string | null
+          title: string
+        }
+        Insert: {
+          author?: string
+          content?: string
+          created_at?: string
+          date?: string
+          id?: string
+          priority?: string
+          recipients?: string
+          school_id: string
+          target_class_set?: string | null
+          title: string
+        }
+        Update: {
+          author?: string
+          content?: string
+          created_at?: string
+          date?: string
+          id?: string
+          priority?: string
+          recipients?: string
+          school_id?: string
+          target_class_set?: string | null
+          title?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "alumni_announcements_school_id_fkey"
+            columns: ["school_id"]
+            isOneToOne: false
+            referencedRelation: "schools"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      alumni_class_sets: {
+        Row: {
+          class_rep_name: string | null
+          class_rep_phone: string | null
+          created_at: string
+          id: string
+          member_count: number
+          motto: string | null
+          name: string
+          school_id: string
+          updated_at: string
+          year: string
+        }
+        Insert: {
+          class_rep_name?: string | null
+          class_rep_phone?: string | null
+          created_at?: string
+          id?: string
+          member_count?: number
+          motto?: string | null
+          name: string
+          school_id: string
+          updated_at?: string
+          year: string
+        }
+        Update: {
+          class_rep_name?: string | null
+          class_rep_phone?: string | null
+          created_at?: string
+          id?: string
+          member_count?: number
+          motto?: string | null
+          name?: string
+          school_id?: string
+          updated_at?: string
+          year?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "alumni_class_sets_school_id_fkey"
+            columns: ["school_id"]
+            isOneToOne: false
+            referencedRelation: "schools"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      alumni_donations: {
+        Row: {
+          category: string
+          created_at: string
+          current_amount: number
+          deadline: string | null
+          description: string
+          id: string
+          project_name: string
+          school_id: string
+          status: string
+          target_amount: number
+          updated_at: string
+        }
+        Insert: {
+          category?: string
+          created_at?: string
+          current_amount?: number
+          deadline?: string | null
+          description?: string
+          id?: string
+          project_name: string
+          school_id: string
+          status?: string
+          target_amount?: number
+          updated_at?: string
+        }
+        Update: {
+          category?: string
+          created_at?: string
+          current_amount?: number
+          deadline?: string | null
+          description?: string
+          id?: string
+          project_name?: string
+          school_id?: string
+          status?: string
+          target_amount?: number
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "alumni_donations_school_id_fkey"
+            columns: ["school_id"]
+            isOneToOne: false
+            referencedRelation: "schools"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      alumni_event_attendees: {
+        Row: {
+          alumni_id: string
+          checked_in: boolean
+          created_at: string
+          event_id: string
+          id: string
+          rsvp_status: string
+          school_id: string
+        }
+        Insert: {
+          alumni_id: string
+          checked_in?: boolean
+          created_at?: string
+          event_id: string
+          id?: string
+          rsvp_status?: string
+          school_id: string
+        }
+        Update: {
+          alumni_id?: string
+          checked_in?: boolean
+          created_at?: string
+          event_id?: string
+          id?: string
+          rsvp_status?: string
+          school_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "alumni_event_attendees_alumni_id_fkey"
+            columns: ["alumni_id"]
+            isOneToOne: false
+            referencedRelation: "alumni_members"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "alumni_event_attendees_event_id_fkey"
+            columns: ["event_id"]
+            isOneToOne: false
+            referencedRelation: "alumni_events"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "alumni_event_attendees_school_id_fkey"
+            columns: ["school_id"]
+            isOneToOne: false
+            referencedRelation: "schools"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      alumni_events: {
+        Row: {
+          attendee_count: number
+          budget: number | null
+          created_at: string
+          date: string
+          description: string
+          end_date: string | null
+          event_type: string
+          id: string
+          location: string
+          organizer: string
+          school_id: string
+          status: string
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          attendee_count?: number
+          budget?: number | null
+          created_at?: string
+          date?: string
+          description?: string
+          end_date?: string | null
+          event_type?: string
+          id?: string
+          location?: string
+          organizer?: string
+          school_id: string
+          status?: string
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          attendee_count?: number
+          budget?: number | null
+          created_at?: string
+          date?: string
+          description?: string
+          end_date?: string | null
+          event_type?: string
+          id?: string
+          location?: string
+          organizer?: string
+          school_id?: string
+          status?: string
+          title?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "alumni_events_school_id_fkey"
+            columns: ["school_id"]
+            isOneToOne: false
+            referencedRelation: "schools"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      alumni_members: {
+        Row: {
+          bio: string | null
+          class_set: string
+          company: string | null
+          created_at: string
+          date_added: string
+          email: string
+          gender: string
+          id: string
+          location_city: string | null
+          location_state: string | null
+          name: string
+          occupation: string | null
+          phone: string
+          photo_url: string | null
+          school_id: string
+          status: string
+          updated_at: string
+          year_of_graduation: number
+        }
+        Insert: {
+          bio?: string | null
+          class_set?: string
+          company?: string | null
+          created_at?: string
+          date_added?: string
+          email?: string
+          gender?: string
+          id?: string
+          location_city?: string | null
+          location_state?: string | null
+          name: string
+          occupation?: string | null
+          phone?: string
+          photo_url?: string | null
+          school_id: string
+          status?: string
+          updated_at?: string
+          year_of_graduation: number
+        }
+        Update: {
+          bio?: string | null
+          class_set?: string
+          company?: string | null
+          created_at?: string
+          date_added?: string
+          email?: string
+          gender?: string
+          id?: string
+          location_city?: string | null
+          location_state?: string | null
+          name?: string
+          occupation?: string | null
+          phone?: string
+          photo_url?: string | null
+          school_id?: string
+          status?: string
+          updated_at?: string
+          year_of_graduation?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "alumni_members_school_id_fkey"
+            columns: ["school_id"]
+            isOneToOne: false
+            referencedRelation: "schools"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      alumni_pledges: {
+        Row: {
+          alumni_id: string | null
+          alumni_name: string
+          amount: number
+          created_at: string
+          date: string
+          donation_id: string
+          id: string
+          payment_reference: string | null
+          payment_status: string
+          school_id: string
+        }
+        Insert: {
+          alumni_id?: string | null
+          alumni_name?: string
+          amount?: number
+          created_at?: string
+          date?: string
+          donation_id: string
+          id?: string
+          payment_reference?: string | null
+          payment_status?: string
+          school_id: string
+        }
+        Update: {
+          alumni_id?: string | null
+          alumni_name?: string
+          amount?: number
+          created_at?: string
+          date?: string
+          donation_id?: string
+          id?: string
+          payment_reference?: string | null
+          payment_status?: string
+          school_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "alumni_pledges_donation_id_fkey"
+            columns: ["donation_id"]
+            isOneToOne: false
+            referencedRelation: "alumni_donations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "alumni_pledges_school_id_fkey"
+            columns: ["school_id"]
+            isOneToOne: false
+            referencedRelation: "schools"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       assignment_questions: {
         Row: {
           assignment_id: string

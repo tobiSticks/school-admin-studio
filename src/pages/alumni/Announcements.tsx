@@ -5,58 +5,42 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select';
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Badge } from '@/components/ui/badge';
-import { Plus, Megaphone, Trash2 } from 'lucide-react';
-import { Announcement } from '@/types/alumni';
-import { toast } from 'sonner';
+import { Plus, Megaphone, Trash2, AlertTriangle, AlertCircle } from 'lucide-react';
+import { Skeleton } from '@/components/ui/skeleton';
+
+const PRIORITY_CONFIG: Record<string, { variant: 'default' | 'destructive' | 'secondary' | 'outline'; icon?: any }> = {
+  normal: { variant: 'outline' },
+  important: { variant: 'default', icon: AlertCircle },
+  urgent: { variant: 'destructive', icon: AlertTriangle },
+};
 
 export const AnnouncementsPage = () => {
-  const { announcements, addAnnouncement, deleteAnnouncement, currentUser, hasPermission } =
-    useAlumni();
+  const { announcements, addAnnouncement, deleteAnnouncement, classSets, isLoading, schoolId } = useAlumni();
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [formData, setFormData] = useState({
-    title: '',
-    content: '',
-    recipients: 'all' as 'all' | 'alumni' | 'staff',
+    title: '', content: '', recipients: 'all', target_class_set: '', priority: 'normal',
   });
 
-  const canManage = hasPermission('announcements');
-
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    const newAnnouncement: Announcement = {
-      id: `an${Date.now()}`,
-      title: formData.title,
-      content: formData.content,
-      author: currentUser.name,
+    await addAnnouncement({
+      ...formData,
+      author: 'Admin',
       date: new Date().toISOString().split('T')[0],
-      recipients: formData.recipients,
-    };
-    addAnnouncement(newAnnouncement);
-    toast.success('Announcement published successfully');
+      school_id: schoolId!,
+    } as any);
     setIsDialogOpen(false);
-    setFormData({ title: '', content: '', recipients: 'all' });
+    setFormData({ title: '', content: '', recipients: 'all', target_class_set: '', priority: 'normal' });
   };
 
-  const handleDelete = (id: string) => {
-    if (confirm('Are you sure you want to delete this announcement?')) {
-      deleteAnnouncement(id);
-      toast.success('Announcement deleted successfully');
-    }
+  const handleDelete = async (id: string) => {
+    if (confirm('Delete this announcement?')) await deleteAnnouncement(id);
   };
+
+  if (isLoading) return <div className="space-y-6"><Skeleton className="h-10 w-64" />{[1,2].map(i => <Skeleton key={i} className="h-32" />)}</div>;
 
   return (
     <div className="space-y-6">
@@ -65,117 +49,102 @@ export const AnnouncementsPage = () => {
           <h1 className="text-3xl font-bold">Announcements</h1>
           <p className="text-muted-foreground mt-2">Broadcast messages to alumni and staff</p>
         </div>
-        {canManage && (
-          <Button onClick={() => setIsDialogOpen(true)}>
-            <Plus className="h-4 w-4 mr-2" />
-            New Announcement
-          </Button>
-        )}
+        <Button onClick={() => setIsDialogOpen(true)}>
+          <Plus className="h-4 w-4 mr-2" />New Announcement
+        </Button>
       </div>
 
       <div className="space-y-4">
-        {announcements.map((announcement) => (
-          <Card key={announcement.id}>
-            <CardHeader>
-              <CardTitle className="flex items-center justify-between">
-                <div className="flex items-center gap-2">
-                  <Megaphone className="h-5 w-5" />
-                  <span>{announcement.title}</span>
-                </div>
-                <Badge variant="outline">
-                  {announcement.recipients === 'all'
-                    ? 'Everyone'
-                    : announcement.recipients === 'alumni'
-                    ? 'Alumni'
-                    : 'Staff'}
-                </Badge>
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <p className="text-muted-foreground whitespace-pre-wrap">
-                {announcement.content}
-              </p>
-              <div className="flex items-center justify-between mt-4 pt-4 border-t">
-                <div className="text-sm text-muted-foreground">
-                  <span>By {announcement.author}</span>
-                  <span className="mx-2">•</span>
-                  <span>{new Date(announcement.date).toLocaleDateString()}</span>
-                </div>
-                {canManage && (
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    onClick={() => handleDelete(announcement.id)}
-                  >
+        {announcements.map(announcement => {
+          const priorityCfg = PRIORITY_CONFIG[announcement.priority] || PRIORITY_CONFIG.normal;
+          const PriorityIcon = priorityCfg.icon;
+          return (
+            <Card key={announcement.id} className={announcement.priority === 'urgent' ? 'border-destructive' : announcement.priority === 'important' ? 'border-primary' : ''}>
+              <CardHeader>
+                <CardTitle className="flex items-center justify-between">
+                  <div className="flex items-center gap-2">
+                    {PriorityIcon && <PriorityIcon className="h-5 w-5" />}
+                    <Megaphone className="h-5 w-5" />
+                    <span>{announcement.title}</span>
+                  </div>
+                  <div className="flex gap-2">
+                    <Badge variant={priorityCfg.variant}>{announcement.priority}</Badge>
+                    <Badge variant="outline">
+                      {announcement.recipients === 'all' ? 'Everyone' : announcement.recipients === 'alumni' ? 'Alumni' : announcement.recipients === 'class_set' ? announcement.target_class_set : 'Staff'}
+                    </Badge>
+                  </div>
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <p className="text-muted-foreground whitespace-pre-wrap">{announcement.content}</p>
+                <div className="flex items-center justify-between mt-4 pt-4 border-t">
+                  <div className="text-sm text-muted-foreground">
+                    <span>By {announcement.author}</span>
+                    <span className="mx-2">•</span>
+                    <span>{new Date(announcement.date).toLocaleDateString()}</span>
+                  </div>
+                  <Button variant="ghost" size="sm" onClick={() => handleDelete(announcement.id)}>
                     <Trash2 className="h-4 w-4" />
                   </Button>
-                )}
-              </div>
-            </CardContent>
-          </Card>
-        ))}
+                </div>
+              </CardContent>
+            </Card>
+          );
+        })}
       </div>
 
-      {announcements.length === 0 && (
-        <div className="text-center py-12">
-          <p className="text-muted-foreground">No announcements yet</p>
-        </div>
-      )}
+      {announcements.length === 0 && <div className="text-center py-12"><p className="text-muted-foreground">No announcements yet</p></div>}
 
       <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
         <DialogContent>
-          <DialogHeader>
-            <DialogTitle>Create Announcement</DialogTitle>
-          </DialogHeader>
+          <DialogHeader><DialogTitle>Create Announcement</DialogTitle></DialogHeader>
           <form onSubmit={handleSubmit} className="space-y-4">
             <div className="space-y-2">
-              <Label htmlFor="title">Title *</Label>
-              <Input
-                id="title"
-                value={formData.title}
-                onChange={(e) => setFormData({ ...formData, title: e.target.value })}
-                required
-              />
+              <Label>Title *</Label>
+              <Input value={formData.title} onChange={e => setFormData({ ...formData, title: e.target.value })} required />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="content">Content *</Label>
-              <Textarea
-                id="content"
-                value={formData.content}
-                onChange={(e) => setFormData({ ...formData, content: e.target.value })}
-                rows={5}
-                required
-              />
+              <Label>Content *</Label>
+              <Textarea value={formData.content} onChange={e => setFormData({ ...formData, content: e.target.value })} rows={5} required />
             </div>
-            <div className="space-y-2">
-              <Label htmlFor="recipients">Recipients *</Label>
-              <Select
-                value={formData.recipients}
-                onValueChange={(value: 'all' | 'alumni' | 'staff') =>
-                  setFormData({ ...formData, recipients: value })
-                }
-              >
-                <SelectTrigger>
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="all">Everyone</SelectItem>
-                  <SelectItem value="alumni">Alumni Only</SelectItem>
-                  <SelectItem value="staff">Staff Only</SelectItem>
-                </SelectContent>
-              </Select>
+            <div className="grid grid-cols-2 gap-4">
+              <div className="space-y-2">
+                <Label>Recipients *</Label>
+                <Select value={formData.recipients} onValueChange={v => setFormData({ ...formData, recipients: v, target_class_set: '' })}>
+                  <SelectTrigger><SelectValue /></SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="all">Everyone</SelectItem>
+                    <SelectItem value="alumni">Alumni Only</SelectItem>
+                    <SelectItem value="staff">Staff Only</SelectItem>
+                    <SelectItem value="class_set">Specific Class Set</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+              <div className="space-y-2">
+                <Label>Priority</Label>
+                <Select value={formData.priority} onValueChange={v => setFormData({ ...formData, priority: v })}>
+                  <SelectTrigger><SelectValue /></SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="normal">Normal</SelectItem>
+                    <SelectItem value="important">Important</SelectItem>
+                    <SelectItem value="urgent">Urgent</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
             </div>
+            {formData.recipients === 'class_set' && (
+              <div className="space-y-2">
+                <Label>Target Class Set</Label>
+                <Select value={formData.target_class_set} onValueChange={v => setFormData({ ...formData, target_class_set: v })}>
+                  <SelectTrigger><SelectValue placeholder="Select class set" /></SelectTrigger>
+                  <SelectContent>
+                    {classSets.map(cs => <SelectItem key={cs.id} value={cs.name}>{cs.name}</SelectItem>)}
+                  </SelectContent>
+                </Select>
+              </div>
+            )}
             <div className="flex gap-2 justify-end">
-              <Button
-                type="button"
-                variant="outline"
-                onClick={() => {
-                  setIsDialogOpen(false);
-                  setFormData({ title: '', content: '', recipients: 'all' });
-                }}
-              >
-                Cancel
-              </Button>
+              <Button type="button" variant="outline" onClick={() => setIsDialogOpen(false)}>Cancel</Button>
               <Button type="submit">Publish</Button>
             </div>
           </form>

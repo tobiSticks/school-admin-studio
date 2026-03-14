@@ -36,7 +36,7 @@ const Dashboard = ({ totalCameras, onlineCameras, unreadAlerts, groupCount }: Da
               </Badge>
             ) : (
               <div className="flex items-center gap-2 px-3 py-2 rounded-lg bg-muted/50 border border-border">
-                <CheckCircle className="h-4 w-4 text-green-500" />
+                <CheckCircle className="h-4 w-4 text-primary" />
                 <span className="text-sm text-foreground font-medium">All Clear</span>
               </div>
             )}

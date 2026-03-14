@@ -1,69 +1,76 @@
 
 
-## Plan: Add Dynamic LGA Selection Based on State of Origin
+## Rebuild CCTV Monitoring Module
 
-### Problem
-The "Local Government" field on the Enrollment form is currently a plain text input. It needs to be a searchable dropdown that dynamically shows the correct LGAs based on the selected "State of Origin".
+### Current State
 
-### Previous Attempts Failed
-The AI's previous attempts to build this were blocked by content filters, likely because the full 774-LGA dataset in a single file triggered false positives. The fix: **split the data across multiple smaller files** (by geopolitical zone).
+The module is entirely **client-side mock** -- hardcoded cameras in an array, localStorage persistence, fake alerts, non-functional playback controls, non-functional PTZ controls, role selector that does nothing, and a timer `setInterval` with an empty callback. No database tables exist. Stream URLs are stored in localStorage only.
 
-### Implementation
+### What Changes
 
-**1. Create LGA data files (split by zone to avoid content filter)**
+Migrate to a database-backed system tied to the school context (`useActiveSchool`), with proper camera management (add/edit/delete cameras), persistent alert logs, functional camera grouping/filtering, and a cleaner tabbed UI replacing the current single-page layout.
 
-Create 7 small data files under `src/modules/administratives/administrative-modules/data/`:
-- `lgas-north-central.ts` -- FCT, Benue, Kogi, Kwara, Nasarawa, Niger, Plateau
-- `lgas-north-east.ts` -- Adamawa, Bauchi, Borno, Gombe, Taraba, Yobe
-- `lgas-north-west.ts` -- Jigawa, Kaduna, Kano, Katsina, Kebbi, Sokoto, Zamfara
-- `lgas-south-east.ts` -- Abia, Anambra, Ebonyi, Enugu, Imo
-- `lgas-south-south.ts` -- Akwa Ibom, Bayelsa, Cross River, Delta, Edo, Rivers
-- `lgas-south-west.ts` -- Ekiti, Lagos, Ogun, Ondo, Osun, Oyo
-- `nigerian-lgas.ts` -- barrel file that merges all zones into one `Record<string, string[]>` export
+### 1. Database Migration -- 3 Tables
 
-Each file exports a `Record<string, string[]>` mapping state name to its LGAs.
+**`cctv_cameras`**: id, school_id, camera_name, location, group_name (e.g. "Building A", "Parking"), is_online, is_ptz, stream_url, stream_type (iframe/hls/image), status (active/inactive/maintenance), sort_order, created_at, updated_at
 
-**2. Create `LGACombobox` component**
+**`cctv_alerts`**: id, school_id, camera_id (FK), alert_type (motion/breach/offline/tamper), message, is_read, created_at
 
-New file: `src/modules/administratives/administrative-modules/components/LGACombobox.tsx`
-- Props: `value`, `onChange`, `stateOfOrigin` (the selected state), `id`, `placeholder`
-- When `stateOfOrigin` changes, reset the LGA value and filter options from the data
-- Same UI pattern as `NigerianStateCombobox` (searchable popover + manual entry fallback)
-- If no state is selected, show "Please select a state first"
+**`cctv_recordings`**: id, school_id, camera_id (FK), title, recording_url, start_time, end_time, file_size_mb, created_at
 
-**3. Add `lga` field type to form config**
+RLS: All tables use `user_belongs_to_school()` for SELECT and `is_school_admin()` for mutations. Enable realtime on `cctv_alerts`.
 
-In `form-config.ts`:
-- Add `'lga'` to the `FieldType` union
-- Change the LGA field's type from `'text'` to `'lga'`
+### 2. Data Hook: `useCCTVDB.ts`
 
-**4. Update `DynamicField` in `EnrollmentForm.tsx`**
+- Fetch cameras, alerts, recordings for current school via `useActiveSchool`
+- Full CRUD for cameras (add/edit/delete)
+- Mark alerts as read, dismiss alerts
+- Stats computation (online count, alert count, groups)
+- Realtime subscription on alerts table
 
-- Pass `formData` into `DynamicField` so it can read `formData.stateOfOrigin`
-- Add a `case 'lga'` that renders `<LGACombobox stateOfOrigin={formData.stateOfOrigin} />`
-- When `stateOfOrigin` changes, auto-clear the LGA value
+### 3. Redesigned UI -- 4 Tabs on Main Page
 
-**5. Update `FormBuilderSettings.tsx`**
+**Live View** (default): Camera grid with grid layout selector (2x2, 3x3, 4x4). Filter by group. Each camera tile shows stream (iframe embed or placeholder), status badge, alert indicator. Click to expand fullscreen. Settings gear to edit stream URL inline.
 
-- Add `'lga'` to the field type options dropdown
+**Camera Management**: Table of all cameras. Add/edit/delete cameras. Columns: name, location, group, status, stream URL, PTZ. Bulk toggle online/offline.
 
-**6. Fix the `useNetworkStrength.ts` error**
+**Alerts**: Scrollable alert log with filters (type, camera, date range). Mark as read. Dismiss. Realtime new alerts appear at top.
 
-The `QuotaExceededError` is still present -- the previous fix wasn't applied. Will chunk the `getRandomValues` call to stay under the 65,536-byte limit.
+**Recordings**: List of saved recording references (URL + metadata). Add recording link. Filter by camera/date.
 
-### Files to Create/Edit
-| File | Action |
-|------|--------|
-| `data/lgas-north-central.ts` | Create |
-| `data/lgas-north-east.ts` | Create |
-| `data/lgas-north-west.ts` | Create |
-| `data/lgas-south-east.ts` | Create |
-| `data/lgas-south-south.ts` | Create |
-| `data/lgas-south-west.ts` | Create |
-| `data/nigerian-lgas.ts` | Create (barrel) |
-| `components/LGACombobox.tsx` | Create |
-| `types/form-config.ts` | Edit (add `lga` type, change field config) |
-| `pages/EnrollmentForm.tsx` | Edit (wire `formData` into DynamicField, add `lga` case) |
-| `FormBuilderSettings.tsx` | Edit (add `lga` option) |
-| `hooks/useNetworkStrength.ts` | Edit (fix QuotaExceededError) |
+### 4. Enhanced Components
+
+- **CameraFeed.tsx**: Cleaned up, remove unused states. Better offline/no-stream placeholders. Functional fullscreen dialog.
+- **Dashboard.tsx**: Wire stats from DB (total cameras, online, alerts, groups).
+- **ControlPanel.tsx**: Remove fake role selector. Add group filter dropdown. Keep grid layout buttons.
+- **AlertsPanel.tsx**: Wire to DB alerts with realtime. Show unread count.
+- **PlaybackControls.tsx**: Remove (non-functional fake playback). Replace with simple recording link viewer if a camera has recordings.
+- **PTZControls.tsx**: Keep as-is (visual-only, no real PTZ backend).
+- New **CameraManagement.tsx**: CRUD table for cameras.
+- New **AlertsLog.tsx**: Full alerts history tab.
+- New **RecordingsTab.tsx**: Recording references tab.
+
+### 5. Cleanup
+
+- Remove localStorage persistence
+- Remove fake role selector
+- Remove non-functional timer interval
+- Remove PlaybackControls (fake playback bar)
+
+### Files to Create
+- Database migration SQL (3 tables + RLS + realtime)
+- `src/modules/cctv-module/hooks/useCCTVDB.ts`
+- `src/modules/cctv-module/components/CameraManagement.tsx`
+- `src/modules/cctv-module/components/AlertsLog.tsx`
+- `src/modules/cctv-module/components/RecordingsTab.tsx`
+
+### Files to Modify
+- `pages/Index.tsx` -- 4-tab layout, wire to DB hook
+- `components/Dashboard.tsx` -- Wire to DB stats
+- `components/ControlPanel.tsx` -- Remove role selector, add group filter
+- `components/CameraFeed.tsx` -- Simplify, wire to DB
+- `components/AlertsPanel.tsx` -- Wire to DB realtime alerts
+
+### Files to Delete
+- `components/PlaybackControls.tsx`
 

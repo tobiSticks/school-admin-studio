@@ -20,7 +20,7 @@ const Dashboard = ({ totalCameras, onlineCameras, unreadAlerts, groupCount }: Da
 
           <div className="flex items-center gap-4 flex-wrap">
             <div className="flex items-center gap-2 px-3 py-2 rounded-lg bg-muted/50 border border-border">
-              <Activity className="h-4 w-4 text-green-500" />
+              <Activity className="h-4 w-4 text-primary" />
               <span className="text-sm text-foreground font-medium">{onlineCameras}/{totalCameras} Online</span>
             </div>
 

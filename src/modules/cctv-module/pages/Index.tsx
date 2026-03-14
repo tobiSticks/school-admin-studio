@@ -1,162 +1,144 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Monitor, Settings, AlertTriangle, Film, Loader2 } from "lucide-react";
 import Dashboard from "../components/Dashboard";
 import ControlPanel from "../components/ControlPanel";
 import CameraFeed from "../components/CameraFeed";
-import PlaybackControls from "../components/PlaybackControls";
-import AlertsPanel from "../components/AlertsPanel";
-
-interface Camera {
-  id: string;
-  location: string;
-  isOnline: boolean;
-  hasAlert?: boolean;
-  isPTZ?: boolean;
-  streamUrl?: string;
-}
-
-interface Alert {
-  id: string;
-  cameraId: string;
-  type: "motion" | "breach" | "offline";
-  timestamp: Date;
-  message: string;
-}
-
-const STORAGE_KEY = "cctv_cameras";
-
-const defaultCameras: Camera[] = [
-  { id: "Classroom-1", location: "Building A, Floor 1", isOnline: true, hasAlert: true, isPTZ: true },
-  { id: "Classroom-2", location: "Building A, Floor 1", isOnline: true, isPTZ: false },
-  { id: "Hallway-1", location: "Building A, Main Corridor", isOnline: true, isPTZ: true },
-  { id: "Admin-1", location: "Administration Office", isOnline: true, isPTZ: false },
-  { id: "Entrance-1", location: "Main Entrance", isOnline: true, isPTZ: true },
-  { id: "Parking-1", location: "Parking Lot A", isOnline: false, isPTZ: false },
-  { id: "Library-1", location: "Library Main Hall", isOnline: true, isPTZ: true },
-  { id: "Cafeteria-1", location: "Student Cafeteria", isOnline: true, isPTZ: false },
-  { id: "Gym-1", location: "Sports Complex", isOnline: true, isPTZ: true },
-  { id: "Lab-1", location: "Science Laboratory", isOnline: true, isPTZ: false },
-  { id: "Admin-2", location: "Security Office", isOnline: true, isPTZ: true },
-  { id: "Exit-1", location: "Emergency Exit West", isOnline: true, isPTZ: false },
-];
+import CameraManagement from "../components/CameraManagement";
+import AlertsLog from "../components/AlertsLog";
+import RecordingsTab from "../components/RecordingsTab";
+import { useCCTVDB } from "../hooks/useCCTVDB";
 
 const Index = () => {
-  const [activeRole, setActiveRole] = useState("Admin");
+  const {
+    cameras, alerts, recordings, isLoading, stats,
+    addCamera, updateCamera, deleteCamera,
+    markAlertRead, dismissAlert,
+    addRecording, deleteRecording,
+  } = useCCTVDB();
+
   const [gridLayout, setGridLayout] = useState("2x2");
-  const [cameras, setCameras] = useState<Camera[]>(() => {
-    const saved = localStorage.getItem(STORAGE_KEY);
-    if (saved) {
-      try {
-        return JSON.parse(saved);
-      } catch {
-        return defaultCameras;
-      }
-    }
-    return defaultCameras;
-  });
-  const [alerts, setAlerts] = useState<Alert[]>([
-    {
-      id: "1",
-      cameraId: "Classroom-1",
-      type: "motion",
-      timestamp: new Date(),
-      message: "Motion detected in restricted area",
-    },
-  ]);
+  const [selectedGroup, setSelectedGroup] = useState("all");
 
-  // Persist cameras to localStorage
-  useEffect(() => {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(cameras));
-  }, [cameras]);
-
-  const activeCameras = cameras.filter(c => c.isOnline).length;
+  const filteredCameras = selectedGroup === "all"
+    ? cameras
+    : cameras.filter((c) => c.group_name === selectedGroup);
 
   const getGridCols = () => {
     switch (gridLayout) {
-      case "2x2":
-        return "grid-cols-2";
-      case "3x3":
-        return "grid-cols-3";
-      case "4x4":
-        return "grid-cols-4";
-      default:
-        return "grid-cols-2";
+      case "2x2": return "grid-cols-1 sm:grid-cols-2";
+      case "3x3": return "grid-cols-1 sm:grid-cols-2 lg:grid-cols-3";
+      case "4x4": return "grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4";
+      default: return "grid-cols-1 sm:grid-cols-2";
     }
   };
 
   const getCamerasToDisplay = () => {
     switch (gridLayout) {
-      case "2x2":
-        return 4;
-      case "3x3":
-        return 9;
-      case "4x4":
-        return 16;
-      default:
-        return 4;
+      case "2x2": return 4;
+      case "3x3": return 9;
+      case "4x4": return 16;
+      default: return 4;
     }
   };
 
-  const handleDismissAlert = (id: string) => {
-    setAlerts(alerts.filter(alert => alert.id !== id));
+  const handleUpdateStreamUrl = (id: string, url: string) => {
+    updateCamera(id, { stream_url: url || null });
   };
 
-  const handleUpdateStreamUrl = (cameraId: string, streamUrl: string) => {
-    setCameras(cameras.map(camera => 
-      camera.id === cameraId 
-        ? { ...camera, streamUrl: streamUrl || undefined }
-        : camera
-    ));
-  };
-
-  // Simulate time updates
-  useEffect(() => {
-    const timer = setInterval(() => {
-      // Force re-render for time display
-    }, 1000);
-    return () => clearInterval(timer);
-  }, []);
+  if (isLoading) {
+    return (
+      <div className="flex items-center justify-center min-h-[60vh]">
+        <Loader2 className="h-8 w-8 animate-spin text-primary" />
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-background flex flex-col">
-      {/* Top Dashboard */}
       <Dashboard
-        activeRole={activeRole}
-        totalCameras={cameras.length}
-        activeCameras={activeCameras}
-        alerts={alerts.length}
+        totalCameras={stats.total}
+        onlineCameras={stats.online}
+        unreadAlerts={stats.unreadAlerts}
+        groupCount={stats.groups.length}
       />
 
-      {/* Control Panel */}
-      <ControlPanel
-        gridLayout={gridLayout}
-        onGridLayoutChange={setGridLayout}
-        activeRole={activeRole}
-        onRoleChange={setActiveRole}
-      />
+      <div className="flex-1 container mx-auto px-6 py-6">
+        <Tabs defaultValue="live" className="space-y-4">
+          <TabsList>
+            <TabsTrigger value="live" className="gap-2">
+              <Monitor className="h-4 w-4" /> Live View
+            </TabsTrigger>
+            <TabsTrigger value="manage" className="gap-2">
+              <Settings className="h-4 w-4" /> Cameras
+            </TabsTrigger>
+            <TabsTrigger value="alerts" className="gap-2">
+              <AlertTriangle className="h-4 w-4" /> Alerts
+              {stats.unreadAlerts > 0 && (
+                <span className="ml-1 bg-destructive text-destructive-foreground text-xs rounded-full px-1.5 py-0.5 min-w-[1.25rem] text-center">
+                  {stats.unreadAlerts}
+                </span>
+              )}
+            </TabsTrigger>
+            <TabsTrigger value="recordings" className="gap-2">
+              <Film className="h-4 w-4" /> Recordings
+            </TabsTrigger>
+          </TabsList>
 
-      {/* Camera Grid */}
-      <div className="flex-1 p-6 overflow-auto">
-        <div className={`grid ${getGridCols()} gap-4 container mx-auto`}>
-          {cameras.slice(0, getCamerasToDisplay()).map((camera) => (
-            <CameraFeed
-              key={camera.id}
-              cameraId={camera.id}
-              location={camera.location}
-              isOnline={camera.isOnline}
-              hasAlert={camera.hasAlert}
-              isPTZ={camera.isPTZ}
-              streamUrl={camera.streamUrl}
-              onUpdateStreamUrl={handleUpdateStreamUrl}
+          <TabsContent value="live">
+            <ControlPanel
+              gridLayout={gridLayout}
+              onGridLayoutChange={setGridLayout}
+              groups={stats.groups}
+              selectedGroup={selectedGroup}
+              onGroupChange={setSelectedGroup}
             />
-          ))}
-        </div>
+            {filteredCameras.length === 0 ? (
+              <div className="text-center py-16 text-muted-foreground">
+                <Monitor className="h-12 w-12 mx-auto mb-3 opacity-40" />
+                <p>No cameras to display. Add cameras from the Cameras tab.</p>
+              </div>
+            ) : (
+              <div className={`grid ${getGridCols()} gap-4 mt-4`}>
+                {filteredCameras.slice(0, getCamerasToDisplay()).map((camera) => (
+                  <CameraFeed
+                    key={camera.id}
+                    camera={camera}
+                    onUpdateStreamUrl={handleUpdateStreamUrl}
+                  />
+                ))}
+              </div>
+            )}
+          </TabsContent>
+
+          <TabsContent value="manage">
+            <CameraManagement
+              cameras={cameras}
+              onAdd={addCamera}
+              onUpdate={updateCamera}
+              onDelete={deleteCamera}
+            />
+          </TabsContent>
+
+          <TabsContent value="alerts">
+            <AlertsLog
+              alerts={alerts}
+              cameras={cameras}
+              onMarkRead={markAlertRead}
+              onDismiss={dismissAlert}
+            />
+          </TabsContent>
+
+          <TabsContent value="recordings">
+            <RecordingsTab
+              recordings={recordings}
+              cameras={cameras}
+              onAdd={addRecording}
+              onDelete={deleteRecording}
+            />
+          </TabsContent>
+        </Tabs>
       </div>
-
-      {/* Playback Controls */}
-      <PlaybackControls />
-
-      {/* Alerts Panel */}
-      <AlertsPanel alerts={alerts} onDismiss={handleDismissAlert} />
     </div>
   );
 };

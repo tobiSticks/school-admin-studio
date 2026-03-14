@@ -1,72 +1,58 @@
-import { Grid3x3, Grid2x2, LayoutGrid, Settings } from "lucide-react";
+import { Grid3x3, Grid2x2, LayoutGrid } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
+  Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
 } from "@/components/ui/select";
 
 interface ControlPanelProps {
   gridLayout: string;
   onGridLayoutChange: (layout: string) => void;
-  activeRole: string;
-  onRoleChange: (role: string) => void;
+  groups: string[];
+  selectedGroup: string;
+  onGroupChange: (group: string) => void;
 }
 
-const ControlPanel = ({ gridLayout, onGridLayoutChange, activeRole, onRoleChange }: ControlPanelProps) => {
+const ControlPanel = ({ gridLayout, onGridLayoutChange, groups, selectedGroup, onGroupChange }: ControlPanelProps) => {
   return (
     <div className="bg-card border-b border-border px-6 py-3">
-      <div className="container mx-auto flex items-center justify-between">
+      <div className="container mx-auto flex items-center justify-between flex-wrap gap-3">
         <div className="flex items-center gap-4">
-          <span className="text-sm font-medium text-muted-foreground">View:</span>
+          <span className="text-sm font-medium text-muted-foreground">Grid:</span>
           <div className="flex gap-1">
-            <Button
-              size="sm"
-              variant={gridLayout === "2x2" ? "default" : "ghost"}
-              onClick={() => onGridLayoutChange("2x2")}
-              className="h-9 w-9 p-0"
-            >
-              <Grid2x2 className="h-4 w-4" />
-            </Button>
-            <Button
-              size="sm"
-              variant={gridLayout === "3x3" ? "default" : "ghost"}
-              onClick={() => onGridLayoutChange("3x3")}
-              className="h-9 w-9 p-0"
-            >
-              <Grid3x3 className="h-4 w-4" />
-            </Button>
-            <Button
-              size="sm"
-              variant={gridLayout === "4x4" ? "default" : "ghost"}
-              onClick={() => onGridLayoutChange("4x4")}
-              className="h-9 w-9 p-0"
-            >
-              <LayoutGrid className="h-4 w-4" />
-            </Button>
+            {[
+              { key: "2x2", icon: Grid2x2 },
+              { key: "3x3", icon: Grid3x3 },
+              { key: "4x4", icon: LayoutGrid },
+            ].map(({ key, icon: Icon }) => (
+              <Button
+                key={key}
+                size="sm"
+                variant={gridLayout === key ? "default" : "ghost"}
+                onClick={() => onGridLayoutChange(key)}
+                className="h-9 w-9 p-0"
+              >
+                <Icon className="h-4 w-4" />
+              </Button>
+            ))}
           </div>
         </div>
 
-        <div className="flex items-center gap-4">
-          <span className="text-sm font-medium text-muted-foreground">Role:</span>
-          <Select value={activeRole} onValueChange={onRoleChange}>
-            <SelectTrigger className="w-40">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="Admin">Admin</SelectItem>
-              <SelectItem value="Security">Security</SelectItem>
-              <SelectItem value="Teacher">Teacher</SelectItem>
-            </SelectContent>
-          </Select>
-
-          <Button size="sm" variant="outline">
-            <Settings className="h-4 w-4 mr-2" />
-            Settings
-          </Button>
-        </div>
+        {groups.length > 1 && (
+          <div className="flex items-center gap-3">
+            <span className="text-sm font-medium text-muted-foreground">Group:</span>
+            <Select value={selectedGroup} onValueChange={onGroupChange}>
+              <SelectTrigger className="w-40">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">All Groups</SelectItem>
+                {groups.map((g) => (
+                  <SelectItem key={g} value={g}>{g}</SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+        )}
       </div>
     </div>
   );

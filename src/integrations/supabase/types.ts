@@ -1169,6 +1169,158 @@ export type Database = {
           },
         ]
       }
+      cctv_alerts: {
+        Row: {
+          alert_type: string
+          camera_id: string | null
+          created_at: string
+          id: string
+          is_read: boolean
+          message: string
+          school_id: string
+        }
+        Insert: {
+          alert_type?: string
+          camera_id?: string | null
+          created_at?: string
+          id?: string
+          is_read?: boolean
+          message?: string
+          school_id: string
+        }
+        Update: {
+          alert_type?: string
+          camera_id?: string | null
+          created_at?: string
+          id?: string
+          is_read?: boolean
+          message?: string
+          school_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "cctv_alerts_camera_id_fkey"
+            columns: ["camera_id"]
+            isOneToOne: false
+            referencedRelation: "cctv_cameras"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "cctv_alerts_school_id_fkey"
+            columns: ["school_id"]
+            isOneToOne: false
+            referencedRelation: "schools"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      cctv_cameras: {
+        Row: {
+          camera_name: string
+          created_at: string
+          group_name: string
+          id: string
+          is_online: boolean
+          is_ptz: boolean
+          location: string
+          school_id: string
+          sort_order: number
+          status: string
+          stream_type: string
+          stream_url: string | null
+          updated_at: string
+        }
+        Insert: {
+          camera_name?: string
+          created_at?: string
+          group_name?: string
+          id?: string
+          is_online?: boolean
+          is_ptz?: boolean
+          location?: string
+          school_id: string
+          sort_order?: number
+          status?: string
+          stream_type?: string
+          stream_url?: string | null
+          updated_at?: string
+        }
+        Update: {
+          camera_name?: string
+          created_at?: string
+          group_name?: string
+          id?: string
+          is_online?: boolean
+          is_ptz?: boolean
+          location?: string
+          school_id?: string
+          sort_order?: number
+          status?: string
+          stream_type?: string
+          stream_url?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "cctv_cameras_school_id_fkey"
+            columns: ["school_id"]
+            isOneToOne: false
+            referencedRelation: "schools"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      cctv_recordings: {
+        Row: {
+          camera_id: string | null
+          created_at: string
+          end_time: string | null
+          file_size_mb: number | null
+          id: string
+          recording_url: string
+          school_id: string
+          start_time: string | null
+          title: string
+        }
+        Insert: {
+          camera_id?: string | null
+          created_at?: string
+          end_time?: string | null
+          file_size_mb?: number | null
+          id?: string
+          recording_url?: string
+          school_id: string
+          start_time?: string | null
+          title?: string
+        }
+        Update: {
+          camera_id?: string | null
+          created_at?: string
+          end_time?: string | null
+          file_size_mb?: number | null
+          id?: string
+          recording_url?: string
+          school_id?: string
+          start_time?: string | null
+          title?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "cctv_recordings_camera_id_fkey"
+            columns: ["camera_id"]
+            isOneToOne: false
+            referencedRelation: "cctv_cameras"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "cctv_recordings_school_id_fkey"
+            columns: ["school_id"]
+            isOneToOne: false
+            referencedRelation: "schools"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       class_promotion_map: {
         Row: {
           created_at: string

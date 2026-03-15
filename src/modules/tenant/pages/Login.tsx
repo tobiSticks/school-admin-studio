@@ -164,7 +164,7 @@ export default function TenantLogin() {
     const next = !showCredentials;
     setShowCredentials(next);
     if (next) {
-      setTimeout(() => credentialsRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 100);
+      setTimeout(() => window.scrollTo({ top: 0, behavior: 'smooth' }), 100);
     }
   };
 

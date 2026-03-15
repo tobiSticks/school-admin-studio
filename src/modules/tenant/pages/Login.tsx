@@ -3,24 +3,22 @@
  * Luxury exclusive authentication for school users
  */
 
-import { useState } from 'react';
+import { useState, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
-import { Building2, Eye, EyeOff, Loader2, AlertCircle, UserPlus, Copy, Check, KeyRound, Sparkles, Wand2, Shield, Crown } from 'lucide-react';
+import { Building2, Eye, EyeOff, Loader2, AlertCircle, UserPlus, Copy, Check, KeyRound, Wand2, Shield, Crown, ChevronDown } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Badge } from '@/components/ui/badge';
 import { useTenantAuth } from '../contexts/TenantAuthContext';
 import { toast } from 'sonner';
 
-// Demo credentials for all portals
 const portalCredentials = [
   { portal: 'Admin', email: 'admin@demo.com', password: 'PW3450dgT@#', icon: '⚙️' },
   { portal: 'Parent', email: 'parent@demo.com', password: 'PW3450dgT@#', icon: '👨‍👩‍👧' },
@@ -70,6 +68,19 @@ export default function TenantLogin() {
   const [selectedCredential, setSelectedCredential] = useState<string | null>(null);
   const [isSeeding, setIsSeeding] = useState(false);
   const [usersSeeded, setUsersSeeded] = useState(false);
+  const [showCredentials, setShowCredentials] = useState(false);
+  const [revealedPasswords, setRevealedPasswords] = useState<Set<string>>(new Set());
+  const credentialsRef = useRef<HTMLDivElement>(null);
+
+  const togglePasswordReveal = (portal: string, e: React.MouseEvent) => {
+    e.stopPropagation();
+    setRevealedPasswords(prev => {
+      const next = new Set(prev);
+      if (next.has(portal)) next.delete(portal);
+      else next.add(portal);
+      return next;
+    });
+  };
 
   const seedDemoUsers = async (options: { silent?: boolean } = {}): Promise<boolean> => {
     setIsSeeding(true);
@@ -149,6 +160,14 @@ export default function TenantLogin() {
     setIsRegistering(false);
   };
 
+  const handleToggleCredentials = () => {
+    const next = !showCredentials;
+    setShowCredentials(next);
+    if (next) {
+      setTimeout(() => credentialsRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 100);
+    }
+  };
+
   return (
     <div className="min-h-screen relative overflow-hidden" style={{ background: 'linear-gradient(145deg, hsl(228 45% 5%), hsl(228 40% 10%), hsl(228 45% 7%))' }}>
       {/* Ambient glow effects */}
@@ -156,7 +175,6 @@ export default function TenantLogin() {
         <div className="absolute top-[-20%] left-[-10%] w-[600px] h-[600px] rounded-full opacity-20" style={{ background: 'radial-gradient(circle, hsl(217 91% 55% / 0.3), transparent 70%)' }} />
         <div className="absolute bottom-[-20%] right-[-10%] w-[500px] h-[500px] rounded-full opacity-15" style={{ background: 'radial-gradient(circle, hsl(262 83% 58% / 0.3), transparent 70%)' }} />
         <div className="absolute top-[40%] right-[20%] w-[300px] h-[300px] rounded-full opacity-10" style={{ background: 'radial-gradient(circle, hsl(45 90% 55% / 0.3), transparent 70%)' }} />
-        {/* Grid overlay */}
         <div className="absolute inset-0 opacity-[0.03]" style={{ backgroundImage: 'linear-gradient(hsl(220 20% 80%) 1px, transparent 1px), linear-gradient(90deg, hsl(220 20% 80%) 1px, transparent 1px)', backgroundSize: '60px 60px' }} />
       </div>
 
@@ -177,13 +195,11 @@ export default function TenantLogin() {
         ))}
       </div>
 
-      <div className="relative min-h-screen flex flex-col items-center justify-start py-8 px-4 z-10">
+      <div className="relative min-h-screen flex flex-col items-center justify-center py-8 px-4 z-10">
         {/* Logo and Branding */}
-        <div className="text-center mb-10">
+        <div className="text-center mb-10 animate-fade-in">
           <div className="relative inline-flex items-center justify-center w-24 h-24 mb-5">
-            {/* Outer glow ring */}
             <div className="absolute inset-0 rounded-2xl animate-pulse" style={{ background: 'linear-gradient(135deg, hsl(217 91% 55% / 0.3), hsl(262 83% 58% / 0.3))', filter: 'blur(12px)' }} />
-            {/* Main icon container */}
             <div className="relative w-20 h-20 rounded-2xl flex items-center justify-center border border-white/10" style={{ background: 'linear-gradient(135deg, hsl(217 91% 55%), hsl(262 83% 58%))' }}>
               <Building2 className="h-10 w-10 text-white drop-shadow-lg" />
             </div>
@@ -200,9 +216,16 @@ export default function TenantLogin() {
           </div>
         </div>
 
-        {/* Login Card — Glass morphism */}
-        <div className="w-full max-w-md">
-          <div className="rounded-2xl border p-[1px]" style={{ borderColor: 'hsl(220 20% 20%)', background: 'linear-gradient(135deg, hsl(220 20% 18% / 0.5), hsl(220 20% 12% / 0.5))' }}>
+        {/* Login Card */}
+        <div className="w-full max-w-md animate-fade-in" style={{ animationDelay: '0.1s' }}>
+          <div
+            className="rounded-2xl border p-[1px] transition-shadow duration-1000"
+            style={{
+              borderColor: 'hsl(220 20% 20%)',
+              background: 'linear-gradient(135deg, hsl(220 20% 18% / 0.5), hsl(220 20% 12% / 0.5))',
+              boxShadow: '0 0 40px hsl(217 91% 55% / 0.06), 0 0 80px hsl(262 83% 58% / 0.04)',
+            }}
+          >
             <div className="rounded-2xl p-8 backdrop-blur-xl" style={{ background: 'hsl(228 35% 10% / 0.85)' }}>
               <div className="space-y-1 mb-6">
                 <h2 className="text-xl font-semibold text-white">Welcome back</h2>
@@ -389,7 +412,48 @@ export default function TenantLogin() {
                 </TabsContent>
               </Tabs>
 
-              <div className="mt-5 text-center">
+              {/* Frosted divider */}
+              <div className="my-5 relative">
+                <div className="absolute inset-0 flex items-center">
+                  <div className="w-full h-px" style={{ background: 'linear-gradient(90deg, transparent, hsl(220 20% 30%), transparent)' }} />
+                </div>
+                <div className="relative flex justify-center">
+                  <span className="px-3 text-[10px] uppercase tracking-widest" style={{ color: 'hsl(220 15% 40%)', background: 'hsl(228 35% 10%)' }}>or</span>
+                </div>
+              </div>
+
+              {/* Demo Access Toggle Button */}
+              <button
+                onClick={handleToggleCredentials}
+                className="w-full group relative overflow-hidden rounded-xl p-[1px] transition-all duration-500"
+                style={{
+                  background: showCredentials
+                    ? 'linear-gradient(135deg, hsl(45 80% 50% / 0.5), hsl(217 91% 55% / 0.5))'
+                    : 'linear-gradient(135deg, hsl(45 80% 50% / 0.3), hsl(217 91% 55% / 0.3))',
+                }}
+              >
+                {/* Shimmer animation overlay */}
+                <div
+                  className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-500"
+                  style={{
+                    background: 'linear-gradient(90deg, transparent 0%, hsl(45 80% 60% / 0.15) 50%, transparent 100%)',
+                    animation: 'shimmer 2s infinite',
+                  }}
+                />
+                <div className="relative rounded-xl px-4 py-3 flex items-center justify-center gap-3" style={{ background: 'hsl(228 35% 11%)' }}>
+                  <Crown className="h-4 w-4 shrink-0" style={{ color: 'hsl(45 80% 60%)' }} />
+                  <span className="text-sm font-medium" style={{ color: 'hsl(45 80% 70%)' }}>Demo Access</span>
+                  <ChevronDown
+                    className="h-4 w-4 shrink-0 transition-transform duration-300"
+                    style={{
+                      color: 'hsl(45 80% 55%)',
+                      transform: showCredentials ? 'rotate(180deg)' : 'rotate(0deg)',
+                    }}
+                  />
+                </div>
+              </button>
+
+              <div className="mt-4 text-center">
                 <Button
                   variant="link"
                   className="text-sm text-white/40 hover:text-white/70"
@@ -402,102 +466,120 @@ export default function TenantLogin() {
           </div>
         </div>
 
-        {/* Demo Credentials — Luxury grid */}
-        <div className="w-full max-w-4xl mt-12">
-          <div className="text-center mb-8">
-            <div className="inline-flex items-center gap-2 px-5 py-2 rounded-full border mb-4" style={{ borderColor: 'hsl(45 80% 50% / 0.3)', background: 'hsl(45 80% 50% / 0.08)' }}>
-              <Crown className="h-4 w-4" style={{ color: 'hsl(45 80% 55%)' }} />
-              <span className="text-sm font-medium" style={{ color: 'hsl(45 80% 65%)' }}>Demo Mode</span>
-            </div>
-            <h2 className="text-xl font-semibold text-white">Quick Access Credentials</h2>
-            <p className="text-sm mt-1" style={{ color: 'hsl(220 15% 50%)' }}>
-              Click any card to auto-fill login credentials
-            </p>
-
-            <Button
-              onClick={() => seedDemoUsers()}
-              disabled={isSeeding || usersSeeded}
-              className="mt-5 gap-2 border border-white/10 text-white hover:bg-white/10"
-              variant="outline"
-              style={usersSeeded ? {} : { background: 'linear-gradient(135deg, hsl(217 91% 50% / 0.2), hsl(262 83% 55% / 0.2))' }}
-            >
-              {isSeeding ? (
-                <><Loader2 className="h-4 w-4 animate-spin" /> Creating Demo Users...</>
-              ) : usersSeeded ? (
-                <><Check className="h-4 w-4 text-emerald-400" /> Demo Users Ready</>
-              ) : (
-                <><Wand2 className="h-4 w-4" /> Setup Demo Users</>
-              )}
-            </Button>
-          </div>
-
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3">
-            {portalCredentials.map((cred) => (
-              <div
-                key={cred.portal}
-                className={`group cursor-pointer rounded-xl border p-3 transition-all duration-300 hover:scale-[1.03] ${
-                  selectedCredential === cred.portal
-                    ? 'border-primary/50 shadow-lg'
-                    : 'border-white/5 hover:border-white/15'
-                }`}
-                style={{
-                  background: selectedCredential === cred.portal
-                    ? 'linear-gradient(135deg, hsl(217 91% 50% / 0.12), hsl(262 83% 55% / 0.08))'
-                    : 'hsl(228 30% 12% / 0.6)',
-                  boxShadow: selectedCredential === cred.portal ? '0 0 24px hsl(217 91% 55% / 0.15)' : 'none',
-                }}
-                onClick={() => fillCredentials(cred.email, cred.password, cred.portal)}
+        {/* Collapsible Demo Credentials Panel */}
+        <div
+          ref={credentialsRef}
+          className="w-full max-w-3xl overflow-hidden transition-all duration-500 ease-in-out"
+          style={{
+            maxHeight: showCredentials ? '1200px' : '0px',
+            opacity: showCredentials ? 1 : 0,
+            marginTop: showCredentials ? '2rem' : '0',
+          }}
+        >
+          <div className="animate-fade-in">
+            {/* Header with seed button */}
+            <div className="flex items-center justify-between mb-6">
+              <div>
+                <h2 className="text-lg font-semibold text-white">Quick Access Credentials</h2>
+                <p className="text-xs mt-1" style={{ color: 'hsl(220 15% 50%)' }}>Click any card to auto-fill login</p>
+              </div>
+              <Button
+                onClick={() => seedDemoUsers()}
+                disabled={isSeeding || usersSeeded}
+                size="sm"
+                className="gap-2 border border-white/10 text-white hover:bg-white/10"
+                variant="outline"
+                style={usersSeeded ? {} : { background: 'linear-gradient(135deg, hsl(217 91% 50% / 0.2), hsl(262 83% 55% / 0.2))' }}
               >
-                <div className="flex flex-col items-center text-center space-y-2">
-                  <span className="text-2xl">{cred.icon}</span>
-                  <h3 className="font-medium text-xs text-white/80">{cred.portal}</h3>
+                {isSeeding ? (
+                  <><Loader2 className="h-3.5 w-3.5 animate-spin" /> Creating...</>
+                ) : usersSeeded ? (
+                  <><Check className="h-3.5 w-3.5 text-emerald-400" /> Ready</>
+                ) : (
+                  <><Wand2 className="h-3.5 w-3.5" /> Setup Demo Users</>
+                )}
+              </Button>
+            </div>
 
-                  <div className="w-full space-y-1 pt-2 border-t border-white/5">
-                    <div className="flex items-center justify-between gap-1">
-                      <code className="text-[9px] px-1.5 py-0.5 rounded truncate flex-1 text-left text-white/50 bg-white/5">
-                        {cred.email.split('@')[0]}
-                      </code>
-                      <button
-                        className="shrink-0 p-0.5 rounded text-white/30 hover:text-white/70 transition-colors"
-                        onClick={(e) => handleCopy(cred.email, `${cred.portal}-email`, e)}
-                      >
-                        {copiedField === `${cred.portal}-email` ? <Check className="h-2.5 w-2.5 text-emerald-400" /> : <Copy className="h-2.5 w-2.5" />}
-                      </button>
-                    </div>
-                    <div className="flex items-center justify-between gap-1">
-                      <code className="text-[9px] px-1.5 py-0.5 rounded truncate flex-1 text-left text-white/50 bg-white/5">
-                        {cred.password}
-                      </code>
-                      <button
-                        className="shrink-0 p-0.5 rounded text-white/30 hover:text-white/70 transition-colors"
-                        onClick={(e) => handleCopy(cred.password, `${cred.portal}-password`, e)}
-                      >
-                        {copiedField === `${cred.portal}-password` ? <Check className="h-2.5 w-2.5 text-emerald-400" /> : <Copy className="h-2.5 w-2.5" />}
-                      </button>
+            {/* Credential Cards Grid — 3 columns max */}
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+              {portalCredentials.map((cred) => (
+                <div
+                  key={cred.portal}
+                  className={`group/card cursor-pointer rounded-xl border p-4 transition-all duration-300 hover:scale-[1.02] ${
+                    selectedCredential === cred.portal
+                      ? 'border-primary/50 shadow-lg'
+                      : 'border-white/5 hover:border-white/15'
+                  }`}
+                  style={{
+                    background: selectedCredential === cred.portal
+                      ? 'linear-gradient(135deg, hsl(217 91% 50% / 0.12), hsl(262 83% 55% / 0.08))'
+                      : 'hsl(228 30% 12% / 0.6)',
+                    boxShadow: selectedCredential === cred.portal ? '0 0 24px hsl(217 91% 55% / 0.15)' : 'none',
+                  }}
+                  onClick={() => fillCredentials(cred.email, cred.password, cred.portal)}
+                >
+                  <div className="flex items-center gap-3 mb-3">
+                    <span className="text-2xl">{cred.icon}</span>
+                    <div className="flex-1 min-w-0">
+                      <h3 className="font-medium text-sm text-white/90">{cred.portal}</h3>
+                      {selectedCredential === cred.portal && (
+                        <Badge className="text-[9px] h-4 mt-0.5 bg-primary/20 text-primary border-primary/30">Selected</Badge>
+                      )}
                     </div>
                   </div>
 
-                  {selectedCredential === cred.portal && (
-                    <Badge className="text-[10px] h-5 bg-primary/20 text-primary border-primary/30">
-                      Selected
-                    </Badge>
-                  )}
+                  <div className="space-y-1.5 pt-2 border-t border-white/5">
+                    {/* Email row */}
+                    <div className="flex items-center justify-between gap-1">
+                      <code className="text-[10px] px-2 py-1 rounded truncate flex-1 text-left text-white/50 bg-white/5">
+                        {cred.email.split('@')[0]}@…
+                      </code>
+                      <button
+                        className="shrink-0 p-1 rounded text-white/30 hover:text-white/70 transition-colors"
+                        onClick={(e) => handleCopy(cred.email, `${cred.portal}-email`, e)}
+                      >
+                        {copiedField === `${cred.portal}-email` ? <Check className="h-3 w-3 text-emerald-400" /> : <Copy className="h-3 w-3" />}
+                      </button>
+                    </div>
+                    {/* Password row — masked */}
+                    <div className="flex items-center justify-between gap-1">
+                      <code className="text-[10px] px-2 py-1 rounded truncate flex-1 text-left text-white/50 bg-white/5 font-mono">
+                        {revealedPasswords.has(cred.portal) ? cred.password : '••••••••••'}
+                      </code>
+                      <div className="flex items-center shrink-0">
+                        <button
+                          className="p-1 rounded text-white/30 hover:text-white/70 transition-colors"
+                          onClick={(e) => togglePasswordReveal(cred.portal, e)}
+                          title={revealedPasswords.has(cred.portal) ? 'Hide password' : 'Show password'}
+                        >
+                          {revealedPasswords.has(cred.portal) ? <EyeOff className="h-3 w-3" /> : <Eye className="h-3 w-3" />}
+                        </button>
+                        <button
+                          className="p-1 rounded text-white/30 hover:text-white/70 transition-colors"
+                          onClick={(e) => handleCopy(cred.password, `${cred.portal}-password`, e)}
+                        >
+                          {copiedField === `${cred.portal}-password` ? <Check className="h-3 w-3 text-emerald-400" /> : <Copy className="h-3 w-3" />}
+                        </button>
+                      </div>
+                    </div>
+                  </div>
                 </div>
-              </div>
-            ))}
-          </div>
+              ))}
+            </div>
 
-          {/* Info box */}
-          <div className="mt-8 p-4 rounded-xl border" style={{ borderColor: 'hsl(45 60% 40% / 0.2)', background: 'hsl(45 60% 40% / 0.05)' }}>
-            <div className="flex items-start gap-3">
-              <div className="p-2 rounded-lg" style={{ background: 'hsl(45 60% 50% / 0.1)' }}>
-                <KeyRound className="h-4 w-4" style={{ color: 'hsl(45 60% 55%)' }} />
-              </div>
-              <div>
-                <h4 className="font-medium text-sm" style={{ color: 'hsl(45 60% 65%)' }}>Demo Credentials</h4>
-                <p className="text-xs mt-1" style={{ color: 'hsl(220 15% 45%)' }}>
-                  These are test accounts for demonstration purposes. Click any portal card above to quickly fill in the login form.
-                </p>
+            {/* Info box */}
+            <div className="mt-6 p-4 rounded-xl border" style={{ borderColor: 'hsl(45 60% 40% / 0.2)', background: 'hsl(45 60% 40% / 0.05)' }}>
+              <div className="flex items-start gap-3">
+                <div className="p-2 rounded-lg shrink-0" style={{ background: 'hsl(45 60% 50% / 0.1)' }}>
+                  <KeyRound className="h-4 w-4" style={{ color: 'hsl(45 60% 55%)' }} />
+                </div>
+                <div>
+                  <h4 className="font-medium text-sm" style={{ color: 'hsl(45 60% 65%)' }}>Demo Credentials</h4>
+                  <p className="text-xs mt-1" style={{ color: 'hsl(220 15% 45%)' }}>
+                    These are test accounts for demonstration. Click any card to auto-fill the login form above.
+                  </p>
+                </div>
               </div>
             </div>
           </div>
@@ -508,6 +590,14 @@ export default function TenantLogin() {
           © 2026 iSOS School Management System. All rights reserved.
         </p>
       </div>
+
+      {/* Shimmer keyframes */}
+      <style>{`
+        @keyframes shimmer {
+          0% { transform: translateX(-100%); }
+          100% { transform: translateX(100%); }
+        }
+      `}</style>
     </div>
   );
 }

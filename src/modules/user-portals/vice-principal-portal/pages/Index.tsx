@@ -662,6 +662,11 @@ export default function VicePrincipalPortalDashboard({ externalActiveTab, onTabC
               </CardContent>
             </Card>
           </TabsContent>
+
+          {/* Messages Tab */}
+          <TabsContent value="messages" className="space-y-4">
+            <PortalChatTab />
+          </TabsContent>
         </Tabs>
       </div>
     </div>

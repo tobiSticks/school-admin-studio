@@ -595,6 +595,11 @@ export default function PrincipalPortalDashboard({ externalActiveTab, onTabChang
               </CardContent>
             </Card>
           </TabsContent>
+
+          {/* Messages Tab */}
+          <TabsContent value="messages" className="space-y-4">
+            <PortalChatTab />
+          </TabsContent>
         </Tabs>
       </div>
     </div>

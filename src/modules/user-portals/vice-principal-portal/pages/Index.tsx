@@ -41,6 +41,7 @@ import {
   formatPercentage,
   getPerformanceTrend,
 } from '../lib/utils';
+import { PortalChatTab } from '@/modules/user-portals/shared/components/PortalChatTab';
 
 interface VicePrincipalPortalDashboardProps {
   externalActiveTab?: string;

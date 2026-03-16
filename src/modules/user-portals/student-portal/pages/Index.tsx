@@ -33,6 +33,7 @@ import {
   ArrowLeft,
 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
+import { PortalChatTab } from '@/modules/user-portals/shared/components/PortalChatTab';
 
 interface StudentPortalDashboardProps {
   activeTab?: string;

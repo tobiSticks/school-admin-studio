@@ -9,6 +9,7 @@ import { useParentPortal } from '../contexts/ParentPortalContext';
 import { StatCard } from '../components/StatCard';
 import { ChildCard } from '../components/ChildCard';
 import { formatCurrency, formatDate, getFeeStatusColor, getAttendanceStatus, getPriorityColor } from '../lib/utils';
+import { PortalChatTab } from '@/modules/user-portals/shared/components/PortalChatTab';
 import {
   Users,
   DollarSign,

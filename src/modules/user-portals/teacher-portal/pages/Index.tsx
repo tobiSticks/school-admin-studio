@@ -28,6 +28,7 @@ import { AssignmentProvider, useAssignment } from '@/modules/academic-modules/as
 import { TeacherCreateAssignment } from '@/modules/academic-modules/assignment-module/components/TeacherCreateAssignment';
 import { TeacherSubmissionsList } from '@/modules/academic-modules/assignment-module/components/TeacherSubmissionsList';
 import { format } from 'date-fns';
+import { PortalChatTab } from '@/modules/user-portals/shared/components/PortalChatTab';
 
 type AssignmentViewState = 
   | { type: 'list' }

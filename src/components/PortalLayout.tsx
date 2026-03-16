@@ -96,7 +96,8 @@ const bursarNavItems: NavItem[] = [
   { id: "expenses", label: "Expenses & Budget", icon: DollarSign },
   { id: "reports", label: "Reports & Analytics", icon: CalendarCheck },
   { id: "discounts", label: "Discounts", icon: GraduationCap },
-  { id: "audit", label: "Audit Trail", icon: Mail },
+  { id: "messages", label: "Messages", icon: Mail },
+  { id: "audit", label: "Audit Trail", icon: FileText },
 ];
 
 const accountantNavItems: NavItem[] = [

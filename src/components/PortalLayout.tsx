@@ -83,6 +83,7 @@ const vicePrincipalNavItems: NavItem[] = [
   { id: "teachers", label: "Teacher Performance", icon: GraduationCap },
   { id: "welfare", label: "Student Welfare", icon: Users },
   { id: "meetings", label: "Meetings", icon: Calendar },
+  { id: "messages", label: "Messages", icon: Mail },
   { id: "departments", label: "Departments", icon: BookOpen },
 ];
 

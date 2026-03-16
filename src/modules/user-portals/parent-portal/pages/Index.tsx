@@ -730,54 +730,7 @@ const ParentPortalDashboard = ({ activeTab: externalTab, onTabChange }: ParentPo
 
         {/* Messages Tab */}
         <TabsContent value="messages" className="space-y-4">
-          <Card>
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <MessageSquare className="w-5 h-5" />
-                Messages from Teachers
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <ScrollArea className="h-[600px]">
-                <div className="space-y-3">
-                  {teacherMessages.map((message) => {
-                    const child = children.find(c => c.studentId === message.studentId);
-                    return (
-                      <div key={message.id} className={`p-4 border rounded-lg ${!message.read ? 'bg-blue-50 border-blue-200' : ''}`}>
-                        <div className="flex items-start justify-between mb-2">
-                          <div className="flex-1">
-                            <div className="flex items-center gap-2 mb-1">
-                              <h4 className="font-semibold">{message.teacherName}</h4>
-                              <Badge variant="outline">{message.subject}</Badge>
-                              {!message.read && <Badge variant="default">New</Badge>}
-                            </div>
-                            <p className="text-sm text-muted-foreground">
-                              Student: {child?.name} ({child?.class})
-                            </p>
-                          </div>
-                          <div className="text-right">
-                            <span className={`text-xs ${getPriorityColor(message.priority)}`}>
-                              {message.priority}
-                            </span>
-                            <p className="text-xs text-muted-foreground mt-1">
-                              {formatDate(message.date)}
-                            </p>
-                          </div>
-                        </div>
-                        <p className="text-sm mt-2">{message.message}</p>
-                        {!message.read && (
-                          <Button variant="outline" size="sm" className="mt-3">
-                            <CheckCircle2 className="w-3 h-3 mr-2" />
-                            Mark as Read
-                          </Button>
-                        )}
-                      </div>
-                    );
-                  })}
-                </div>
-              </ScrollArea>
-            </CardContent>
-          </Card>
+          <PortalChatTab />
         </TabsContent>
 
         {/* Events Tab */}

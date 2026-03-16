@@ -750,36 +750,7 @@ const TeacherPortalDashboard = ({ activeTab: externalActiveTab, onTabChange }: T
 
           {/* Messages Tab */}
           <TabsContent value="messages" className="space-y-4">
-            <Card>
-              <CardHeader>
-                <CardTitle>Messages</CardTitle>
-                <CardDescription>Communication from parents, students, and administrators</CardDescription>
-              </CardHeader>
-              <CardContent>
-                <div className="space-y-4">
-                  {messages.map((message) => (
-                    <div key={message.id} className={`p-4 border rounded-lg ${!message.isRead ? 'bg-muted/50' : ''}`}>
-                      <div className="flex items-start justify-between mb-2">
-                        <div className="flex items-center gap-2">
-                          <p className="font-medium">{message.from}</p>
-                          <Badge variant="outline" className="text-xs">
-                            {message.fromType}
-                          </Badge>
-                          {!message.isRead && <Badge variant="destructive">New</Badge>}
-                        </div>
-                        <p className="text-sm text-muted-foreground">{formatDate(message.date)}</p>
-                      </div>
-                      <p className="font-medium mb-2">{message.subject}</p>
-                      <p className="text-sm text-muted-foreground mb-3">{message.preview}</p>
-                      <Button variant="outline" size="sm">
-                        <Mail className="h-4 w-4 mr-1" />
-                        Read & Reply
-                      </Button>
-                    </div>
-                  ))}
-                </div>
-              </CardContent>
-            </Card>
+            <PortalChatTab />
           </TabsContent>
         </Tabs>
       </div>

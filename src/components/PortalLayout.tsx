@@ -71,7 +71,8 @@ const principalNavItems: NavItem[] = [
   { id: "approvals", label: "Approvals", icon: CalendarCheck },
   { id: "finance", label: "Finance", icon: DollarSign },
   { id: "events", label: "Events", icon: Calendar },
-  { id: "reports", label: "Reports", icon: Mail },
+  { id: "messages", label: "Messages", icon: Mail },
+  { id: "reports", label: "Reports", icon: FileText },
 ];
 
 const vicePrincipalNavItems: NavItem[] = [
@@ -82,6 +83,7 @@ const vicePrincipalNavItems: NavItem[] = [
   { id: "teachers", label: "Teacher Performance", icon: GraduationCap },
   { id: "welfare", label: "Student Welfare", icon: Users },
   { id: "meetings", label: "Meetings", icon: Calendar },
+  { id: "messages", label: "Messages", icon: Mail },
   { id: "departments", label: "Departments", icon: BookOpen },
 ];
 
@@ -94,7 +96,8 @@ const bursarNavItems: NavItem[] = [
   { id: "expenses", label: "Expenses & Budget", icon: DollarSign },
   { id: "reports", label: "Reports & Analytics", icon: CalendarCheck },
   { id: "discounts", label: "Discounts", icon: GraduationCap },
-  { id: "audit", label: "Audit Trail", icon: Mail },
+  { id: "messages", label: "Messages", icon: Mail },
+  { id: "audit", label: "Audit Trail", icon: FileText },
 ];
 
 const accountantNavItems: NavItem[] = [
@@ -106,6 +109,7 @@ const accountantNavItems: NavItem[] = [
   { id: "budget", label: "Budget Management", icon: PieChart },
   { id: "payroll", label: "Payroll Overview", icon: Users },
   { id: "assets", label: "Assets & Liabilities", icon: Package },
+  { id: "messages", label: "Messages", icon: Mail },
   { id: "audit", label: "Audit Trail", icon: Shield },
 ];
 

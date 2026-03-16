@@ -41,6 +41,7 @@ import {
   formatPercentage,
   getPerformanceTrend,
 } from '../lib/utils';
+import { PortalChatTab } from '@/modules/user-portals/shared/components/PortalChatTab';
 
 interface VicePrincipalPortalDashboardProps {
   externalActiveTab?: string;
@@ -153,7 +154,7 @@ export default function VicePrincipalPortalDashboard({ externalActiveTab, onTabC
         {/* Main Content Tabs */}
         <Tabs value={activeTab} onValueChange={handleTabChange} className="space-y-4">
           {!externalActiveTab && (
-            <TabsList className="grid w-full grid-cols-8">
+            <TabsList className="grid w-full grid-cols-9">
               <TabsTrigger value="overview">Overview</TabsTrigger>
               <TabsTrigger value="academic">Academic</TabsTrigger>
               <TabsTrigger value="discipline">Discipline</TabsTrigger>
@@ -161,6 +162,7 @@ export default function VicePrincipalPortalDashboard({ externalActiveTab, onTabC
               <TabsTrigger value="teachers">Teachers</TabsTrigger>
               <TabsTrigger value="welfare">Welfare</TabsTrigger>
               <TabsTrigger value="meetings">Meetings</TabsTrigger>
+              <TabsTrigger value="messages">Messages</TabsTrigger>
               <TabsTrigger value="departments">Depts</TabsTrigger>
             </TabsList>
           )}
@@ -660,6 +662,11 @@ export default function VicePrincipalPortalDashboard({ externalActiveTab, onTabC
                 </div>
               </CardContent>
             </Card>
+          </TabsContent>
+
+          {/* Messages Tab */}
+          <TabsContent value="messages" className="space-y-4">
+            <PortalChatTab />
           </TabsContent>
         </Tabs>
       </div>

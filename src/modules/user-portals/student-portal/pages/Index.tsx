@@ -33,6 +33,7 @@ import {
   ArrowLeft,
 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
+import { PortalChatTab } from '@/modules/user-portals/shared/components/PortalChatTab';
 
 interface StudentPortalDashboardProps {
   activeTab?: string;
@@ -500,35 +501,7 @@ export default function StudentPortalDashboard({ activeTab: externalActiveTab, o
 
         {/* Messages Tab */}
         <TabsContent value="messages" className="space-y-4">
-          {teacherMessages.map((message) => (
-            <Card key={message.id} className="p-6">
-              <div className="space-y-4">
-                <div className="flex items-start justify-between">
-                  <div className="flex-1">
-                    <div className="flex items-center gap-3">
-                      <h3 className="text-lg font-semibold">{message.teacherName}</h3>
-                      {!message.read && <Badge variant="destructive">New</Badge>}
-                      <Badge variant={message.priority === 'High' ? 'destructive' : 'secondary'}>
-                        {message.priority}
-                      </Badge>
-                    </div>
-                    <p className="text-sm text-muted-foreground mt-1">{message.subject}</p>
-                  </div>
-                  <span className="text-sm text-muted-foreground">{formatDate(message.date)}</span>
-                </div>
-                <p className="text-sm">{message.message}</p>
-                {!message.read && (
-                  <Button
-                    onClick={() => markMessageAsRead(message.id)}
-                    variant="outline"
-                    size="sm"
-                  >
-                    Mark as Read
-                  </Button>
-                )}
-              </div>
-            </Card>
-          ))}
+          <PortalChatTab />
         </TabsContent>
 
         {/* Profile Tab */}

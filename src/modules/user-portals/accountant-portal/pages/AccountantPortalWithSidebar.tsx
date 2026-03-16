@@ -10,6 +10,7 @@ import BudgetManagementPage from "./BudgetManagementPage";
 import PayrollOverviewPage from "./PayrollOverviewPage";
 import AssetLiabilityPage from "./AssetLiabilityPage";
 import AuditTrailPage from "./AuditTrailPage";
+import { PortalChatTab } from "@/modules/user-portals/shared/components/PortalChatTab";
 import { cn } from "@/lib/utils";
 import {
   LayoutDashboard,
@@ -21,6 +22,7 @@ import {
   Users,
   Package,
   Shield,
+  Mail,
 } from "lucide-react";
 
 const accountantTabs = [
@@ -32,6 +34,7 @@ const accountantTabs = [
   { id: "budget", label: "Budget Management", icon: PieChart },
   { id: "payroll", label: "Payroll Overview", icon: Users },
   { id: "assets", label: "Assets & Liabilities", icon: Package },
+  { id: "messages", label: "Messages", icon: Mail },
   { id: "audit", label: "Audit Trail", icon: Shield },
 ];
 
@@ -54,6 +57,8 @@ export function AccountantPortalWithSidebar() {
         return <PayrollOverviewPage />;
       case "assets":
         return <AssetLiabilityPage />;
+      case "messages":
+        return <PortalChatTab />;
       case "audit":
         return <AuditTrailPage />;
       case "overview":

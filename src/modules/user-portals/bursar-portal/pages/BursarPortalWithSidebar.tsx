@@ -10,6 +10,7 @@ import ExpensesAndBudgetPage from "./ExpensesAndBudgetPage";
 import ReportsPage from "./ReportsPage";
 import DiscountsPage from "./DiscountsPage";
 import AuditTrailPage from "./AuditTrailPage";
+import { PortalChatTab } from "@/modules/user-portals/shared/components/PortalChatTab";
 
 export function BursarPortalWithSidebar() {
   const [activeTab, setActiveTab] = useState("overview");
@@ -30,6 +31,8 @@ export function BursarPortalWithSidebar() {
         return <ReportsPage />;
       case "discounts":
         return <DiscountsPage />;
+      case "messages":
+        return <PortalChatTab />;
       case "audit":
         return <AuditTrailPage />;
       case "overview":

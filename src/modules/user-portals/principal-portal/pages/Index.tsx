@@ -164,7 +164,7 @@ export default function PrincipalPortalDashboard({ externalActiveTab, onTabChang
         {/* Main Content Tabs */}
         <Tabs value={activeTab} onValueChange={handleTabChange} className="space-y-4">
           {!externalActiveTab && (
-            <TabsList className="grid w-full grid-cols-8">
+            <TabsList className="grid w-full grid-cols-9">
               <TabsTrigger value="overview">Overview</TabsTrigger>
               <TabsTrigger value="staff">Staff</TabsTrigger>
               <TabsTrigger value="departments">Departments</TabsTrigger>
@@ -172,6 +172,7 @@ export default function PrincipalPortalDashboard({ externalActiveTab, onTabChang
               <TabsTrigger value="approvals">Approvals</TabsTrigger>
               <TabsTrigger value="finance">Finance</TabsTrigger>
               <TabsTrigger value="events">Events</TabsTrigger>
+              <TabsTrigger value="messages">Messages</TabsTrigger>
               <TabsTrigger value="reports">Reports</TabsTrigger>
             </TabsList>
           )}

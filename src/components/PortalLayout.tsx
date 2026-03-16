@@ -109,6 +109,7 @@ const accountantNavItems: NavItem[] = [
   { id: "budget", label: "Budget Management", icon: PieChart },
   { id: "payroll", label: "Payroll Overview", icon: Users },
   { id: "assets", label: "Assets & Liabilities", icon: Package },
+  { id: "messages", label: "Messages", icon: Mail },
   { id: "audit", label: "Audit Trail", icon: Shield },
 ];
 

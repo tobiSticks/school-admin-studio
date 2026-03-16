@@ -32,6 +32,7 @@ import {
   Loader2,
 } from 'lucide-react';
 import { formatCurrency, formatPercentage, getEventTypeColor, getEventStatusColor, formatDate } from '../lib/utils';
+import { PortalChatTab } from '@/modules/user-portals/shared/components/PortalChatTab';
 
 interface PrincipalPortalDashboardProps {
   externalActiveTab?: string;

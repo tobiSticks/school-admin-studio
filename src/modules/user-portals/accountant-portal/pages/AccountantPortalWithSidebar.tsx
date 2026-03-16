@@ -57,6 +57,8 @@ export function AccountantPortalWithSidebar() {
         return <PayrollOverviewPage />;
       case "assets":
         return <AssetLiabilityPage />;
+      case "messages":
+        return <PortalChatTab />;
       case "audit":
         return <AuditTrailPage />;
       case "overview":

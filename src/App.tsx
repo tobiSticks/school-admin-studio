@@ -183,6 +183,7 @@ import ExaminationOfficerPortalDashboard from "./modules/user-portals/examinatio
 import { ExaminationOfficerPortalProvider } from "./modules/user-portals/examination-officer-portal/contexts/ExaminationOfficerPortalContext";
 import HRPortalDashboard from "./modules/user-portals/hr-portal/pages/Index";
 import { HRPortalProvider } from "./modules/user-portals/hr-portal/contexts/HRPortalContext";
+import { MinistryPortalWithSidebar } from "./modules/user-portals/ministry-portal/pages/MinistryPortalWithSidebar";
 
 // --- USER PORTAL AUTH ---
 import { UserPortalAuthProvider, PortalLoginPage, PortalProtectedRoute } from "./modules/user-portals/shared";

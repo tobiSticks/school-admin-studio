@@ -62,6 +62,7 @@ const portalPaths: Record<PortalRole, string> = {
   admin: '/admin/admissions-portal',
   hr: '/admin/hr-portal',
   examination_officer: '/admin/examination-officer-portal',
+  ministry_of_education: '/admin/ministry-portal',
 };
 
 export const PortalLoginPage = () => {

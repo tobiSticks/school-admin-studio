@@ -32,6 +32,7 @@ const portalCredentials = [
   { portal: 'Vice Principal', email: 'viceprincipal@demo.com', password: 'PW3450dgT@#', icon: '⭐' },
   { portal: 'HR', email: 'hr@demo.com', password: 'PW3450dgT@#', icon: '👥' },
   { portal: 'Exam Officer', email: 'examofficer@demo.com', password: 'PW3450dgT@#', icon: '📝' },
+  { portal: 'Ministry of Education', email: 'ministry@demo.com', password: 'PW3450dgT@#', icon: '🏛️' },
 ];
 
 const loginSchema = z.object({

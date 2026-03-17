@@ -142,6 +142,7 @@ const menuItems = [
       { name: "Academic Coordinator", link: "/admin/academic-coordinator-portal" },
       { name: "Examination Officer", link: "/admin/examination-officer-portal" },
       { name: "HR", link: "/admin/hr-portal" },
+      { name: "Ministry of Education", link: "/admin/ministry-portal" },
     ],
   },
   {

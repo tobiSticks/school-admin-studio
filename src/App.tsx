@@ -562,6 +562,12 @@ const App = () => {
                         </PortalProtectedRoute>
                       } />
 
+                      <Route path="/admin/ministry-portal" element={
+                        <PortalProtectedRoute requiredRole="ministry_of_education">
+                          <MinistryPortalWithSidebar />
+                        </PortalProtectedRoute>
+                      } />
+
                       <Route path="academic/elearning/" element={<DashboardLayout><ELearningIndex /></DashboardLayout>
                       } />
 

@@ -9,7 +9,7 @@ import { Loader2 } from 'lucide-react';
 import { useTenantAuth } from '../contexts/TenantAuthContext';
 import { supabase } from '@/integrations/supabase/client';
 
-type PortalRole = 
+type PortalRole =
   | 'parent'
   | 'student'
   | 'teacher'
@@ -21,7 +21,8 @@ type PortalRole =
   | 'admin'
   | 'hr'
   | 'examination_officer'
-  | 'vice_principal';
+  | 'vice_principal'
+  | 'ministry_of_education';
 
 const portalRoutes: Record<PortalRole, string> = {
   principal: '/admin/principal-portal',
@@ -36,6 +37,7 @@ const portalRoutes: Record<PortalRole, string> = {
   hr: '/admin/hr-portal',
   examination_officer: '/admin/examination-officer-portal',
   librarian: '/',
+  ministry_of_education: '/admin/ministry-portal',
 };
 
 export default function TenantDashboard() {

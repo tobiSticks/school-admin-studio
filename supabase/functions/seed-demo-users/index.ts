@@ -17,7 +17,8 @@ type PortalRole =
   | 'vice_principal'
   | 'admin'
   | 'hr'
-  | 'examination_officer';
+  | 'examination_officer'
+  | 'ministry_of_education';
 
 // Demo users configuration
 const demoUsers: Array<{ email: string; password: string; fullName: string; portalRole: PortalRole }> = [
@@ -33,6 +34,7 @@ const demoUsers: Array<{ email: string; password: string; fullName: string; port
   { email: 'admin@demo.com', password: 'PW3450dgT@#', fullName: 'Demo Admin', portalRole: 'admin' },
   { email: 'hr@demo.com', password: 'PW3450dgT@#', fullName: 'Demo HR', portalRole: 'hr' },
   { email: 'examofficer@demo.com', password: 'PW3450dgT@#', fullName: 'Demo Exam Officer', portalRole: 'examination_officer' },
+  { email: 'ministry@demo.com', password: 'PW3450dgT@#', fullName: 'Demo Ministry of Education', portalRole: 'ministry_of_education' },
 ];
 
 Deno.serve(async (req) => {

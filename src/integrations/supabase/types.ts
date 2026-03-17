@@ -4432,6 +4432,7 @@ export type Database = {
         | "hr"
         | "examination_officer"
         | "vice_principal"
+        | "ministry_of_education"
       subscription_status: "trial" | "active" | "suspended" | "cancelled"
     }
     CompositeTypes: {
@@ -4573,6 +4574,7 @@ export const Constants = {
         "hr",
         "examination_officer",
         "vice_principal",
+        "ministry_of_education",
       ],
       subscription_status: ["trial", "active", "suspended", "cancelled"],
     },

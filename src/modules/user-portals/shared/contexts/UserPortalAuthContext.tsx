@@ -20,7 +20,8 @@ export type PortalRole =
   | 'vice_principal'
   | 'admin'
   | 'hr'
-  | 'examination_officer';
+  | 'examination_officer'
+  | 'ministry_of_education';
 
 interface PortalUser {
   id: string;

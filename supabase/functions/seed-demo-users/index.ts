@@ -17,7 +17,8 @@ type PortalRole =
   | 'vice_principal'
   | 'admin'
   | 'hr'
-  | 'examination_officer';
+  | 'examination_officer'
+  | 'ministry_of_education';
 
 // Demo users configuration
 const demoUsers: Array<{ email: string; password: string; fullName: string; portalRole: PortalRole }> = [

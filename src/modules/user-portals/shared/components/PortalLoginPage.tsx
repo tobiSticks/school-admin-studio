@@ -46,6 +46,7 @@ const portalConfig: Record<PortalRole, { name: string; email: string; password: 
   admin: { name: 'Admin Portal', email: 'admin@demo.com', password: 'PW3450dgT@#', color: 'bg-orange-500' },
   hr: { name: 'HR Portal', email: 'hr@demo.com', password: 'PW3450dgT@#', color: 'bg-cyan-500' },
   examination_officer: { name: 'Examination Officer Portal', email: 'examofficer@demo.com', password: 'PW3450dgT@#', color: 'bg-lime-500' },
+  ministry_of_education: { name: 'Ministry of Education Portal', email: 'ministry@demo.com', password: 'PW3450dgT@#', color: 'bg-violet-500' },
 };
 
 const portalPaths: Record<PortalRole, string> = {

@@ -113,6 +113,17 @@ const accountantNavItems: NavItem[] = [
   { id: "audit", label: "Audit Trail", icon: Shield },
 ];
 
+const ministryNavItems: NavItem[] = [
+  { id: "overview", label: "Overview", icon: LayoutDashboard },
+  { id: "schools", label: "Schools", icon: BookOpen },
+  { id: "academics", label: "Academics", icon: GraduationCap },
+  { id: "finance", label: "Finance", icon: DollarSign },
+  { id: "staff", label: "Staff", icon: Users },
+  { id: "compliance", label: "Compliance", icon: Shield },
+  { id: "reports", label: "Reports", icon: FileText },
+  { id: "messages", label: "Messages", icon: Mail },
+];
+
 type PortalType = "parent" | "student" | "teacher" | "principal" | "vice-principal" | "bursar" | "accountant" | "ministry";
 
 interface PortalLayoutProps {

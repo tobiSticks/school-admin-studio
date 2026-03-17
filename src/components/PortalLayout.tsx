@@ -146,6 +146,7 @@ export function PortalLayout({ children, activeTab = "overview", onTabChange, po
     teacher: teacherNavItems,
     student: studentNavItems,
     parent: parentNavItems,
+    ministry: ministryNavItems,
   };
   const portalTitleMap: Record<PortalType, string> = {
     accountant: "Accounting & Finance",
@@ -155,6 +156,7 @@ export function PortalLayout({ children, activeTab = "overview", onTabChange, po
     teacher: "Teacher Portal",
     student: "Student Portal",
     parent: "Parent Portal",
+    ministry: "Ministry of Education",
   };
   const defaultUserLabelMap: Record<PortalType, string> = {
     accountant: "Accountant",
@@ -164,6 +166,7 @@ export function PortalLayout({ children, activeTab = "overview", onTabChange, po
     teacher: "Teacher",
     student: "Student",
     parent: "Parent",
+    ministry: "Ministry",
   };
   const navItems = navItemsMap[portalType];
   const portalTitle = portalTitleMap[portalType];

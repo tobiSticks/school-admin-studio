@@ -113,7 +113,7 @@ const accountantNavItems: NavItem[] = [
   { id: "audit", label: "Audit Trail", icon: Shield },
 ];
 
-type PortalType = "parent" | "student" | "teacher" | "principal" | "vice-principal" | "bursar" | "accountant";
+type PortalType = "parent" | "student" | "teacher" | "principal" | "vice-principal" | "bursar" | "accountant" | "ministry";
 
 interface PortalLayoutProps {
   children: React.ReactNode;

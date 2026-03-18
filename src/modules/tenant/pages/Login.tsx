@@ -20,6 +20,7 @@ import { useTenantAuth } from '../contexts/TenantAuthContext';
 import { toast } from 'sonner';
 
 const portalCredentials = [
+  { portal: 'Ministry of Education', email: 'ministry@demo.com', password: 'PW3450dgT@#', icon: '🏛️' },
   { portal: 'Admin', email: 'admin@demo.com', password: 'PW3450dgT@#', icon: '⚙️' },
   { portal: 'Parent', email: 'parent@demo.com', password: 'PW3450dgT@#', icon: '👨‍👩‍👧' },
   { portal: 'Student', email: 'student@demo.com', password: 'PW3450dgT@#', icon: '🎓' },
@@ -32,7 +33,6 @@ const portalCredentials = [
   { portal: 'Vice Principal', email: 'viceprincipal@demo.com', password: 'PW3450dgT@#', icon: '⭐' },
   { portal: 'HR', email: 'hr@demo.com', password: 'PW3450dgT@#', icon: '👥' },
   { portal: 'Exam Officer', email: 'examofficer@demo.com', password: 'PW3450dgT@#', icon: '📝' },
-  { portal: 'Ministry of Education', email: 'ministry@demo.com', password: 'PW3450dgT@#', icon: '🏛️' },
 ];
 
 const loginSchema = z.object({

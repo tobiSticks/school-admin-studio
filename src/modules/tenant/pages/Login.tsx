@@ -119,7 +119,9 @@ export default function TenantLogin() {
     loginForm.setValue('email', email);
     loginForm.setValue('password', password);
     setSelectedCredential(portal);
+    setShowCredentials(false);
     toast.success(`${portal} credentials applied`);
+    setTimeout(() => window.scrollTo({ top: 0, behavior: 'smooth' }), 100);
   };
 
   const loginForm = useForm<LoginFormData>({ resolver: zodResolver(loginSchema) });

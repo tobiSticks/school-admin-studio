@@ -172,6 +172,7 @@ export function PortalLayout({ children, activeTab = "overview", onTabChange, po
   const navItems = navItemsMap[portalType];
   const portalTitle = portalTitleMap[portalType];
   const defaultUserLabel = defaultUserLabelMap[portalType];
+  const { settings } = useSettings();
 
   const handleLogout = async () => {
     await logout();

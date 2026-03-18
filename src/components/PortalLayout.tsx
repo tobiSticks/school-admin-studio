@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { useSettings } from "@/modules/settings/contexts/SettingsContext";
 import { useNavigate } from "react-router-dom";
 import { ScrollingAnnouncementBar } from "@/modules/announcements/components/ScrollingAnnouncementBar";
 import { HolidayAlertBar } from "@/modules/announcements/components/HolidayAlertBar";

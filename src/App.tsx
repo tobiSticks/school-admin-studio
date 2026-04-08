@@ -56,6 +56,7 @@ import AdminPanel from "@/modules/video conference/pages/AdminPanel";
 import VideoConferences from "@/modules/video conference/pages/VideoConference";
 
 import MultiRoleIndex from "@/modules/multi-role-management/pages/Index";
+import Auth from "./pages/Auth";
 import { MySchoolsOverview } from "@/components/schools/MySchoolsOverview";
 
 import PromotionIndex from "./modules/promotion/pages/Index";

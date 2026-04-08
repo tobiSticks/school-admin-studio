@@ -375,6 +375,9 @@ const App = () => {
                     <ActiveSchoolProvider>
                     <UserPortalAuthProvider>
                     <Routes>
+                      {/* --- UNIFIED AUTH PAGE --- */}
+                      <Route path="/auth" element={<Auth />} />
+
                       {/* --- SUPER ADMIN ROUTES (Separate from Admin Dashboard) --- */}
                       <Route path="/super-admin/login" element={<SuperAdminLogin />} />
                       <Route path="/super-admin" element={<SuperAdminDashboard />} />

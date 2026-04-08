@@ -56,6 +56,7 @@ import AdminPanel from "@/modules/video conference/pages/AdminPanel";
 import VideoConferences from "@/modules/video conference/pages/VideoConference";
 
 import MultiRoleIndex from "@/modules/multi-role-management/pages/Index";
+import Auth from "./pages/Auth";
 import { MySchoolsOverview } from "@/components/schools/MySchoolsOverview";
 
 import PromotionIndex from "./modules/promotion/pages/Index";
@@ -374,6 +375,9 @@ const App = () => {
                     <ActiveSchoolProvider>
                     <UserPortalAuthProvider>
                     <Routes>
+                      {/* --- UNIFIED AUTH PAGE --- */}
+                      <Route path="/auth" element={<Auth />} />
+
                       {/* --- SUPER ADMIN ROUTES (Separate from Admin Dashboard) --- */}
                       <Route path="/super-admin/login" element={<SuperAdminLogin />} />
                       <Route path="/super-admin" element={<SuperAdminDashboard />} />

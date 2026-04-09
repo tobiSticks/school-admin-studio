@@ -60,4 +60,5 @@ export interface EnrolledStudent {
   sex: string;
   auto_admission_number: string;
   manual_admission_number: string;
+  previous_class?: string | null;
 }

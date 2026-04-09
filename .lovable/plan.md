@@ -1,51 +1,19 @@
 
 
-## Plan: Make Promotion Fully Functional
+## Plan: Fix Missing `previous_class` in Type and Query
 
 ### Problem
-The promotion module UI and database tables exist and are correctly wired, but promotion only **records decisions** in the `promotion_records` table — it never actually updates the student's `class_sought` field in `enrolled_students`. After promoting a student, they stay in their old class. Additionally, there is no `previous_class` column to track where a student came from before promotion.
+The `previous_class` column was added to the database and is being written to in all promotion functions, but:
+1. The `EnrolledStudent` TypeScript interface in `src/modules/promotion/types/student.ts` does not include `previous_class`
+2. The `fetchStudents` query in `usePromotion.ts` does not select `previous_class`
+
+These gaps mean the field is invisible to the UI and any future logic that needs it (e.g., showing "previously in X class").
 
 ### Changes
 
-**1. Database Migration — Add `previous_class` column and allow class updates**
-- Add `previous_class` (text, nullable) column to `enrolled_students` to preserve history
-- This enables reversal: when a promotion is reversed, restore `class_sought` from `previous_class`
+**1. `src/modules/promotion/types/student.ts`** — Add `previous_class?: string | null` to `EnrolledStudent`
 
-**2. Update `usePromotion.ts` — Apply promotions to `enrolled_students`**
+**2. `src/modules/promotion/hooks/usePromotion.ts`** — Add `previous_class` to the `fetchStudents` select string (line 56)
 
-In three places where promotion status is set to `'promoted'`, also update the student's actual class:
-
-- **`promoteStudent()`**: After setting `promotion_status = 'promoted'` in `promotion_records`, also run:
-  ```sql
-  UPDATE enrolled_students 
-  SET previous_class = class_sought, class_sought = <next_class> 
-  WHERE id = <student_id>
-  ```
-
-- **`promoteEntireClass()`**: After batch-promoting all students in a class, update all their `class_sought` values to the next class.
-
-- **`autoPromoteClass()`**: For students whose auto-evaluation yields `'promoted'`, update their `class_sought`.
-
-- **`reversePromotion()`**: When reversing, restore `class_sought` from `previous_class`:
-  ```sql
-  UPDATE enrolled_students 
-  SET class_sought = previous_class, previous_class = NULL 
-  WHERE id = <student_id>
-  ```
-
-- After each promotion/reversal, call `fetchStudents()` to refresh the local student list so the UI reflects the new class assignments immediately.
-
-**3. No other file changes needed**
-The `PromotionTable`, `PromotionDashboard`, `SessionSelector`, `ClassMapEditor`, and `PromotionHistory` components are already complete. The routing at `/promotion` is already in `App.tsx`. RLS policies on all three promotion tables are already configured for school admins and super admins.
-
-### Summary of What Will Work After This
-- Create a promotion session with criteria thresholds
-- Configure class map (e.g., Primary 1 → Primary 2) in the Class Map tab
-- Go to "Promote Students" tab, select a class
-- Promote individual students (green checkmark button), mark as conditional, or reverse
-- "Promote Entire Class" button promotes all students regardless of scores
-- "Auto-Promote Class" evaluates against session criteria automatically
-- **Students actually move to their new class** in the database after promotion
-- Reversals restore students to their previous class
-- Export to PDF/Excel works for any class view
+No other files need changes. Everything else (the four promotion/reversal functions, the migration, the UI components) is correctly implemented.
 

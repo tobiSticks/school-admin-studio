@@ -1,0 +1,1 @@
+ALTER TABLE public.enrolled_students ADD COLUMN previous_class text;

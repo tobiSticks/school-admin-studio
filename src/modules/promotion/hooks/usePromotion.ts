@@ -146,7 +146,21 @@ export function usePromotion(schoolId: string | null) {
       toast({ title: 'Error', description: error.message, variant: 'destructive' });
       return;
     }
-    await fetchRecords();
+
+    // Update enrolled_students for promoted students
+    if (nextClass) {
+      const promotedStudentIds = inserts.filter(i => i.promotion_status === 'promoted').map(i => i.student_id);
+      if (promotedStudentIds.length > 0) {
+        for (const sid of promotedStudentIds) {
+          await supabase.from('enrolled_students').update({
+            previous_class: className,
+            class_sought: nextClass,
+          } as any).eq('id', sid);
+        }
+      }
+    }
+
+    await Promise.all([fetchRecords(), fetchStudents()]);
     const promoted = inserts.filter(i => i.promotion_status === 'promoted').length;
     const conditional = inserts.filter(i => i.promotion_status === 'conditional').length;
     toast({ title: 'Auto-Promotion Complete', description: `${promoted} promoted, ${conditional} conditional, ${inserts.length - promoted - conditional} not promoted.` });
@@ -199,7 +213,16 @@ export function usePromotion(schoolId: string | null) {
         } as any);
       if (error) { toast({ title: 'Error', description: error.message, variant: 'destructive' }); return; }
     }
-    await fetchRecords();
+
+    // Update enrolled_students if promoted
+    if (status === 'promoted' && nextClass) {
+      await supabase.from('enrolled_students').update({
+        previous_class: student.class_sought,
+        class_sought: nextClass,
+      } as any).eq('id', studentId);
+    }
+
+    await Promise.all([fetchRecords(), fetchStudents()]);
     toast({ title: 'Student Updated', description: `${student.surname} ${student.first_name} marked as ${status}.` });
   };
 
@@ -263,11 +286,22 @@ export function usePromotion(schoolId: string | null) {
       await supabase.from('promotion_records').insert(inserts as any);
     }
 
-    await fetchRecords();
+    // Update all class students' actual class in enrolled_students
+    for (const s of classStudents) {
+      await supabase.from('enrolled_students').update({
+        previous_class: className,
+        class_sought: nextClass,
+      } as any).eq('id', s.id);
+    }
+
+    await Promise.all([fetchRecords(), fetchStudents()]);
     toast({ title: 'Entire Class Promoted', description: `All ${classStudents.length} students in ${className} promoted to ${nextClass}.` });
   };
 
   const reversePromotion = async (recordId: string, userId: string, userName: string) => {
+    // Find the record to get student_id
+    const record = records.find(r => r.id === recordId);
+
     const { error } = await supabase
       .from('promotion_records')
       .update({
@@ -279,7 +313,16 @@ export function usePromotion(schoolId: string | null) {
       } as any)
       .eq('id', recordId);
     if (error) { toast({ title: 'Error', description: error.message, variant: 'destructive' }); return; }
-    await fetchRecords();
+
+    // Restore student's previous class
+    if (record) {
+      await supabase.from('enrolled_students').update({
+        class_sought: record.current_class,
+        previous_class: null,
+      } as any).eq('id', record.student_id);
+    }
+
+    await Promise.all([fetchRecords(), fetchStudents()]);
     toast({ title: 'Promotion Reversed', variant: 'destructive' });
   };
 

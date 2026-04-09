@@ -1844,6 +1844,7 @@ export type Database = {
           pickup_person: string | null
           picture: string | null
           place_of_birth: string
+          previous_class: string | null
           previous_schools: string
           religion: string
           school_id: string
@@ -1891,6 +1892,7 @@ export type Database = {
           pickup_person?: string | null
           picture?: string | null
           place_of_birth?: string
+          previous_class?: string | null
           previous_schools?: string
           religion?: string
           school_id: string
@@ -1938,6 +1940,7 @@ export type Database = {
           pickup_person?: string | null
           picture?: string | null
           place_of_birth?: string
+          previous_class?: string | null
           previous_schools?: string
           religion?: string
           school_id?: string

@@ -177,6 +177,8 @@ const menuItems = [
 export function AppSidebar() {
   const { open, isMobile, setOpenMobile } = useSidebar();
   const { settings } = useSettings();
+  const { logout } = useTenantAuth();
+  const navigate = useNavigate();
   const { schoolName, schoolLogo } = settings.school;
 
   const handleMobileNavClick = () => {

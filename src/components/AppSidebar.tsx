@@ -1,4 +1,5 @@
-import { NavLink } from "react-router-dom";
+import { NavLink, useNavigate } from "react-router-dom";
+import { useTenantAuth } from "@/modules/tenant/contexts/TenantAuthContext";
 import {
   LayoutDashboard,
   Shield,
@@ -344,8 +345,9 @@ export function AppSidebar() {
                 <AlertDialogCancel>Cancel</AlertDialogCancel>
                 <AlertDialogAction
                   className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
-                  onClick={() => {
-                    console.log('Logout confirmed');
+                  onClick={async () => {
+                    await logout();
+                    navigate('/tenant/login');
                   }}
                 >
                   Logout

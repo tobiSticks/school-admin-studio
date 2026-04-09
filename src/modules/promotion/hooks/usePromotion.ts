@@ -52,7 +52,7 @@ export function usePromotion(schoolId: string | null) {
     if (!schoolId) return;
     const { data } = await supabase
       .from('enrolled_students')
-      .select('id, school_id, first_name, surname, middle_name, class_sought, sex, auto_admission_number, manual_admission_number')
+      .select('id, school_id, first_name, surname, middle_name, class_sought, sex, auto_admission_number, manual_admission_number, previous_class')
       .eq('school_id', schoolId);
     if (data) setStudents(data as unknown as EnrolledStudent[]);
   }, [schoolId]);

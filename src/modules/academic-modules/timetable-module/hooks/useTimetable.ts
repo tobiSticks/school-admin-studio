@@ -96,9 +96,9 @@ export function useTimetable({ level, className, arm, term, academicYear }: UseT
       school_id: schoolId,
       entry_id: result.data?.id,
       change_type: existing ? "edit" : "create",
-      previous_data: existing ? (existing as unknown as Record<string, unknown>) : null,
-      new_data: row as unknown as Record<string, unknown>,
-    });
+      previous_data: existing ? JSON.parse(JSON.stringify(existing)) : null,
+      new_data: JSON.parse(JSON.stringify(row)),
+    } as any);
 
     await fetchEntries();
     await fetchChangeLogs();
@@ -148,8 +148,8 @@ export function useTimetable({ level, className, arm, term, academicYear }: UseT
     await supabase.from("timetable_change_log").insert({
       school_id: schoolId,
       change_type: "auto-generate",
-      new_data: { class_name: className, arm, level, term, academic_year: academicYear } as unknown as Record<string, unknown>,
-    });
+      new_data: { class_name: className, arm, level, term, academic_year: academicYear },
+    } as any);
 
     await fetchEntries();
     await fetchChangeLogs();
@@ -164,8 +164,8 @@ export function useTimetable({ level, className, arm, term, academicYear }: UseT
       school_id: schoolId,
       entry_id: entryId,
       change_type: "delete",
-      previous_data: existing ? (existing as unknown as Record<string, unknown>) : null,
-    });
+      previous_data: existing ? JSON.parse(JSON.stringify(existing)) : null,
+    } as any);
 
     await supabase.from("timetable_entries").delete().eq("id", entryId);
     await fetchEntries();
@@ -190,7 +190,7 @@ export function useTimetable({ level, className, arm, term, academicYear }: UseT
       change_type: "revert",
       previous_data: log.new_data,
       new_data: log.previous_data,
-    });
+    } as any);
 
     await fetchEntries();
     await fetchChangeLogs();

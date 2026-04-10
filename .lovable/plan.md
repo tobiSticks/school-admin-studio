@@ -1,19 +1,23 @@
 
 
-## Plan: Fix Missing `previous_class` in Type and Query
+## Plan: Fix Sidebar Logout Button
 
 ### Problem
-The `previous_class` column was added to the database and is being written to in all promotion functions, but:
-1. The `EnrolledStudent` TypeScript interface in `src/modules/promotion/types/student.ts` does not include `previous_class`
-2. The `fetchStudents` query in `usePromotion.ts` does not select `previous_class`
+The `AlertDialogAction`'s `onClick` is an async function that awaits `logout()` then calls `navigate()`. However, `AlertDialogAction` immediately closes and unmounts the dialog on click, which can interrupt the async chain. Additionally, if `logout()` throws a network error (which the console logs suggest is happening), there is no try/catch, so `navigate()` never fires.
 
-These gaps mean the field is invisible to the UI and any future logic that needs it (e.g., showing "previously in X class").
+### Fix (`src/components/AppSidebar.tsx`)
 
-### Changes
+Replace the inline `onClick` on `AlertDialogAction` with a handler that:
+1. Wraps `logout()` in a try/catch (so network errors don't block navigation)
+2. Always navigates to `/auth` (the new unified auth page) regardless of whether signOut succeeds or fails
+3. Uses `window.location.href = '/auth'` instead of `navigate()` to force a full page reload, which clears any stale auth state and avoids issues with component unmounting
 
-**1. `src/modules/promotion/types/student.ts`** — Add `previous_class?: string | null` to `EnrolledStudent`
+```typescript
+onClick={() => {
+  logout().catch(() => {});
+  window.location.href = '/auth';
+}}
+```
 
-**2. `src/modules/promotion/hooks/usePromotion.ts`** — Add `previous_class` to the `fetchStudents` select string (line 56)
-
-No other files need changes. Everything else (the four promotion/reversal functions, the migration, the UI components) is correctly implemented.
+This is a single-line change in the existing `AlertDialogAction` onClick handler (line 350-353).
 

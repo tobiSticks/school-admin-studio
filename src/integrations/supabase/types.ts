@@ -4000,6 +4000,178 @@ export type Database = {
         }
         Relationships: []
       }
+      timetable_change_log: {
+        Row: {
+          change_type: string
+          changed_by: string | null
+          changed_by_name: string | null
+          created_at: string
+          entry_id: string | null
+          id: string
+          new_data: Json | null
+          previous_data: Json | null
+          school_id: string
+        }
+        Insert: {
+          change_type: string
+          changed_by?: string | null
+          changed_by_name?: string | null
+          created_at?: string
+          entry_id?: string | null
+          id?: string
+          new_data?: Json | null
+          previous_data?: Json | null
+          school_id: string
+        }
+        Update: {
+          change_type?: string
+          changed_by?: string | null
+          changed_by_name?: string | null
+          created_at?: string
+          entry_id?: string | null
+          id?: string
+          new_data?: Json | null
+          previous_data?: Json | null
+          school_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "timetable_change_log_entry_id_fkey"
+            columns: ["entry_id"]
+            isOneToOne: false
+            referencedRelation: "timetable_entries"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "timetable_change_log_school_id_fkey"
+            columns: ["school_id"]
+            isOneToOne: false
+            referencedRelation: "schools"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      timetable_entries: {
+        Row: {
+          academic_year: string
+          arm: string
+          break_label: string | null
+          class_name: string
+          classroom: string | null
+          created_at: string
+          created_by: string | null
+          day_of_week: string
+          end_time: string
+          id: string
+          is_break: boolean
+          level: string
+          period_number: number
+          school_id: string
+          start_time: string
+          subject: string | null
+          teacher_name: string | null
+          term: string
+          updated_at: string
+        }
+        Insert: {
+          academic_year?: string
+          arm?: string
+          break_label?: string | null
+          class_name: string
+          classroom?: string | null
+          created_at?: string
+          created_by?: string | null
+          day_of_week: string
+          end_time: string
+          id?: string
+          is_break?: boolean
+          level: string
+          period_number: number
+          school_id: string
+          start_time: string
+          subject?: string | null
+          teacher_name?: string | null
+          term?: string
+          updated_at?: string
+        }
+        Update: {
+          academic_year?: string
+          arm?: string
+          break_label?: string | null
+          class_name?: string
+          classroom?: string | null
+          created_at?: string
+          created_by?: string | null
+          day_of_week?: string
+          end_time?: string
+          id?: string
+          is_break?: boolean
+          level?: string
+          period_number?: number
+          school_id?: string
+          start_time?: string
+          subject?: string | null
+          teacher_name?: string | null
+          term?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "timetable_entries_school_id_fkey"
+            columns: ["school_id"]
+            isOneToOne: false
+            referencedRelation: "schools"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      timetable_templates: {
+        Row: {
+          break_config: Json
+          created_at: string
+          created_by: string | null
+          id: string
+          level: string
+          periods_per_day: number
+          school_id: string
+          subjects_list: Json
+          template_name: string
+          updated_at: string
+        }
+        Insert: {
+          break_config?: Json
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          level: string
+          periods_per_day?: number
+          school_id: string
+          subjects_list?: Json
+          template_name: string
+          updated_at?: string
+        }
+        Update: {
+          break_config?: Json
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          level?: string
+          periods_per_day?: number
+          school_id?: string
+          subjects_list?: Json
+          template_name?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "timetable_templates_school_id_fkey"
+            columns: ["school_id"]
+            isOneToOne: false
+            referencedRelation: "schools"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       user_activity_logs: {
         Row: {
           action: string

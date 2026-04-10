@@ -1,76 +1,47 @@
-import { useState } from "react";
-import { SchoolLevel, UserRole, TimetableEntry, canEditTimetable } from "../types/timetable";
+import { SchoolLevel, UserRole, TimetableEntry, canEditTimetable, LEVEL_PERIODS, DAYS, PeriodSlot } from "../types/timetable";
 import { Card } from "@/components/ui/card";
 import { TimetableCell } from "./TimetableCell";
 import { Badge } from "@/components/ui/badge";
-import { AlertCircle } from "lucide-react";
+import { AlertCircle, Loader2 } from "lucide-react";
 
 interface TimetableGridProps {
   level: SchoolLevel;
   role: UserRole;
+  entries: TimetableEntry[];
+  loading: boolean;
+  className: string;
+  arm: string;
+  onCellEdit: (entry: Partial<TimetableEntry> & { day_of_week: string; period_number: number }) => void;
+  onCheckConflict: (teacher: string, day: string, period: number) => Promise<string | null>;
 }
 
-const DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"];
-const TIME_SLOTS = [
-  "08:00 - 09:00",
-  "09:00 - 10:00",
-  "10:00 - 11:00",
-  "11:00 - 12:00",
-  "12:00 - 13:00",
-  "14:00 - 15:00",
-  "15:00 - 16:00",
-];
-
-const SAMPLE_DATA: Record<SchoolLevel, TimetableEntry[]> = {
-  creche: [
-    { id: "1", class: "Creche A", subject: "Play Time", teacher: "Mrs. Obi", time: "08:00 - 09:00", classroom: "Room 1", level: "creche", dayOfWeek: "Monday" },
-    { id: "2", class: "Creche A", subject: "Story Time", teacher: "Mrs. Obi", time: "09:00 - 10:00", classroom: "Room 1", level: "creche", dayOfWeek: "Monday" },
-  ],
-  nursery: [
-    { id: "3", class: "Nursery 1", subject: "English", teacher: "Miss Alade", time: "08:00 - 09:00", classroom: "Room 5", level: "nursery", dayOfWeek: "Monday" },
-    { id: "4", class: "Nursery 1", subject: "Mathematics", teacher: "Mr. Bello", time: "09:00 - 10:00", classroom: "Room 5", level: "nursery", dayOfWeek: "Monday" },
-  ],
-  primary: [
-    { id: "5", class: "Primary 3", subject: "Mathematics", teacher: "Mrs. Adebayo", time: "08:00 - 09:00", classroom: "Room 12", level: "primary", dayOfWeek: "Monday", lastUpdatedBy: "Admin", lastUpdatedTimestamp: "2025-10-14T15:45:00Z" },
-    { id: "6", class: "Primary 3", subject: "English", teacher: "Mr. Chukwu", time: "09:00 - 10:00", classroom: "Room 12", level: "primary", dayOfWeek: "Monday" },
-    { id: "7", class: "Primary 3", subject: "Science", teacher: "Dr. Okafor", time: "10:00 - 11:00", classroom: "Lab 1", level: "primary", dayOfWeek: "Monday" },
-  ],
-  secondary: [
-    { id: "8", class: "JSS 2", subject: "Chemistry", teacher: "Dr. Ibrahim", time: "08:00 - 09:00", classroom: "Lab 3", level: "secondary", dayOfWeek: "Monday" },
-    { id: "9", class: "JSS 2", subject: "Physics", teacher: "Mr. Eze", time: "09:00 - 10:00", classroom: "Lab 2", level: "secondary", dayOfWeek: "Monday" },
-  ],
-};
-
-export const TimetableGrid = ({ level, role }: TimetableGridProps) => {
-  const [timetableData, setTimetableData] = useState<TimetableEntry[]>(SAMPLE_DATA[level]);
+export const TimetableGrid = ({ level, role, entries, loading, className, arm, onCellEdit, onCheckConflict }: TimetableGridProps) => {
   const canEdit = canEditTimetable(role);
+  const periods = LEVEL_PERIODS[level];
 
-  const getEntryForSlot = (day: string, time: string) => {
-    return timetableData.find(entry => entry.dayOfWeek === day && entry.time === time);
+  const getEntry = (day: string, periodNumber: number) => {
+    return entries.find(e => e.day_of_week === day && e.period_number === periodNumber);
   };
 
-  const handleCellUpdate = (entry: TimetableEntry) => {
-    setTimetableData(prev => {
-      const index = prev.findIndex(e => e.id === entry.id);
-      if (index >= 0) {
-        const updated = [...prev];
-        updated[index] = {
-          ...entry,
-          lastUpdatedBy: role === "admin" ? "Admin" : "Principal",
-          lastUpdatedTimestamp: new Date().toISOString(),
-        };
-        return updated;
-      }
-      return [...prev, entry];
-    });
-  };
+  if (loading) {
+    return (
+      <Card className="p-12 flex items-center justify-center">
+        <Loader2 className="h-8 w-8 animate-spin text-primary" />
+      </Card>
+    );
+  }
 
   return (
-    <Card className="p-6 shadow-lg border-border">
+    <Card className="p-4 sm:p-6 shadow-lg border-border">
       <div className="mb-4 flex items-center justify-between">
-        <h2 className="text-2xl font-bold text-foreground">
-          {level.charAt(0).toUpperCase() + level.slice(1)} Timetable
-        </h2>
+        <div>
+          <h2 className="text-xl font-bold text-foreground">
+            {className} — Arm {arm}
+          </h2>
+          <p className="text-sm text-muted-foreground">
+            {level === "creche" ? "Crèche" : level === "jss" ? "Junior Secondary" : level === "sss" ? "Senior Secondary" : level.charAt(0).toUpperCase() + level.slice(1)} Level
+          </p>
+        </div>
         {!canEdit && (
           <Badge variant="outline" className="gap-1">
             <AlertCircle className="h-3 w-3" />
@@ -78,39 +49,51 @@ export const TimetableGrid = ({ level, role }: TimetableGridProps) => {
           </Badge>
         )}
       </div>
-      
+
       <div className="overflow-x-auto">
-        <table className="w-full border-collapse">
+        <table className="w-full border-collapse min-w-[700px]">
           <thead>
             <tr className="bg-muted">
-              <th className="border border-border p-3 text-left font-semibold text-sm">Time</th>
+              <th className="border border-border p-2 text-left font-semibold text-xs w-[100px]">Time</th>
               {DAYS.map(day => (
-                <th key={day} className="border border-border p-3 text-center font-semibold text-sm">
+                <th key={day} className="border border-border p-2 text-center font-semibold text-xs">
                   {day}
                 </th>
               ))}
             </tr>
           </thead>
           <tbody>
-            {TIME_SLOTS.map(time => (
-              <tr key={time} className="hover:bg-muted/50 transition-colors">
-                <td className="border border-border p-3 font-medium text-sm bg-muted/30">
-                  {time}
+            {periods.map((slot) => (
+              <tr key={slot.period_number} className={slot.is_break ? "" : "hover:bg-muted/30 transition-colors"}>
+                <td className={`border border-border p-2 text-xs font-medium ${slot.is_break ? "bg-muted" : "bg-muted/20"}`}>
+                  <div>{slot.start_time} - {slot.end_time}</div>
+                  {slot.is_break && (
+                    <div className="text-[10px] text-muted-foreground">{slot.break_label}</div>
+                  )}
                 </td>
-                {DAYS.map(day => {
-                  const entry = getEntryForSlot(day, time);
-                  return (
-                    <TimetableCell
-                      key={`${day}-${time}`}
-                      entry={entry}
-                      day={day}
-                      time={time}
-                      level={level}
-                      canEdit={canEdit}
-                      onUpdate={handleCellUpdate}
-                    />
-                  );
-                })}
+                {slot.is_break ? (
+                  <td colSpan={5} className="border border-border p-3 text-center bg-muted/50">
+                    <span className="text-sm font-medium text-muted-foreground">{slot.break_label}</span>
+                  </td>
+                ) : (
+                  DAYS.map(day => {
+                    const entry = getEntry(day, slot.period_number);
+                    return (
+                      <TimetableCell
+                        key={`${day}-${slot.period_number}`}
+                        entry={entry}
+                        day={day}
+                        periodNumber={slot.period_number}
+                        startTime={slot.start_time}
+                        endTime={slot.end_time}
+                        level={level}
+                        canEdit={canEdit}
+                        onUpdate={onCellEdit}
+                        onCheckConflict={onCheckConflict}
+                      />
+                    );
+                  })
+                )}
               </tr>
             ))}
           </tbody>

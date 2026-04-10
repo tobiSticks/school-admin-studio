@@ -347,9 +347,9 @@ export function AppSidebar() {
                 <AlertDialogCancel>Cancel</AlertDialogCancel>
                 <AlertDialogAction
                   className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
-                  onClick={async () => {
-                    await logout();
-                    navigate('/tenant/login');
+                  onClick={() => {
+                    logout().catch(() => {});
+                    window.location.href = '/auth';
                   }}
                 >
                   Logout

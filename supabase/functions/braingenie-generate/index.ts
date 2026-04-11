@@ -16,7 +16,9 @@ CRITICAL RULES:
 - Each question must have a clear, unambiguous correct answer
 - Cognitive levels: knowledge (recall), comprehension (understanding), application (using knowledge), analysis (breaking down)
 - Theory questions must include detailed model answers
-- Marks allocation must be realistic`;
+- Marks allocation must be realistic
+- For comprehension questions, include a passage_text field with the reading passage
+- For theory/essay questions that have sub-parts, use sub_questions array with label (a, b, c), text, marks, and model_answer`;
 
   switch (examBoard) {
     case "jamb":
@@ -36,6 +38,7 @@ JAMB (UTME) FORMAT:
 WAEC (WASSCE) FORMAT:
 - Section A: Objective questions with options A-E (typically 50 questions, 1 mark each)
 - Section B: Structured theory questions requiring step-by-step answers (typically 4-6 questions, 10-15 marks each)
+  * Theory questions SHOULD have sub_questions with parts (a), (b), (c) etc., each with its own marks and model_answer
 - Section C: Essay questions requiring detailed discussion (typically 2-3 questions, 20-25 marks each)
 - Theory questions MUST include model answers
 - Mark allocation must be specified for each sub-question`;
@@ -46,6 +49,7 @@ WAEC (WASSCE) FORMAT:
 NECO (SSCE) FORMAT:
 - Paper 1: Objective questions with options A-E (typically 60 questions)
 - Paper 2: Theory/Essay questions with detailed working expected
+  * Theory questions SHOULD have sub_questions with parts (a), (b), (c) etc.
 - Theory questions must include marking scheme/model answers
 - Questions should follow NECO's standard phrasing conventions
 - Difficulty: progressive within each section`;
@@ -71,8 +75,8 @@ serve(async (req) => {
     const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
     if (!LOVABLE_API_KEY) throw new Error("LOVABLE_API_KEY is not configured");
 
-    // Truncate document to ~8000 chars to stay within context
-    const truncatedText = documentText?.slice(0, 8000) || "";
+    // Increased to 15000 chars for bigger documents
+    const truncatedText = documentText?.slice(0, 15000) || "";
 
     const systemPrompt = buildSystemPrompt(examBoard, subject, classLevel);
 
@@ -96,6 +100,9 @@ ${sectionInstructions}
 Subject: ${subject}
 Class: ${classLevel}
 Exam Board: ${examBoard.toUpperCase()}
+
+IMPORTANT: For theory questions in WAEC/NECO format, use sub_questions to break them into parts (a), (b), (c) with individual marks and model answers.
+For comprehension questions, provide the passage_text field.
 
 Generate the questions now using the generate_questions tool.`;
 
@@ -125,6 +132,21 @@ Generate the questions now using the generate_questions tool.`;
                   cognitive_level: { type: "string", enum: ["knowledge", "comprehension", "application", "analysis"] },
                   section: { type: "string", enum: ["A", "B", "C"] },
                   model_answer: { type: "string", description: "Detailed answer for theory/essay questions" },
+                  passage_text: { type: "string", description: "Reading passage for comprehension questions" },
+                  sub_questions: {
+                    type: "array",
+                    description: "Sub-parts for theory questions e.g. (a), (b), (c)",
+                    items: {
+                      type: "object",
+                      properties: {
+                        label: { type: "string", description: "e.g. a, b, c" },
+                        text: { type: "string" },
+                        marks: { type: "number" },
+                        model_answer: { type: "string" },
+                      },
+                      required: ["label", "text", "marks"],
+                    },
+                  },
                 },
                 required: ["question_number", "question_text", "question_type", "correct_answer", "marks", "cognitive_level", "section"],
                 additionalProperties: false,

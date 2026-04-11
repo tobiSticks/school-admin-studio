@@ -3,13 +3,13 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Badge } from "@/components/ui/badge";
 import { Brain, Upload, FileText, Sparkles } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import * as pdfjsLib from "pdfjs-dist";
 import ExamBoardSelector from "./ExamBoardSelector";
-import { EXAM_BOARD_CONFIG, NIGERIAN_SUBJECTS, CLASS_LEVELS, type ExamBoard, type GeneratePayload, type GeneratedQuestionRaw } from "../types";
+import { EXAM_BOARD_CONFIG, EXAM_TYPES, NIGERIAN_SUBJECTS, CLASS_LEVELS, type ExamBoard, type ExamType, type GeneratePayload, type GeneratedQuestionRaw } from "../types";
 
 if (typeof window !== "undefined") {
   pdfjsLib.GlobalWorkerOptions.workerSrc = `https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.0.379/pdf.worker.min.mjs`;
@@ -27,8 +27,20 @@ async function extractTextFromPDF(file: File): Promise<string> {
   return fullText.trim();
 }
 
+export interface ExamMeta {
+  subject: string;
+  classLevel: string;
+  examBoard: ExamBoard;
+  fileName: string;
+  examType: ExamType;
+  schoolName: string;
+  timeAllowed: string;
+  instructions: string;
+  term: string;
+}
+
 interface QuestionGeneratorFormProps {
-  onGenerated: (questions: GeneratedQuestionRaw[], meta: { subject: string; classLevel: string; examBoard: ExamBoard; fileName: string }) => void;
+  onGenerated: (questions: GeneratedQuestionRaw[], meta: ExamMeta) => void;
   isGenerating: boolean;
   onGenerate: (payload: GeneratePayload) => Promise<GeneratedQuestionRaw[]>;
 }
@@ -41,6 +53,12 @@ export default function QuestionGeneratorForm({ onGenerated, isGenerating, onGen
   const [classLevel, setClassLevel] = useState("");
   const [questionCount, setQuestionCount] = useState(EXAM_BOARD_CONFIG.jamb.defaultCount);
   const [term, setTerm] = useState("1st Term");
+
+  // Exam metadata
+  const [examType, setExamType] = useState<ExamType>("exam");
+  const [schoolName, setSchoolName] = useState("");
+  const [timeAllowed, setTimeAllowed] = useState("");
+  const [instructions, setInstructions] = useState("");
 
   // Section counts for WAEC/NECO
   const [sectionACt, setSectionACt] = useState(40);
@@ -116,7 +134,17 @@ export default function QuestionGeneratorForm({ onGenerated, isGenerating, onGen
     });
 
     if (questions.length > 0) {
-      onGenerated(questions, { subject, classLevel, examBoard, fileName: uploadedFile.name });
+      onGenerated(questions, {
+        subject,
+        classLevel,
+        examBoard,
+        fileName: uploadedFile.name,
+        examType,
+        schoolName,
+        timeAllowed,
+        instructions,
+        term,
+      });
       toast({ title: "Questions Generated!", description: `${questions.length} questions created in ${config.label} format.` });
     }
   };
@@ -127,9 +155,48 @@ export default function QuestionGeneratorForm({ onGenerated, isGenerating, onGen
     <Card>
       <CardHeader>
         <CardTitle>Generate Exam Questions</CardTitle>
-        <CardDescription>Upload study material and select exam board format</CardDescription>
+        <CardDescription>Upload study material and configure exam paper settings</CardDescription>
       </CardHeader>
       <CardContent className="space-y-6">
+        {/* Exam Paper Config */}
+        <div className="p-4 bg-muted/30 rounded-lg border border-border space-y-4">
+          <Label className="text-base font-semibold">Exam Paper Settings</Label>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="space-y-2">
+              <Label className="text-xs">School Name</Label>
+              <Input value={schoolName} onChange={e => setSchoolName(e.target.value)} placeholder="e.g., Kings College Lagos" />
+            </div>
+            <div className="space-y-2">
+              <Label className="text-xs">Exam Type</Label>
+              <Select value={examType} onValueChange={(v) => setExamType(v as ExamType)}>
+                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectContent>
+                  {EXAM_TYPES.map(t => <SelectItem key={t.value} value={t.value}>{t.label}</SelectItem>)}
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="space-y-2">
+              <Label className="text-xs">Time Allowed</Label>
+              <Input value={timeAllowed} onChange={e => setTimeAllowed(e.target.value)} placeholder="e.g., 2 Hours 30 Minutes" />
+            </div>
+            <div className="space-y-2">
+              <Label className="text-xs">Term</Label>
+              <Select value={term} onValueChange={setTerm}>
+                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="1st Term">1st Term</SelectItem>
+                  <SelectItem value="2nd Term">2nd Term</SelectItem>
+                  <SelectItem value="3rd Term">3rd Term</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+          </div>
+          <div className="space-y-2">
+            <Label className="text-xs">Instructions (optional)</Label>
+            <Textarea value={instructions} onChange={e => setInstructions(e.target.value)} placeholder="e.g., Answer ALL questions in Section A and any THREE from Section B" rows={2} />
+          </div>
+        </div>
+
         {/* Exam Board */}
         <div className="space-y-2">
           <Label className="text-base font-semibold">Exam Board Format</Label>
@@ -176,19 +243,6 @@ export default function QuestionGeneratorForm({ onGenerated, isGenerating, onGen
               </SelectContent>
             </Select>
           </div>
-        </div>
-
-        {/* Term */}
-        <div className="space-y-2">
-          <Label>Term</Label>
-          <Select value={term} onValueChange={setTerm}>
-            <SelectTrigger><SelectValue /></SelectTrigger>
-            <SelectContent>
-              <SelectItem value="1st Term">1st Term</SelectItem>
-              <SelectItem value="2nd Term">2nd Term</SelectItem>
-              <SelectItem value="3rd Term">3rd Term</SelectItem>
-            </SelectContent>
-          </Select>
         </div>
 
         {/* Question Count */}

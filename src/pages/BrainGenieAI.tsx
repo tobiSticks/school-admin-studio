@@ -1,21 +1,23 @@
 import { useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Brain, Sparkles, BookOpen } from "lucide-react";
+import { Brain, Sparkles, BookOpen, PenTool } from "lucide-react";
 import QuestionGeneratorForm from "@/modules/braingenie/components/QuestionGeneratorForm";
+import type { ExamMeta } from "@/modules/braingenie/components/QuestionGeneratorForm";
 import GeneratedQuestionsReview from "@/modules/braingenie/components/GeneratedQuestionsReview";
 import QuestionBankLibrary from "@/modules/braingenie/components/QuestionBankLibrary";
 import ExamFormatPreview from "@/modules/braingenie/components/ExamFormatPreview";
+import ManualQuestionEntry from "@/modules/braingenie/components/ManualQuestionEntry";
 import { useGenerateQuestions, useQuestionBanks, useQuestionsByBank, useSaveQuestionBank, useDeleteQuestionBank } from "@/modules/braingenie/hooks/useBrainGenie";
 import { exportExamPDF } from "@/modules/braingenie/lib/exportExamPDF";
-import type { ExamBoard, GeneratedQuestionRaw } from "@/modules/braingenie/types";
+import type { ExamBoard, GeneratedQuestionRaw, QuestionBank } from "@/modules/braingenie/types";
 import { useSchoolId } from "@/hooks/useSchoolId";
 
 export default function BrainGenieAI() {
   const schoolId = useSchoolId();
   const [activeTab, setActiveTab] = useState("generate");
   const [generatedQuestions, setGeneratedQuestions] = useState<GeneratedQuestionRaw[]>([]);
-  const [meta, setMeta] = useState<{ subject: string; classLevel: string; examBoard: ExamBoard; fileName: string } | null>(null);
+  const [meta, setMeta] = useState<ExamMeta | null>(null);
   const [viewingBankId, setViewingBankId] = useState<string | null>(null);
 
   const { generate, isGenerating } = useGenerateQuestions();
@@ -24,7 +26,7 @@ export default function BrainGenieAI() {
   const saveMutation = useSaveQuestionBank(schoolId);
   const deleteMutation = useDeleteQuestionBank();
 
-  const handleGenerated = (questions: GeneratedQuestionRaw[], m: typeof meta) => {
+  const handleGenerated = (questions: GeneratedQuestionRaw[], m: ExamMeta) => {
     setGeneratedQuestions(questions);
     setMeta(m);
     setActiveTab("review");
@@ -40,11 +42,15 @@ export default function BrainGenieAI() {
       subject: meta.subject,
       classLevel: meta.classLevel,
       examBoard: meta.examBoard,
-      term: "",
+      term: meta.term || "",
       academicSession: "",
       sourceDocumentName: meta.fileName,
       questions: generatedQuestions,
       userId: user.id,
+      examType: meta.examType,
+      schoolName: meta.schoolName,
+      timeAllowed: meta.timeAllowed,
+      instructions: meta.instructions,
     }, {
       onSuccess: () => {
         setGeneratedQuestions([]);
@@ -54,19 +60,22 @@ export default function BrainGenieAI() {
     });
   };
 
-  const handleExportGenerated = () => {
+  const handleExportGenerated = (includeAnswers: boolean) => {
     if (!meta || generatedQuestions.length === 0) return;
     exportExamPDF(generatedQuestions, {
       examBoard: meta.examBoard,
       subject: meta.subject,
       classLevel: meta.classLevel,
-      includeAnswers: true,
+      includeAnswers,
+      schoolName: meta.schoolName,
+      examType: meta.examType,
+      timeAllowed: meta.timeAllowed,
+      instructions: meta.instructions,
     });
   };
 
   const viewingBank = banks.find((b) => b.id === viewingBankId);
 
-  // Show exam preview if viewing a bank
   if (viewingBankId && viewingBank) {
     return (
       <div className="min-h-screen bg-background p-6">
@@ -77,14 +86,19 @@ export default function BrainGenieAI() {
             subject={viewingBank.subject}
             classLevel={viewingBank.class_level}
             bankTitle={viewingBank.title}
+            bank={viewingBank as unknown as QuestionBank}
             onBack={() => setViewingBankId(null)}
-            onExportPDF={() =>
+            onExportPDF={(includeAnswers) =>
               exportExamPDF(viewQuestions, {
                 examBoard: viewingBank.exam_board as ExamBoard,
                 subject: viewingBank.subject,
                 classLevel: viewingBank.class_level,
                 title: viewingBank.title,
-                includeAnswers: true,
+                includeAnswers,
+                schoolName: (viewingBank as any).school_name || "",
+                examType: (viewingBank as any).exam_type || "",
+                timeAllowed: (viewingBank as any).time_allowed || "",
+                instructions: (viewingBank as any).instructions || "",
               })
             }
           />
@@ -96,7 +110,6 @@ export default function BrainGenieAI() {
   return (
     <div className="min-h-screen bg-background p-6">
       <div className="max-w-5xl mx-auto space-y-6">
-        {/* Header */}
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3">
             <div className="p-3 rounded-lg bg-gradient-to-r from-purple-500 to-indigo-600">
@@ -113,9 +126,12 @@ export default function BrainGenieAI() {
         </div>
 
         <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
-          <TabsList className="grid w-full grid-cols-3">
+          <TabsList className="grid w-full grid-cols-4">
             <TabsTrigger value="generate">
               <Brain className="h-4 w-4 mr-1" />Generate
+            </TabsTrigger>
+            <TabsTrigger value="manual">
+              <PenTool className="h-4 w-4 mr-1" />Manual Entry
             </TabsTrigger>
             <TabsTrigger value="review">
               Review ({generatedQuestions.length})
@@ -133,6 +149,10 @@ export default function BrainGenieAI() {
             />
           </TabsContent>
 
+          <TabsContent value="manual">
+            <ManualQuestionEntry onComplete={handleGenerated} />
+          </TabsContent>
+
           <TabsContent value="review">
             <GeneratedQuestionsReview
               questions={generatedQuestions}
@@ -142,6 +162,7 @@ export default function BrainGenieAI() {
               onSave={handleSave}
               onExportPDF={handleExportGenerated}
               isSaving={saveMutation.isPending}
+              onUpdateQuestions={setGeneratedQuestions}
             />
           </TabsContent>
 

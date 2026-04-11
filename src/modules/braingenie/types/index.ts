@@ -2,6 +2,23 @@ export type ExamBoard = 'jamb' | 'waec' | 'neco' | 'custom';
 export type QuestionType = 'objective' | 'theory' | 'essay' | 'comprehension' | 'fill_in_gap';
 export type CognitiveLevel = 'knowledge' | 'comprehension' | 'application' | 'analysis';
 export type Section = 'A' | 'B' | 'C';
+export type ExamType = 'ca1' | 'ca2' | 'mid_term' | 'exam' | 'mock' | 'promotion';
+
+export const EXAM_TYPES: { value: ExamType; label: string }[] = [
+  { value: 'ca1', label: 'Continuous Assessment 1 (CA1)' },
+  { value: 'ca2', label: 'Continuous Assessment 2 (CA2)' },
+  { value: 'mid_term', label: 'Mid-Term Test' },
+  { value: 'exam', label: 'End of Term Examination' },
+  { value: 'mock', label: 'Mock Examination' },
+  { value: 'promotion', label: 'Promotion Examination' },
+];
+
+export interface SubQuestion {
+  label: string; // e.g. "a", "b", "c"
+  text: string;
+  marks: number;
+  model_answer?: string;
+}
 
 export interface QuestionBank {
   id: string;
@@ -17,6 +34,10 @@ export interface QuestionBank {
   created_by: string;
   created_at: string;
   updated_at: string;
+  exam_type?: string;
+  school_name?: string;
+  time_allowed?: string;
+  instructions?: string;
 }
 
 export interface Question {
@@ -37,6 +58,8 @@ export interface Question {
   section: Section;
   model_answer: string | null;
   created_at: string;
+  passage_text?: string | null;
+  sub_questions?: SubQuestion[] | null;
 }
 
 export interface GeneratePayload {
@@ -63,6 +86,8 @@ export interface GeneratedQuestionRaw {
   cognitive_level: CognitiveLevel;
   section: Section;
   model_answer?: string;
+  passage_text?: string;
+  sub_questions?: SubQuestion[];
 }
 
 export const EXAM_BOARD_CONFIG: Record<ExamBoard, {

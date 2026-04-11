@@ -53,6 +53,10 @@ export function useSaveQuestionBank(schoolId: string | undefined) {
       sourceDocumentName: string;
       questions: GeneratedQuestionRaw[];
       userId: string;
+      examType?: string;
+      schoolName?: string;
+      timeAllowed?: string;
+      instructions?: string;
     }) => {
       if (!schoolId) throw new Error("No school selected");
 
@@ -70,6 +74,10 @@ export function useSaveQuestionBank(schoolId: string | undefined) {
           source_document_name: payload.sourceDocumentName,
           total_questions: payload.questions.length,
           created_by: payload.userId,
+          exam_type: payload.examType || 'exam',
+          school_name: payload.schoolName || null,
+          time_allowed: payload.timeAllowed || null,
+          instructions: payload.instructions || null,
         } as any)
         .select()
         .single();
@@ -94,6 +102,8 @@ export function useSaveQuestionBank(schoolId: string | undefined) {
         cognitive_level: q.cognitive_level,
         section: q.section,
         model_answer: q.model_answer || null,
+        passage_text: q.passage_text || null,
+        sub_questions: q.sub_questions || null,
       }));
 
       const { error: qError } = await supabase

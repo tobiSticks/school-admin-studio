@@ -2,7 +2,7 @@ import { useState, useEffect, useCallback } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useSchoolId } from "@/hooks/useSchoolId";
 import { useToast } from "@/hooks/use-toast";
-import { TimetableEntry, TimetableChangeLog, SchoolLevel, LEVEL_PERIODS, DAYS } from "../types/timetable";
+import { TimetableEntry, TimetableChangeLog, SchoolLevel, DAYS } from "../types/timetable";
 
 interface UseTimetableParams {
   level: SchoolLevel;
@@ -91,7 +91,6 @@ export function useTimetable({ level, className, arm, term, academicYear }: UseT
       return;
     }
 
-    // Log change
     await supabase.from("timetable_change_log").insert({
       school_id: schoolId,
       entry_id: result.data?.id,
@@ -156,6 +155,54 @@ export function useTimetable({ level, className, arm, term, academicYear }: UseT
     return true;
   };
 
+  const copyToArm = async (targetArm: string) => {
+    if (!schoolId || entries.length === 0) return;
+
+    // Delete existing entries for target arm
+    await supabase
+      .from("timetable_entries")
+      .delete()
+      .eq("school_id", schoolId)
+      .eq("class_name", className)
+      .eq("arm", targetArm)
+      .eq("term", term)
+      .eq("academic_year", academicYear);
+
+    const newEntries = entries.map(e => ({
+      school_id: schoolId,
+      class_name: e.class_name,
+      arm: targetArm,
+      level: e.level,
+      day_of_week: e.day_of_week,
+      period_number: e.period_number,
+      start_time: e.start_time,
+      end_time: e.end_time,
+      subject: e.subject,
+      teacher_name: null, // Don't copy teacher assignments
+      classroom: e.classroom,
+      term: e.term,
+      academic_year: e.academic_year,
+      is_break: e.is_break,
+      break_label: e.break_label,
+    }));
+
+    const { error } = await supabase.from("timetable_entries").insert(newEntries);
+
+    if (error) {
+      toast({ title: "Error copying timetable", description: error.message, variant: "destructive" });
+      return;
+    }
+
+    await supabase.from("timetable_change_log").insert({
+      school_id: schoolId,
+      change_type: "copy",
+      new_data: { class_name: className, from_arm: arm, to_arm: targetArm, term, academic_year: academicYear },
+    } as any);
+
+    await fetchChangeLogs();
+    toast({ title: "Timetable Copied", description: `Copied to Arm ${targetArm} (without teacher assignments).` });
+  };
+
   const deleteEntry = async (entryId: string) => {
     if (!schoolId) return;
     const existing = entries.find(e => e.id === entryId);
@@ -205,6 +252,7 @@ export function useTimetable({ level, className, arm, term, academicYear }: UseT
     upsertEntry,
     checkConflict,
     batchInsertEntries,
+    copyToArm,
     deleteEntry,
     revertChange,
     refreshEntries: fetchEntries,

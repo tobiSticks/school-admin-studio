@@ -1045,11 +1045,15 @@ export type Database = {
           created_at: string
           created_by: string
           exam_board: string
+          exam_type: string | null
           id: string
+          instructions: string | null
           school_id: string
+          school_name: string | null
           source_document_name: string | null
           subject: string
           term: string | null
+          time_allowed: string | null
           title: string
           total_questions: number
           updated_at: string
@@ -1060,11 +1064,15 @@ export type Database = {
           created_at?: string
           created_by: string
           exam_board?: string
+          exam_type?: string | null
           id?: string
+          instructions?: string | null
           school_id: string
+          school_name?: string | null
           source_document_name?: string | null
           subject?: string
           term?: string | null
+          time_allowed?: string | null
           title: string
           total_questions?: number
           updated_at?: string
@@ -1075,11 +1083,15 @@ export type Database = {
           created_at?: string
           created_by?: string
           exam_board?: string
+          exam_type?: string | null
           id?: string
+          instructions?: string | null
           school_id?: string
+          school_name?: string | null
           source_document_name?: string | null
           subject?: string
           term?: string | null
+          time_allowed?: string | null
           title?: string
           total_questions?: number
           updated_at?: string
@@ -1108,11 +1120,13 @@ export type Database = {
           option_c: string | null
           option_d: string | null
           option_e: string | null
+          passage_text: string | null
           question_number: number
           question_text: string
           question_type: string
           school_id: string
           section: string | null
+          sub_questions: Json | null
         }
         Insert: {
           bank_id: string
@@ -1127,11 +1141,13 @@ export type Database = {
           option_c?: string | null
           option_d?: string | null
           option_e?: string | null
+          passage_text?: string | null
           question_number?: number
           question_text: string
           question_type?: string
           school_id: string
           section?: string | null
+          sub_questions?: Json | null
         }
         Update: {
           bank_id?: string
@@ -1146,11 +1162,13 @@ export type Database = {
           option_c?: string | null
           option_d?: string | null
           option_e?: string | null
+          passage_text?: string | null
           question_number?: number
           question_text?: string
           question_type?: string
           school_id?: string
           section?: string | null
+          sub_questions?: Json | null
         }
         Relationships: [
           {

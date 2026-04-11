@@ -5,8 +5,11 @@ import { UpdatePanel } from "../components/UpdatePanel";
 import { TimetableControls } from "../components/TimetableControls";
 import { UserRole, SchoolLevel, LEVEL_CLASSES, canRevertChanges } from "../types/timetable";
 import { useTimetable } from "../hooks/useTimetable";
+import { useSchoolId } from "@/hooks/useSchoolId";
+import { exportTimetablePDF } from "../lib/exportTimetablePDF";
 
 const Index = () => {
+  const schoolId = useSchoolId();
   const [currentRole, setCurrentRole] = useState<UserRole>("admin");
   const [currentLevel, setCurrentLevel] = useState<SchoolLevel>("primary");
   const [selectedClass, setSelectedClass] = useState(LEVEL_CLASSES["primary"][0]);
@@ -27,6 +30,8 @@ const Index = () => {
     upsertEntry,
     checkConflict,
     revertChange,
+    batchInsertEntries,
+    copyToArm,
   } = useTimetable({
     level: currentLevel,
     className: selectedClass,
@@ -36,8 +41,14 @@ const Index = () => {
   });
 
   const handleExport = useCallback(() => {
-    window.print();
-  }, []);
+    exportTimetablePDF(entries, {
+      level: currentLevel,
+      className: selectedClass,
+      arm: selectedArm,
+      term: selectedTerm,
+      academicYear,
+    });
+  }, [entries, currentLevel, selectedClass, selectedArm, selectedTerm, academicYear]);
 
   return (
     <div className="min-h-screen bg-background">
@@ -61,6 +72,9 @@ const Index = () => {
           academicYear={academicYear}
           onAcademicYearChange={setAcademicYear}
           onExport={handleExport}
+          schoolId={schoolId}
+          onBatchInsert={batchInsertEntries}
+          onCopyToArm={copyToArm}
         />
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">

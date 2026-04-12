@@ -160,6 +160,7 @@ export function useGenerateQuestions() {
           examBoard: payload.examBoard,
           questionCount: payload.questionCount,
           sections: payload.sections,
+          quality: payload.quality || 'standard',
         },
       });
 

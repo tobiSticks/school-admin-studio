@@ -70,6 +70,7 @@ export interface GeneratePayload {
   questionCount: number;
   questionTypes?: QuestionType[];
   sections?: { type: QuestionType; count: number; section: Section }[];
+  quality?: 'standard' | 'deep';
 }
 
 export interface GeneratedQuestionRaw {

@@ -5,7 +5,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Brain, Upload, FileText, Sparkles } from "lucide-react";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import { Brain, Upload, FileText, Sparkles, Zap, GraduationCap } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import * as pdfjsLib from "pdfjs-dist";
 import ExamBoardSelector from "./ExamBoardSelector";
@@ -53,6 +54,8 @@ export default function QuestionGeneratorForm({ onGenerated, isGenerating, onGen
   const [classLevel, setClassLevel] = useState("");
   const [questionCount, setQuestionCount] = useState(EXAM_BOARD_CONFIG.jamb.defaultCount);
   const [term, setTerm] = useState("1st Term");
+  const [quality, setQuality] = useState<"standard" | "deep">("deep");
+  const [generationPhase, setGenerationPhase] = useState<string>("");
 
   // Exam metadata
   const [examType, setExamType] = useState<ExamType>("exam");
@@ -93,16 +96,19 @@ export default function QuestionGeneratorForm({ onGenerated, isGenerating, onGen
       return;
     }
 
+    setGenerationPhase(quality === "deep" ? "Phase 1: Analyzing study material deeply..." : "Extracting content...");
     toast({ title: "Reading Document", description: "Extracting content..." });
     let documentText = "";
     try {
       documentText = await extractTextFromPDF(uploadedFile);
     } catch {
       toast({ title: "PDF Error", description: "Could not extract text.", variant: "destructive" });
+      setGenerationPhase("");
       return;
     }
     if (documentText.length < 100) {
       toast({ title: "Not Enough Content", description: "Document too short.", variant: "destructive" });
+      setGenerationPhase("");
       return;
     }
 
@@ -122,7 +128,21 @@ export default function QuestionGeneratorForm({ onGenerated, isGenerating, onGen
           ]
           : [{ type: "objective" as const, count: questionCount, section: "A" as const }];
 
-    toast({ title: "Generating Questions", description: `Using ${config.label} format with AI...` });
+    if (quality === "deep") {
+      setGenerationPhase("Phase 1: AI is deeply analyzing your study material...");
+      // Small delay so the UI updates before the long request
+      await new Promise(r => setTimeout(r, 100));
+    }
+
+    toast({ title: "Generating Questions", description: quality === "deep" ? "Deep analysis mode — this may take 1-2 minutes for WAEC/NECO quality..." : `Using ${config.label} format with AI...` });
+
+    // After a delay, update phase for deep mode
+    let phaseTimer: ReturnType<typeof setTimeout> | undefined;
+    if (quality === "deep") {
+      phaseTimer = setTimeout(() => {
+        setGenerationPhase("Phase 2: Generating high-quality questions from analysis...");
+      }, 15000); // Assume phase 1 takes ~15s
+    }
 
     const questions = await onGenerate({
       documentText,
@@ -131,7 +151,11 @@ export default function QuestionGeneratorForm({ onGenerated, isGenerating, onGen
       examBoard,
       questionCount,
       sections,
+      quality,
     });
+
+    if (phaseTimer) clearTimeout(phaseTimer);
+    setGenerationPhase("");
 
     if (questions.length > 0) {
       onGenerated(questions, {
@@ -195,6 +219,34 @@ export default function QuestionGeneratorForm({ onGenerated, isGenerating, onGen
             <Label className="text-xs">Instructions (optional)</Label>
             <Textarea value={instructions} onChange={e => setInstructions(e.target.value)} placeholder="e.g., Answer ALL questions in Section A and any THREE from Section B" rows={2} />
           </div>
+        </div>
+
+        {/* Generation Quality */}
+        <div className="p-4 bg-muted/30 rounded-lg border border-border space-y-3">
+          <Label className="text-base font-semibold">Generation Quality</Label>
+          <RadioGroup value={quality} onValueChange={(v) => setQuality(v as "standard" | "deep")} className="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <label className={`flex items-start gap-3 p-3 rounded-lg border cursor-pointer transition-colors ${quality === "standard" ? "border-primary bg-primary/5" : "border-border hover:bg-muted/50"}`}>
+              <RadioGroupItem value="standard" className="mt-1" />
+              <div className="space-y-1">
+                <div className="flex items-center gap-2">
+                  <Zap className="h-4 w-4 text-amber-500" />
+                  <span className="font-medium text-sm">Standard</span>
+                </div>
+                <p className="text-xs text-muted-foreground">Fast generation (~30s). Good for practice tests and CA assessments.</p>
+              </div>
+            </label>
+            <label className={`flex items-start gap-3 p-3 rounded-lg border cursor-pointer transition-colors ${quality === "deep" ? "border-primary bg-primary/5" : "border-border hover:bg-muted/50"}`}>
+              <RadioGroupItem value="deep" className="mt-1" />
+              <div className="space-y-1">
+                <div className="flex items-center gap-2">
+                  <GraduationCap className="h-4 w-4 text-primary" />
+                  <span className="font-medium text-sm">Deep Analysis</span>
+                  <span className="text-[10px] px-1.5 py-0.5 bg-primary/10 text-primary rounded-full font-medium">WAEC/NECO Quality</span>
+                </div>
+                <p className="text-xs text-muted-foreground">Two-phase AI reasoning (~1-2 min). Deeply analyzes material, creates plausible distractors from real misconceptions.</p>
+              </div>
+            </label>
+          </RadioGroup>
         </div>
 
         {/* Exam Board */}
@@ -279,11 +331,16 @@ export default function QuestionGeneratorForm({ onGenerated, isGenerating, onGen
         {/* Generate */}
         <Button onClick={handleGenerate} disabled={!uploadedFile || !subject || !classLevel || isGenerating} className="w-full" size="lg">
           {isGenerating ? (
-            <><Sparkles className="mr-2 h-5 w-5 animate-spin" />Generating with AI...</>
+            <><Sparkles className="mr-2 h-5 w-5 animate-spin" />{generationPhase || "Generating with AI..."}</>
           ) : (
             <><Brain className="mr-2 h-5 w-5" />Generate {EXAM_BOARD_CONFIG[examBoard].label} Questions</>
           )}
         </Button>
+        {isGenerating && quality === "deep" && (
+          <p className="text-xs text-center text-muted-foreground animate-pulse">
+            Deep Analysis mode uses advanced AI reasoning to produce WAEC/NECO-standard questions. This takes 1-2 minutes.
+          </p>
+        )}
       </CardContent>
     </Card>
   );
